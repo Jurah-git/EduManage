@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\EcoleSetting;
-use App\Models\User;
 use App\Models\ActiviteParascolaire;
+use App\Models\AnneeScolaire;
+use App\Models\EcoleSetting;
+use App\Models\Eleve;
+use App\Models\EleveFrais;
+use App\Models\InscriptionActivite;
 use App\Models\ParentEleve;
+use App\Models\TarifFrais;
+use App\Models\TypeFrais;
+use App\Models\User;
 use Spatie\Permission\Models\Role;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -467,90 +472,216 @@ class ConfigController extends Controller
     | ACTIVITÉS PARASCOLAIRES
     |--------------------------------------------------------------------------
     */
-
     public function parascolaires()
     {
         $activites = ActiviteParascolaire::latest()->get();
 
+        $eleves = Eleve::with('classe')
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
+
         return view('config.parascolaires', [
-            'activites' => $activites,
+            'activites'         => $activites,
             'activiteEnEdition' => null,
+            'eleves'            => $eleves,
         ]);
     }
 
-    public function parascolairesStore(Request $request)
+       /**
+     * INSCRIRE UN ÉLÈVE À UNE ACTIVITÉ PARASCOLAIRE
+     */
+
+    public function parascolairesInscrire(Request $request)
     {
         $data = $request->validate([
-            'nom' => 'required|string|max:150',
-            'categorie' => 'required|string|max:100',
-            'description' => 'nullable|string',
-            'tarif_indicatif' => 'nullable|numeric|min:0',
-            'periodicite' => 'nullable|string|max:50',
-            'jours' => 'nullable|array',
-            'jours.*' => 'in:lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche',
-            'heure_debut' => 'nullable|date_format:H:i',
-            'heure_fin' => 'nullable|date_format:H:i',
-            'actif' => 'nullable|boolean',
+            'activite_parascolaire_id' => [
+                'required',
+                'integer',
+                'exists:activite_parascolaires,id',
+            ],
+            'eleve_id'                 => [
+                'required',
+                'integer',
+                'exists:eleves,id',
+            ],
+            'observations'             => 'nullable|string|max:1000',
         ]);
 
-        $data['jours'] = $data['jours'] ?? [];
-        $data['actif'] = $request->boolean('actif');
+        $activite = ActiviteParascolaire::findOrFail(
+            $data['activite_parascolaire_id']
+        );
 
-        if (
-            !empty($data['heure_debut']) &&
-            !empty($data['heure_fin']) &&
-            $data['heure_fin'] <= $data['heure_debut']
-        ) {
+        if (! $activite->actif) {
             return back()
                 ->withErrors([
-                    'heure_fin' => 'L’heure de fin doit être après l’heure de début.'
+                    'activite_parascolaire_id' =>
+                    'Cette activité est désactivée. Impossible d’inscrire un élève.',
                 ])
                 ->withInput();
         }
 
-        ActiviteParascolaire::create($data);
+        $anneeScolaire = AnneeScolaire::where('active', true)->first();
+
+        if (! $anneeScolaire) {
+            return back()->with(
+                'error',
+                'Aucune année scolaire active n’a été trouvée.'
+            );
+        }
+
+        $eleve = Eleve::findOrFail($data['eleve_id']);
+
+        if (! $eleve->classe_id) {
+            return back()->with(
+                'error',
+                'Cet élève n’est associé à aucune classe. Impossible de créer sa créance.'
+            );
+        }
+
+        $inscriptionExiste = InscriptionActivite::where(
+            'eleve_id',
+            $eleve->id
+        )
+            ->where('activite_parascolaire_id', $activite->id)
+            ->where('annee_scolaire_id', $anneeScolaire->id)
+            ->exists();
+
+        if ($inscriptionExiste) {
+            return back()->with(
+                'error',
+                'Cet élève est déjà inscrit à cette activité pour cette année scolaire.'
+            );
+        }
+
+        DB::transaction(function () use (
+            $eleve,
+            $activite,
+            $anneeScolaire,
+            $data
+        ) {
+            // 1. Enregistrer l'inscription acceptée.
+            $inscription = InscriptionActivite::create([
+                'eleve_id'                 => $eleve->id,
+                'activite_parascolaire_id' => $activite->id,
+                'annee_scolaire_id'        => $anneeScolaire->id,
+                'date_demande'             => now()->toDateString(),
+                'tarif_applique'           => $activite->tarif_indicatif ?? 0,
+                'statut'                   => 'acceptee',
+                'observations'             => $data['observations'] ?? null,
+            ]);
+
+            $montant = (float) $inscription->tarif_applique;
+
+            // 2. Une activité gratuite ne génère aucune créance.
+            if (
+                $activite->periodicite === 'Gratuit'
+                || $montant <= 0
+            ) {
+                return;
+            }
+
+            // 3. Retrouver ou créer le type de frais de cette activité.
+            $typeFrais = TypeFrais::firstOrCreate(
+                [
+                    'activite_parascolaire_id' => $activite->id,
+                ],
+                [
+                    'nom'         => 'Activité parascolaire - ' . $activite->nom,
+                    'description' => 'Frais liés à l’activité parascolaire.',
+                    'frequence'   => 'unique',
+                    'actif'       => true,
+                ]
+            );
+
+            // 4. Retrouver ou créer le tarif financier
+            // correspondant à l'année et à la classe de l'élève.
+            $tarifFrais = TarifFrais::firstOrCreate(
+                [
+                    'type_frais_id'     => $typeFrais->id,
+                    'annee_scolaire_id' => $anneeScolaire->id,
+                    'classe_id'         => $eleve->classe_id,
+                ],
+                [
+                    'montant'    => $montant,
+                    'date_debut' => now()->toDateString(),
+                    'date_fin'   => null,
+                    'actif'      => true,
+                ]
+            );
+
+            // 5. Créer la créance dans le système financier existant.
+            // Le montant est celui enregistré au moment de l'inscription.
+            EleveFrais::firstOrCreate(
+                [
+                    'inscription_activite_id' => $inscription->id,
+                ],
+                [
+                    'eleve_id'       => $eleve->id,
+                    'tarif_frais_id' => $tarifFrais->id,
+                    'libelle'        => 'Activité parascolaire : ' . $activite->nom,
+                    'cle_periode'    => 'ACT-' . $inscription->id,
+                    'montant_du'     => $montant,
+                    'mois'           => null,
+                    'annee'          => now()->year,
+                    'date_echeance'  => null,
+                    'statut'         => 'impaye',
+                ]
+            );
+        });
 
         return redirect()
             ->route('config.parascolaires')
-            ->with('success', 'Activité parascolaire ajoutée avec succès.');
+            ->with(
+                'success',
+                'L’élève a été inscrit avec succès à l’activité « '
+                . $activite->nom
+                . ' ». La créance a été intégrée au module financier si l’activité est payante.'
+            );
     }
 
     public function parascolairesEdit(ActiviteParascolaire $activite)
     {
         $activites = ActiviteParascolaire::latest()->get();
 
+        $eleves = Eleve::with('classe')
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
+
         return view('config.parascolaires', [
-            'activites' => $activites,
+            'activites'         => $activites,
             'activiteEnEdition' => $activite,
+            'eleves'            => $eleves,
         ]);
     }
 
     public function parascolairesUpdate(Request $request, ActiviteParascolaire $activite)
     {
         $data = $request->validate([
-            'nom' => 'required|string|max:150',
-            'categorie' => 'required|string|max:100',
-            'description' => 'nullable|string',
+            'nom'             => 'required|string|max:150',
+            'categorie'       => 'required|string|max:100',
+            'description'     => 'nullable|string',
             'tarif_indicatif' => 'nullable|numeric|min:0',
-            'periodicite' => 'nullable|string|max:50',
-            'jours' => 'nullable|array',
-            'jours.*' => 'in:lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche',
-            'heure_debut' => 'nullable|date_format:H:i',
-            'heure_fin' => 'nullable|date_format:H:i',
-            'actif' => 'nullable|boolean',
+            'periodicite'     => 'nullable|string|max:50',
+            'jours'           => 'nullable|array',
+            'jours.*'         => 'in:lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche',
+            'heure_debut'     => 'nullable|date_format:H:i',
+            'heure_fin'       => 'nullable|date_format:H:i',
+            'actif'           => 'nullable|boolean',
         ]);
 
         $data['jours'] = $data['jours'] ?? [];
         $data['actif'] = $request->boolean('actif');
 
         if (
-            !empty($data['heure_debut']) &&
-            !empty($data['heure_fin']) &&
+            ! empty($data['heure_debut']) &&
+            ! empty($data['heure_fin']) &&
             $data['heure_fin'] <= $data['heure_debut']
         ) {
             return back()
                 ->withErrors([
-                    'heure_fin' => 'L’heure de fin doit être après l’heure de début.'
+                    'heure_fin' => 'L’heure de fin doit être après l’heure de début.',
                 ])
                 ->withInput();
         }
@@ -565,7 +696,7 @@ class ConfigController extends Controller
     public function parascolairesToggle(ActiviteParascolaire $activite)
     {
         $activite->update([
-            'actif' => !$activite->actif,
+            'actif' => ! $activite->actif,
         ]);
 
         return redirect()

@@ -1,9 +1,9 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class InscriptionActivite extends Model
 {
@@ -21,7 +21,7 @@ class InscriptionActivite extends Model
     ];
 
     protected $casts = [
-        'date_demande' => 'date',
+        'date_demande'   => 'date',
         'tarif_applique' => 'decimal:2',
     ];
 
@@ -43,6 +43,14 @@ class InscriptionActivite extends Model
         return $this->belongsTo(
             AnneeScolaire::class,
             'annee_scolaire_id'
+        );
+    }
+
+    public function eleveFrais(): HasOne
+    {
+        return $this->hasOne(
+            EleveFrais::class,
+            'inscription_activite_id'
         );
     }
 }

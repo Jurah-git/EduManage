@@ -12,6 +12,7 @@ class EleveFrais extends Model
     protected $fillable = [
         'eleve_id',
         'tarif_frais_id',
+        'inscription_activite_id',
         'libelle',
         'cle_periode',
         'montant_du',
@@ -47,5 +48,14 @@ class EleveFrais extends Model
     public function detailsPaiements(): HasMany
     {
         return $this->hasMany(DetailPaiement::class, 'eleve_frais_id');
+    }
+
+    // Inscription parascolaire à l'origine de cette créance.
+    public function inscriptionActivite(): BelongsTo
+    {
+        return $this->belongsTo(
+            InscriptionActivite::class,
+            'inscription_activite_id'
+        );
     }
 }

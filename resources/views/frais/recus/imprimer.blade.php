@@ -124,15 +124,19 @@
                              @php
                                  $frais = $detail->eleveFrais;
 
-                                 // Total de tous les paiements validés pour ce frais.
+                                 // Total des paiements validés jusqu'à ce reçu inclus.
                                  $totalDejaPaye = $frais
                                      ? $frais
                                          ->detailsPaiements()
-                                         ->whereHas('paiement', function ($query) {
-                                             $query->where('statut', 'valide');
+                                         ->whereHas('paiement', function ($query) use ($paiement) {
+                                             $query->where('statut', 'valide')->where('id', '<=', $paiement->id);
                                          })
                                          ->sum('montant_paye')
                                      : 0;
+
+                                 $montantDu = (float) ($frais?->montant_du ?? 0);
+
+                                 $resteAPayer = max(0, $montantDu - (float) $totalDejaPaye);
 
                                  $montantDu = (float) ($frais?->montant_du ?? 0);
 
