@@ -142,6 +142,11 @@ Route::middleware(['auth'])->group(function () {
         [AdminActiviteController::class, 'inscriptions']
     )->name('admin.activites.inscriptions');
 
+    Route::get(
+        '/admin/activites/inscriptions/{inscription}/notification',
+        [AdminActiviteController::class, 'voirNotification']
+    )->name('admin.activites.inscriptions.notification');
+
     Route::patch(
         '/admin/activites/inscriptions/{inscription}/statut',
         [AdminActiviteController::class, 'modifierStatut']
@@ -729,114 +734,127 @@ Route::middleware(['admin.only'])
             ->name('rang_matiere.enregistrer');
     });
 
-
 /*
 |--------------------------------------------------------------------------
 | AUTH
 |--------------------------------------------------------------------------
 */
 
-    require __DIR__ . '/auth.php';
+require __DIR__ . '/auth.php';
 
 // ESPACE PARENT
-    Route::middleware(['auth', 'parent'])
-        ->prefix('espace-parent')
-        ->name('parent.')
-        ->controller(EspaceParentController::class)
-        ->group(function () {
+Route::middleware(['auth', 'parent'])
+    ->prefix('espace-parent')
+    ->name('parent.')
+    ->controller(EspaceParentController::class)
+    ->group(function () {
 
-            Route::get('/notes-bulletins', 'notes')
-                ->name('notes.index');
+        Route::get('/notes-bulletins', 'notes')
+            ->name('notes.index');
 
-            Route::get('/dashboard', 'dashboard')
-                ->name('dashboard');
+        Route::get('/dashboard', 'dashboard')
+            ->name('dashboard');
 
-            Route::get('/mes-enfants', 'mesEnfants')
-                ->name('enfants');
+        Route::get('/mes-enfants', 'mesEnfants')
+            ->name('enfants');
 
-            Route::get('/emploi-temps', 'emploiTemps')
-                ->name('emploi-temps');
+        Route::get('/emploi-temps', 'emploiTemps')
+            ->name('emploi-temps');
 
-            Route::get('/frais', 'frais')
-                ->name('frais');
+        Route::get('/frais', 'frais')
+            ->name('frais');
 
-            Route::get('/historique-paiements', 'historiquePaiements')
-                ->name('paiements.historique');
-        });
-// ACTIVITÉS PARASCOLAIRES
-    Route::middleware(['auth', 'parent'])
-        ->prefix('espace-parent/activites')
-        ->name('parent.activites.')
-        ->controller(EspaceParentActiviteController::class)
-        ->group(function () {
+        Route::get('/historique-paiements', 'historiquePaiements')
+            ->name('paiements.historique');
+    });
 
-            Route::get('/', 'index')
-                ->name('index');
-        });
+// ======================================================
+// ESPACE PARENT - ACTIVITÉS PARASCOLAIRES
+// ======================================================
+
+Route::middleware(['auth', 'parent'])
+    ->prefix('espace-parent/activites')
+    ->name('parent.activites.')
+    ->controller(EspaceParentActiviteController::class)
+    ->group(function () {
+
+        // Afficher les activités disponibles
+        Route::get('/', 'index')
+            ->name('index');
+
+        // Envoyer une demande d'inscription
+        Route::post('/inscrire', 'store')
+            ->name('store');
+
+        // Consulter les demandes d'inscription
+        Route::get('/demandes', 'mesDemandes')
+            ->name('demandes');
+    });
+
 // ======================================================
 // ADMINISTRATION - ANNONCES ET COMMUNICATIONS
 // ======================================================
 
-    Route::middleware(['auth', 'admin.only'])
-        ->prefix('admin')
-        ->group(function () {
+Route::middleware(['auth', 'admin.only'])
+    ->prefix('admin')
+    ->group(function () {
 
-            Route::resource('annonces', AnnonceController::class)
-                ->except(['show']);
+        Route::resource('annonces', AnnonceController::class)
+            ->except(['show']);
 
-            Route::post('/annonces/{annonce}/publier',
-                [AnnonceController::class, 'publier'])
-                ->name('annonces.publier');
+        Route::post('/annonces/{annonce}/publier',
+            [AnnonceController::class, 'publier'])
+            ->name('annonces.publier');
 
-            Route::post('/annonces/{annonce}/depublier',
-                [AnnonceController::class, 'depublier'])
-                ->name('annonces.depublier');
-        });
+        Route::post('/annonces/{annonce}/depublier',
+            [AnnonceController::class, 'depublier'])
+            ->name('annonces.depublier');
+    });
 // ======================================================
 // ESPACE PARENT - ANNONCES EN LECTURE SEULE
 // ======================================================
 
-    Route::middleware(['auth', 'parent'])
-        ->prefix('espace-parent/annonces')
-        ->name('parent.annonces.')
-        ->controller(EspaceParentAnnonceController::class)
-        ->group(function () {
+Route::middleware(['auth', 'parent'])
+    ->prefix('espace-parent/annonces')
+    ->name('parent.annonces.')
+    ->controller(EspaceParentAnnonceController::class)
+    ->group(function () {
 
-            Route::get('/', 'index')
-                ->name('index');
+        Route::get('/', 'index')
+            ->name('index');
 
-            Route::get('/{annonce}', 'show')
-                ->name('show');
-        });
+        Route::get('/{annonce}', 'show')
+            ->name('show');
+    });
 // ======================================================
 // MESSAGERIE PARENT
 // ======================================================
 
-    Route::middleware(['auth', 'parent'])
-        ->prefix('espace-parent/messagerie')
-        ->name('parent.messagerie.')
-        ->controller(EspaceParentMessagerieController::class)
-        ->group(function () {
+Route::middleware(['auth', 'parent'])
+    ->prefix('espace-parent/messagerie')
+    ->name('parent.messagerie.')
+    ->controller(EspaceParentMessagerieController::class)
+    ->group(function () {
 
-            Route::get('/', 'index')->name('index');
+        Route::get('/', 'index')->name('index');
 
-            Route::post('/envoyer', 'envoyer')->name('envoyer');
-        });
+        Route::post('/envoyer', 'envoyer')->name('envoyer');
+    });
 
 // ======================================================
 // MESSAGERIE ADMINISTRATEUR
 // ======================================================
 
-    Route::middleware(['auth', 'admin.only'])
-        ->prefix('admin/messagerie')
-        ->name('admin.messagerie.')
-        ->controller(AdminMessagerieController::class)
-        ->group(function () {
+Route::middleware(['auth', 'admin.only'])
+    ->prefix('admin/messagerie')
+    ->name('admin.messagerie.')
+    ->controller(AdminMessagerieController::class)
+    ->group(function () {
 
-            Route::get('/', 'index')->name('index');
+        Route::get('/', 'index')->name('index');
 
-            Route::get('/{conversation}', 'show')->name('show');
+        Route::get('/{conversation}', 'show')->name('show');
 
-            Route::post('/{conversation}/repondre', 'repondre')
-                ->name('repondre');
-        });
+        Route::post('/{conversation}/repondre', 'repondre')
+            ->name('repondre');
+    });

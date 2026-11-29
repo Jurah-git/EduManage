@@ -1,31 +1,34 @@
 <!DOCTYPE html>
 <html lang="fr">
 
+
 @php
     $notificationMessages = collect();
     $notificationAnnouncements = collect();
+    $notificationActivityRequests = collect();
 
     $notificationMessageCount = 0;
     $notificationAnnouncementCount = 0;
+    $notificationActivityCount = 0;
     $notificationCount = 0;
 
     if (Auth::check()) {
         $userConnecte = Auth::user();
         $parentConnecte = $userConnecte->parentEleve;
 
-        $messageQuery = \App\Models\Message::query()
-            ->where('sender_id', '!=', $userConnecte->id)
-            ->whereNull('read_at');
+        // ==========================================
+        // NOTIFICATIONS DES MESSAGES
+        // ==========================================
+
+        $messageQuery = \App\Models\Message::query()->where('sender_id', '!=', $userConnecte->id)->whereNull('read_at');
 
         if ((int) $userConnecte->id === 1) {
             // Administrateur : messages entrants de toutes les conversations.
         } elseif ($parentConnecte) {
-            // Parent : uniquement les messages de sa propre conversation.
             $messageQuery->whereHas('conversation', function ($query) use ($parentConnecte) {
                 $query->where('parent_id', $parentConnecte->id);
             });
         } else {
-            // Les autres comptes ne reçoivent pas ces notifications.
             $messageQuery->whereRaw('1 = 0');
         }
 
@@ -37,7 +40,10 @@
             ->take(6)
             ->get();
 
-        // Annonces non lues : réservées aux comptes parents.
+        // ==========================================
+        // NOTIFICATIONS DES ANNONCES
+        // ==========================================
+
         if ((int) $userConnecte->id !== 1 && $parentConnecte) {
             $annonceQuery = \App\Models\Annonce::query()
                 ->where('statut', 'publie')
@@ -45,21 +51,41 @@
                 ->whereNotNull('date_publication')
                 ->where('date_publication', '<=', now())
                 ->whereDoesntHave('lecturesParents', function ($query) use ($parentConnecte) {
-                    $query->where('parent_id', $parentConnecte->id)
-                        ->whereNotNull('read_at');
+                    $query->where('parent_id', $parentConnecte->id)->whereNotNull('read_at');
                 });
 
             $notificationAnnouncementCount = (clone $annonceQuery)->count();
 
-            $notificationAnnouncements = (clone $annonceQuery)
-                ->latest('date_publication')
+            $notificationAnnouncements = (clone $annonceQuery)->latest('date_publication')->take(6)->get();
+        }
+
+        // ==========================================
+        // NOTIFICATIONS DES DEMANDES D'ACTIVITÉS
+        // ADMINISTRATEUR UNIQUEMENT
+        // ==========================================
+
+        if ((int) $userConnecte->id === 1) {
+            $activityRequestQuery = \App\Models\InscriptionActivite::query()
+                ->where('statut', 'en_attente')
+                ->where('notification_vue', false);
+
+            $notificationActivityCount = (clone $activityRequestQuery)->count();
+
+            $notificationActivityRequests = (clone $activityRequestQuery)
+                ->with(['eleve', 'activite'])
+                ->latest()
                 ->take(6)
                 ->get();
         }
 
-        $notificationCount = $notificationMessageCount + $notificationAnnouncementCount;
+        // ==========================================
+        // TOTAL DES NOTIFICATIONS
+        // ==========================================
+
+        $notificationCount = $notificationMessageCount + $notificationAnnouncementCount + $notificationActivityCount;
     }
 @endphp
+
 
 
 <head>
@@ -336,7 +362,7 @@
             background: rgba(255, 201, 40, 0.08);
         }
 
-        
+
         /* ==========================================
            NOTIFICATIONS - STYLE PROFESSIONNEL
         ========================================== */
@@ -416,6 +442,7 @@
                 opacity: 0;
                 transform: translateY(-7px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -586,7 +613,7 @@
             }
         }
 
-/* ==========================================
+        /* ==========================================
    CONTENT AREA
 ========================================== */
 
@@ -974,65 +1001,64 @@
 
             <div class="menu-section-title">ESPACE PRINCIPAL</div>
 
-            <a href="{{ auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard') }}" class="sidebar-link">
+            <a href="{{ auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard') }}"
+                class="sidebar-link">
                 <i class="bi bi-grid"></i>
                 <span>Tableau de bord</span>
             </a>
-                        {{-- MENU RESERVE A L'ESPACE PARENT --}}
+            {{-- MENU RESERVE A L'ESPACE PARENT --}}
             @if (auth()->user()->parentEleve)
-
                 <div class="menu-section-title">
                     ESPACE PARENT
                 </div>
 
                 <a href="{{ route('parent.enfants') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.enfants') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.enfants') ? 'active' : '' }}">
                     <i class="bi bi-people"></i>
                     <span>Mes enfants</span>
                 </a>
 
                 <a href="{{ route('parent.emploi-temps') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.emploi-temps') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.emploi-temps') ? 'active' : '' }}">
                     <i class="bi bi-calendar-week"></i>
                     <span>Emploi du temps</span>
                 </a>
 
                 <a href="{{ route('parent.notes.index') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.notes.*') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.notes.*') ? 'active' : '' }}">
                     <i class="bi bi-journal-check"></i>
                     <span>Notes et bulletins</span>
                 </a>
 
                 <a href="{{ route('parent.frais') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.frais') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.frais') ? 'active' : '' }}">
                     <i class="bi bi-wallet2"></i>
                     <span>Frais et écolages</span>
                 </a>
 
                 <a href="{{ route('parent.paiements.historique') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.paiements.*') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.paiements.*') ? 'active' : '' }}">
                     <i class="bi bi-receipt"></i>
                     <span>Historique des paiements</span>
                 </a>
 
                 <a href="{{ route('parent.annonces.index') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.annonces.*') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.annonces.*') ? 'active' : '' }}">
                     <i class="bi bi-megaphone"></i>
                     <span>Annonces</span>
                 </a>
 
                 <a href="{{ route('parent.messagerie.index') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.messagerie.*') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.messagerie.*') ? 'active' : '' }}">
                     <i class="bi bi-chat-dots"></i>
                     <span>Messagerie</span>
                 </a>
 
                 <a href="{{ route('parent.activites.index') }}"
-                   class="sidebar-link {{ request()->routeIs('parent.activites.*') ? 'active' : '' }}">
+                    class="sidebar-link {{ request()->routeIs('parent.activites.*') ? 'active' : '' }}">
                     <i class="bi bi-trophy"></i>
                     <span>Activités parascolaires</span>
                 </a>
-
             @endif
             {{-- FIN MENU PARENT --}}
             @if (auth()->user()->aPermission('eleves.voir'))
@@ -1220,42 +1246,41 @@
                 </div>
             @endif
 
-@if (auth()->check() && (
-    auth()->id() === 1 ||
-    auth()->user()->aPermission('parents.voir') ||
-    auth()->user()->aPermission('annonces.voir')
-))
-    <a href="#" class="sidebar-link menu-toggle" data-target="communication">
-        <i class="bi bi-megaphone"></i>
-        <span>Annonces et communication</span>
-        <i class="bi bi-chevron-right menu-arrow"></i>
-    </a>
+            @if (auth()->check() &&
+                    (auth()->id() === 1 ||
+                        auth()->user()->aPermission('parents.voir') ||
+                        auth()->user()->aPermission('annonces.voir')))
+                <a href="#" class="sidebar-link menu-toggle" data-target="communication">
+                    <i class="bi bi-megaphone"></i>
+                    <span>Annonces et communication</span>
+                    <i class="bi bi-chevron-right menu-arrow"></i>
+                </a>
 
-    <div id="communication" class="submenu">
+                <div id="communication" class="submenu">
 
-        @if (auth()->user()->aPermission('parents.voir'))
-            <a href="{{ route('parents.index') }}">
-                <i class="bi bi-people"></i>
-                Parents
-            </a>
-        @endif
+                    @if (auth()->user()->aPermission('parents.voir'))
+                        <a href="{{ route('parents.index') }}">
+                            <i class="bi bi-people"></i>
+                            Parents
+                        </a>
+                    @endif
 
-        @if (auth()->user()->aPermission('annonces.voir'))
-            <a href="{{ route('annonces.index') }}">
-                <i class="bi bi-megaphone"></i>
-                Annonce
-            </a>
-        @endif
+                    @if (auth()->user()->aPermission('annonces.voir'))
+                        <a href="{{ route('annonces.index') }}">
+                            <i class="bi bi-megaphone"></i>
+                            Annonce
+                        </a>
+                    @endif
 
-        @if (auth()->id() === 1)
-            <a href="{{ route('admin.messagerie.index') }}">
-                <i class="bi bi-chat-dots"></i>
-                Messagerie des parents
-            </a>
-        @endif
+                    @if (auth()->id() === 1)
+                        <a href="{{ route('admin.messagerie.index') }}">
+                            <i class="bi bi-chat-dots"></i>
+                            Messagerie des parents
+                        </a>
+                    @endif
 
-    </div>
-@endif
+                </div>
+            @endif
             @if (auth()->user()->aPermission('bibliotheque.voir'))
                 <a href="#" class="sidebar-link menu-toggle" data-target="livre">
                     <i class="bi bi-journal-bookmark"></i>
@@ -1381,11 +1406,8 @@
 
                 <!-- NOTIFICATIONS -->
                 <div class="notification-wrapper">
-                    <button type="button"
-                        class="notification-bell"
-                        id="notificationBell"
-                        aria-label="Afficher les notifications"
-                        aria-expanded="false"
+                    <button type="button" class="notification-bell" id="notificationBell"
+                        aria-label="Afficher les notifications" aria-expanded="false"
                         aria-controls="notificationPanel">
                         <i class="bi bi-bell-fill"></i>
 
@@ -1416,20 +1438,21 @@
                                         @if ((int) Auth::id() === 1)
                                             <a href="{{ route('admin.messagerie.show', $conversation->id) }}"
                                                 class="notification-item">
-                                        @else
-                                            <a href="{{ route('parent.messagerie.index') }}"
-                                                class="notification-item">
+                                            @else
+                                                <a href="{{ route('parent.messagerie.index') }}"
+                                                    class="notification-item">
                                         @endif
 
-                                            <div class="notification-icon">
-                                                <i class="bi bi-chat-dots-fill"></i>
-                                            </div>
+                                        <div class="notification-icon">
+                                            <i class="bi bi-chat-dots-fill"></i>
+                                        </div>
 
-                                            <div class="notification-content">
-                                                <strong>{{ $expediteur?->name ?? 'Nouveau message' }}</strong>
-                                                <p>{{ \Illuminate\Support\Str::limit($message->contenu ?? 'Vous avez reçu un nouveau message.', 85) }}</p>
-                                                <small>{{ $message->created_at?->diffForHumans() }}</small>
-                                            </div>
+                                        <div class="notification-content">
+                                            <strong>{{ $expediteur?->name ?? 'Nouveau message' }}</strong>
+                                            <p>{{ \Illuminate\Support\Str::limit($message->contenu ?? 'Vous avez reçu un nouveau message.', 85) }}
+                                            </p>
+                                            <small>{{ $message->created_at?->diffForHumans() }}</small>
+                                        </div>
                                         </a>
                                     @endif
                                 @endforeach
@@ -1448,14 +1471,53 @@
 
                                         <div class="notification-content">
                                             <strong>{{ $annonce->titre }}</strong>
-                                            <p>{{ \Illuminate\Support\Str::limit(strip_tags($annonce->contenu ?? ''), 85) }}</p>
+                                            <p>{{ \Illuminate\Support\Str::limit(strip_tags($annonce->contenu ?? ''), 85) }}
+                                            </p>
                                             <small>{{ \Carbon\Carbon::parse($annonce->date_publication)->diffForHumans() }}</small>
                                         </div>
                                     </a>
                                 @endforeach
                             @endif
 
-                            @if ($notificationMessages->isEmpty() && $notificationAnnouncements->isEmpty())
+
+
+                            @if ($notificationActivityRequests->isNotEmpty() && (int) Auth::id() === 1)
+                                <div class="notification-section-title">
+                                    Demandes d'inscription aux activités
+                                </div>
+
+                                @foreach ($notificationActivityRequests as $demande)
+                                    <a href="{{ route('admin.activites.inscriptions.notification', $demande->id) }}"
+                                        class="notification-item">
+
+                                        <div class="notification-icon announcement">
+                                            <i class="bi bi-person-plus-fill"></i>
+                                        </div>
+
+                                        <div class="notification-content">
+                                            <strong>Nouvelle demande d'inscription</strong>
+
+                                            <p>
+                                                {{ $demande->eleve?->nom ?? '' }}
+                                                {{ $demande->eleve?->prenom ?? '' }}
+                                                — {{ $demande->activite?->nom ?? 'Activité' }}
+                                            </p>
+
+                                            <small>
+                                                {{ $demande->created_at?->diffForHumans() }}
+                                            </small>
+                                        </div>
+
+                                    </a>
+                                @endforeach
+                            @endif
+
+
+
+                            @if (
+                                $notificationMessages->isEmpty() &&
+                                    $notificationAnnouncements->isEmpty() &&
+                                    $notificationActivityRequests->isEmpty())
                                 <div class="notification-empty">
                                     <i class="bi bi-bell-slash"></i>
                                     Aucune nouvelle notification
@@ -1892,15 +1954,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                <li>
-                                    <button type="button"
-                                        class="dropdown-item"
-                                        data-theme="${theme.id}">
-                                        <i class="bi ${theme.icon}"></i>
-                                        <span>${theme.label}</span>
-                                    </button>
-                                </li>
-                            `).join('')}
+                                                            <li>
+                                                                <button type="button"
+                                                                    class="dropdown-item"
+                                                                    data-theme="${theme.id}">
+                                                                    <i class="bi ${theme.icon}"></i>
+                                                                    <span>${theme.label}</span>
+                                                                </button>
+                                                            </li>
+                                                        `).join('')}
             </ul>
         `;
 
@@ -1952,7 +2014,7 @@
 
     <!-- notification-script -->
     <script>
-        (function () {
+        (function() {
             function initNotifications() {
                 const bell = document.getElementById('notificationBell');
                 const panel = document.getElementById('notificationPanel');
@@ -1973,22 +2035,22 @@
                     bell.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
                 }
 
-                bell.addEventListener('click', function (event) {
+                bell.addEventListener('click', function(event) {
                     event.stopPropagation();
                     togglePanel();
                 });
 
-                panel.addEventListener('click', function (event) {
+                panel.addEventListener('click', function(event) {
                     event.stopPropagation();
                 });
 
-                document.addEventListener('click', function (event) {
+                document.addEventListener('click', function(event) {
                     if (!panel.contains(event.target) && !bell.contains(event.target)) {
                         closePanel();
                     }
                 });
 
-                document.addEventListener('keydown', function (event) {
+                document.addEventListener('keydown', function(event) {
                     if (event.key === 'Escape') {
                         closePanel();
                     }

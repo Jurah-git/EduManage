@@ -324,42 +324,38 @@
                                 </td>
 
                                 {{-- ACTIONS --}}
-                                <td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
 
-                                    <form action="{{ route('admin.activites.inscriptions.statut', $inscription->id) }}"
-                                        method="POST" class="ins-action-form">
-
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <select name="statut" class="ins-status-select" aria-label="Modifier le statut">
-
-                                            <option value="en_attente" @selected($inscription->statut === 'en_attente')>
-                                                En attente
-                                            </option>
-
-                                            <option value="acceptee" @selected($inscription->statut === 'acceptee')>
-                                                Acceptée
-                                            </option>
-
-                                            <option value="refusee" @selected($inscription->statut === 'refusee')>
-                                                Refusée
-                                            </option>
-
-                                            <option value="annulee" @selected($inscription->statut === 'annulee')>
-                                                Annulée
-                                            </option>
-
-                                        </select>
-
-                                        <button type="submit" class="ins-save-btn" title="Enregistrer le statut">
-
-                                            <i class="bi bi-check-lg"></i>
-
+                                        {{-- BOUTON VOIR --}}
+                                        <button type="button" class="ins-view-btn" data-bs-toggle="modal"
+                                            data-bs-target="#inscriptionModal{{ $inscription->id }}">
+                                            <i class="bi bi-eye-fill"></i>
+                                            Voir
                                         </button>
 
-                                    </form>
+                                        {{-- ACTION ACTUELLE : MODIFIER LE STATUT --}}
+                                        <form action="{{ route('admin.activites.inscriptions.statut', $inscription->id) }}"
+                                            method="POST" class="d-flex align-items-center gap-1">
 
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <select name="statut" class="form-select form-select-sm">
+                                                @foreach ($statuts as $valeur => $statut)
+                                                    <option value="{{ $valeur }}" @selected($inscription->statut === $valeur)>
+                                                        {{ $statut['label'] }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
+                                            <button type="submit" class="btn btn-sm btn-primary"
+                                                title="Modifier le statut">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+
+                                    </div>
                                 </td>
 
                             </tr>
@@ -425,6 +421,231 @@
             @endif
 
         </section>
+
+
+        {{-- MODALES : DETAILS ET GESTION DES INSCRIPTIONS --}}
+        @foreach ($inscriptions as $inscription)
+            @php
+                $eleve = $inscription->eleve;
+
+                $statutActuel = $statuts[$inscription->statut]['label'] ?? $inscription->statut;
+            @endphp
+
+            <div class="modal fade" id="inscriptionModal{{ $inscription->id }}" tabindex="-1"
+                aria-labelledby="inscriptionModalLabel{{ $inscription->id }}" aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content ins-modal-content">
+
+                        {{-- EN-TETE --}}
+                        <div class="modal-header ins-modal-header">
+                            <div>
+                                <span class="ins-modal-eyebrow">
+                                    GESTION PARASCOLAIRE
+                                </span>
+
+                                <h5 class="modal-title" id="inscriptionModalLabel{{ $inscription->id }}">
+                                    <i class="bi bi-person-vcard-fill"></i>
+                                    Détails de la demande
+                                </h5>
+                            </div>
+
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer">
+                            </button>
+                        </div>
+
+                        {{-- CONTENU --}}
+                        <div class="modal-body ins-modal-body">
+
+                            {{-- IDENTITE DE L'ELEVE --}}
+                            <div class="ins-modal-student">
+
+                                <div class="ins-modal-photo">
+                                    @if ($eleve?->photo)
+                                        <img src="{{ asset('storage/' . $eleve->photo) }}" alt="Photo de l'élève">
+                                    @else
+                                        <i class="bi bi-person-fill"></i>
+                                    @endif
+                                </div>
+
+                                <div class="ins-modal-student-details">
+                                    <span class="ins-modal-label">ÉLÈVE</span>
+
+                                    <h4>
+                                        {{ $eleve?->nom ?? '' }}
+                                        {{ $eleve?->prenom ?? '' }}
+                                    </h4>
+
+                                    <p>
+                                        <i class="bi bi-card-text"></i>
+                                        Matricule :
+                                        {{ $eleve?->matricule ?? 'Non renseigné' }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {{-- INFORMATIONS --}}
+                            <div class="ins-modal-section-title">
+                                <i class="bi bi-info-circle-fill"></i>
+                                Informations de l'inscription
+                            </div>
+
+                            <div class="ins-modal-grid">
+
+                                <div class="ins-modal-info">
+                                    <span>Classe</span>
+                                    <strong>
+                                        {{ $eleve?->classe?->nom ?? 'Non renseignée' }}
+                                    </strong>
+                                </div>
+
+                                <div class="ins-modal-info">
+                                    <span>Sexe</span>
+                                    <strong>{{ $eleve?->sexe ?? '—' }}</strong>
+                                </div>
+
+                                <div class="ins-modal-info">
+                                    <span>Date de naissance</span>
+                                    <strong>
+                                        {{ $eleve?->date_naissance ? \Carbon\Carbon::parse($eleve->date_naissance)->format('d/m/Y') : '—' }}
+                                    </strong>
+                                </div>
+
+                                <div class="ins-modal-info">
+                                    <span>Activité demandée</span>
+                                    <strong>
+                                        {{ $inscription->activite?->nom ?? 'Activité supprimée' }}
+                                    </strong>
+                                </div>
+
+                                <div class="ins-modal-info">
+                                    <span>Année scolaire</span>
+                                    <strong>
+                                        {{ $inscription->anneeScolaire?->nom ?? '—' }}
+                                    </strong>
+                                </div>
+
+                                <div class="ins-modal-info">
+                                    <span>Tarif appliqué</span>
+                                    <strong>
+                                        {{ number_format((float) $inscription->tarif_applique, 0, ',', ' ') }} Ar
+                                    </strong>
+                                </div>
+
+                                <div class="ins-modal-info">
+                                    <span>Date de la demande</span>
+                                    <strong>
+                                        {{ $inscription->date_demande ? \Carbon\Carbon::parse($inscription->date_demande)->format('d/m/Y') : '—' }}
+                                    </strong>
+                                </div>
+
+                                <div class="ins-modal-info">
+                                    <span>Statut actuel</span>
+                                    <strong>{{ $statutActuel }}</strong>
+                                </div>
+
+                            </div>
+
+                            {{-- OBSERVATIONS --}}
+                            <div class="ins-modal-observation">
+                                <strong>
+                                    <i class="bi bi-chat-left-text-fill"></i>
+                                    Observations
+                                </strong>
+
+                                <p>
+                                    {{ $inscription->observations ?: 'Aucune observation renseignée.' }}
+                                </p>
+                            </div>
+
+                            {{-- DECISION ADMINISTRATIVE --}}
+                            <div class="ins-modal-management">
+
+                                <div class="ins-modal-management-heading">
+                                    <div class="ins-modal-management-icon">
+                                        <i class="bi bi-clipboard-check-fill"></i>
+                                    </div>
+
+                                    <div>
+                                        <h6>Décision administrative</h6>
+                                        <p>
+                                            Sélectionnez la décision concernant cette demande.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="ins-modal-buttons">
+
+                                    {{-- ACCEPTER --}}
+                                    <form action="{{ route('admin.activites.inscriptions.statut', $inscription->id) }}"
+                                        method="POST" onsubmit="return confirm('Voulez-vous accepter cette demande ?')">
+
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input type="hidden" name="statut" value="acceptee">
+
+                                        <button type="submit" class="ins-decision-btn ins-decision-accept"
+                                            @disabled($inscription->statut === 'acceptee')>
+
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Accepter
+                                        </button>
+                                    </form>
+
+                                    {{-- REFUSER --}}
+                                    <form action="{{ route('admin.activites.inscriptions.statut', $inscription->id) }}"
+                                        method="POST" onsubmit="return confirm('Voulez-vous refuser cette demande ?')">
+
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input type="hidden" name="statut" value="refusee">
+
+                                        <button type="submit" class="ins-decision-btn ins-decision-refuse"
+                                            @disabled($inscription->statut === 'refusee')>
+
+                                            <i class="bi bi-x-circle-fill"></i>
+                                            Refuser
+                                        </button>
+                                    </form>
+
+                                    {{-- ANNULER --}}
+                                    <form action="{{ route('admin.activites.inscriptions.statut', $inscription->id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Voulez-vous annuler cette inscription ?')">
+
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input type="hidden" name="statut" value="annulee">
+
+                                        <button type="submit" class="ins-decision-btn ins-decision-cancel"
+                                            @disabled($inscription->statut === 'annulee')>
+
+                                            <i class="bi bi-slash-circle-fill"></i>
+                                            Annuler
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {{-- PIED DE FENETRE --}}
+                        <div class="modal-footer ins-modal-footer">
+                            <button type="button" class="ins-modal-close" data-bs-dismiss="modal">
+                                <i class="bi bi-x-lg"></i>
+                                Fermer
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
 
         {{-- INFORMATION --}}
         <div class="ins-information">
@@ -1420,5 +1641,423 @@
             }
 
         }
+
+        .ins-view-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            color: #1d4ed8;
+            background: #eff6ff;
+            font-size: 11px;
+            font-weight: 750;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .ins-view-btn:hover {
+            color: #fff;
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+
+        /* =========================================
+               BOUTON VOIR
+            ========================================= */
+
+        .ins-view-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 13px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            color: #1d4ed8;
+            background: #eff6ff;
+            font-size: 11px;
+            font-weight: 750;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .ins-view-btn:hover {
+            color: #fff;
+            background: #2563eb;
+            border-color: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        /* =========================================
+               MODALE
+            ========================================= */
+
+        .ins-modal-content {
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            border-radius: 17px;
+            color: #17243b;
+            background: #fff;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+        }
+
+        .ins-modal-header {
+            padding: 20px 24px;
+            color: #fff;
+            background: linear-gradient(120deg, #0b1933, #1d4ed8);
+            border-bottom: none;
+        }
+
+        .ins-modal-eyebrow {
+            color: #f2cc70;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .ins-modal-header .modal-title {
+            margin-top: 6px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .ins-modal-header .modal-title i {
+            margin-right: 5px;
+            color: #f2cc70;
+        }
+
+        .ins-modal-header .btn-close {
+            filter: invert(1);
+        }
+
+        .ins-modal-body {
+            padding: 23px;
+        }
+
+        /* =========================================
+               IDENTITE ELEVE
+            ========================================= */
+
+        .ins-modal-student {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            padding: 17px;
+            margin-bottom: 23px;
+            border: 1px solid #dbeafe;
+            border-radius: 13px;
+            background: #f8fafc;
+        }
+
+        .ins-modal-photo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 78px;
+            height: 78px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border-radius: 13px;
+            color: #2563eb;
+            background: #dbeafe;
+            font-size: 34px;
+        }
+
+        .ins-modal-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ins-modal-label {
+            color: #2563eb;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .ins-modal-student h4 {
+            margin: 5px 0;
+            color: #17243b;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .ins-modal-student p {
+            margin: 0;
+            color: #718096;
+            font-size: 11px;
+        }
+
+        /* =========================================
+               INFORMATIONS
+            ========================================= */
+
+        .ins-modal-section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 13px;
+            color: #17243b;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .ins-modal-section-title i {
+            color: #2563eb;
+        }
+
+        .ins-modal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+        }
+
+        .ins-modal-info {
+            padding: 13px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        .ins-modal-info span {
+            display: block;
+            margin-bottom: 6px;
+            color: #718096;
+            font-size: 10px;
+        }
+
+        .ins-modal-info strong {
+            display: block;
+            color: #17243b;
+            font-size: 12px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        /* =========================================
+               OBSERVATIONS
+            ========================================= */
+
+        .ins-modal-observation {
+            padding: 15px;
+            margin-top: 16px;
+            border-radius: 10px;
+            background: #f1f5f9;
+        }
+
+        .ins-modal-observation strong {
+            color: #17243b;
+            font-size: 12px;
+        }
+
+        .ins-modal-observation strong i {
+            margin-right: 5px;
+            color: #2563eb;
+        }
+
+        .ins-modal-observation p {
+            margin: 8px 0 0;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* =========================================
+               DECISION ADMINISTRATIVE
+            ========================================= */
+
+        .ins-modal-management {
+            padding: 17px;
+            margin-top: 19px;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .ins-modal-management-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .ins-modal-management-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            color: #2563eb;
+            background: #dbeafe;
+            font-size: 17px;
+        }
+
+        .ins-modal-management h6 {
+            margin: 0 0 4px;
+            color: #17243b;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .ins-modal-management-heading p {
+            margin: 0;
+            color: #718096;
+            font-size: 10px;
+        }
+
+        .ins-modal-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .ins-modal-buttons form {
+            margin: 0;
+        }
+
+        .ins-decision-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 39px;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .ins-decision-btn:hover:not(:disabled) {
+            filter: brightness(.92);
+            transform: translateY(-1px);
+        }
+
+        .ins-decision-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .ins-decision-accept {
+            background: #15803d;
+        }
+
+        .ins-decision-refuse {
+            background: #dc2626;
+        }
+
+        .ins-decision-cancel {
+            background: #64748b;
+        }
+
+        /* =========================================
+               PIED DE FENETRE
+            ========================================= */
+
+        .ins-modal-footer {
+            padding: 13px 22px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .ins-modal-close {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            color: #475569;
+            background: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .ins-modal-close:hover {
+            background: #f1f5f9;
+        }
+
+        /* =========================================
+               RESPONSIVE
+            ========================================= */
+
+        @media (max-width: 576px) {
+            .ins-modal-body {
+                padding: 15px;
+            }
+
+            .ins-modal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ins-modal-buttons {
+                flex-direction: column;
+            }
+
+            .ins-modal-buttons form,
+            .ins-decision-btn {
+                width: 100%;
+            }
+
+            .ins-modal-student {
+                align-items: flex-start;
+            }
+        }
+
+        /* =========================================
+               MODE SOMBRE
+            ========================================= */
+
+        html[data-app-theme="dark"] .ins-modal-content {
+            color: #e5eaf3;
+            background: #172235;
+            border-color: #334155;
+        }
+
+        html[data-app-theme="dark"] .ins-modal-student,
+        html[data-app-theme="dark"] .ins-modal-management {
+            background: #111c2e;
+            border-color: #334155;
+        }
+
+        html[data-app-theme="dark"] .ins-modal-student h4,
+        html[data-app-theme="dark"] .ins-modal-section-title,
+        html[data-app-theme="dark"] .ins-modal-info strong,
+        html[data-app-theme="dark"] .ins-modal-management h6,
+        html[data-app-theme="dark"] .ins-modal-observation strong {
+            color: #e5eaf3;
+        }
+
+        html[data-app-theme="dark"] .ins-modal-info {
+            background: #172235;
+            border-color: #334155;
+        }
+
+        html[data-app-theme="dark"] .ins-modal-observation {
+            background: #111c2e;
+        }
+
+        html[data-app-theme="dark"] .ins-modal-footer {
+            border-color: #334155;
+        }
+
+        html[data-app-theme="dark"] .ins-modal-close {
+            color: #e5eaf3;
+            background: #172235;
+            border-color: #334155;
+        }
     </style>
+
 @endsection

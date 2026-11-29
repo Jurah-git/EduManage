@@ -1,8 +1,12 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\EleveFrais;
 use App\Models\InscriptionActivite;
+use App\Models\TarifFrais;
+use App\Models\TypeFrais;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AdminActiviteController extends Controller
@@ -28,9 +32,14 @@ class AdminActiviteController extends Controller
 
     /**
      * Modifier le statut d'une inscription.
+     *
+     * Lorsqu'une demande est acceptée, créer automatiquement
+     * sa créance dans le module financier.
      */
-    public function modifierStatut(Request $request, InscriptionActivite $inscription)
-    {
+    public function modifierStatut(
+        Request $request,
+        InscriptionActivite $inscription
+    ) {
         $data = $request->validate([
             'statut' => [
                 'required',
@@ -44,12 +53,173 @@ class AdminActiviteController extends Controller
             ],
         ]);
 
-        $inscription->update([
-            'statut' => $data['statut'],
+        $nouveauStatut = $data['statut'];
+
+        // Charger les informations nécessaires.
+        $inscription->load([
+            'eleve',
+            'activite',
+            'anneeScolaire',
         ]);
+
+        // Vérifications nécessaires avant une acceptation.
+        if ($nouveauStatut === 'acceptee') {
+
+            if (! $inscription->eleve) {
+                return back()->with(
+                    'error',
+                    'Impossible d’accepter cette demande : élève introuvable.'
+                );
+            }
+
+            if (! $inscription->activite) {
+                return back()->with(
+                    'error',
+                    'Impossible d’accepter cette demande : activité introuvable.'
+                );
+            }
+
+            if (! $inscription->anneeScolaire) {
+                return back()->with(
+                    'error',
+                    'Impossible d’accepter cette demande : année scolaire introuvable.'
+                );
+            }
+
+            if (! $inscription->eleve->classe_id) {
+                return back()->with(
+                    'error',
+                    'Cet élève n’est associé à aucune classe. Impossible de créer sa créance.'
+                );
+            }
+        }
+
+        DB::transaction(function () use (
+            $inscription,
+            $nouveauStatut
+        ) {
+            // 1. Modifier le statut de la demande.
+            $inscription->update([
+                'statut' => $nouveauStatut,
+            ]);
+
+            // 2. Créer la créance uniquement si la demande est acceptée.
+            if ($nouveauStatut !== 'acceptee') {
+                return;
+            }
+
+            $eleve         = $inscription->eleve;
+            $activite      = $inscription->activite;
+            $anneeScolaire = $inscription->anneeScolaire;
+
+            $montant = (float) $inscription->tarif_applique;
+
+            // Une activité gratuite ne génère aucune créance.
+            if (
+                $activite->periodicite === 'Gratuit'
+                || $montant <= 0
+            ) {
+                return;
+            }
+
+            // 3. Retrouver ou créer le type de frais de cette activité.
+            $typeFrais = TypeFrais::firstOrCreate(
+                [
+                    'activite_parascolaire_id' => $activite->id,
+                ],
+                [
+                    'nom'         => 'Activité parascolaire - ' . $activite->nom,
+                    'description' => 'Frais liés à l’activité parascolaire.',
+                    'frequence'   => 'unique',
+                    'actif'       => true,
+                ]
+            );
+
+            // 4. Retrouver ou créer le tarif financier.
+            $tarifFrais = TarifFrais::firstOrCreate(
+                [
+                    'type_frais_id'     => $typeFrais->id,
+                    'annee_scolaire_id' => $anneeScolaire->id,
+                    'classe_id'         => $eleve->classe_id,
+                ],
+                [
+                    'montant'    => $montant,
+                    'date_debut' => now()->toDateString(),
+                    'date_fin'   => null,
+                    'actif'      => true,
+                ]
+            );
+
+            // 5. Créer la créance de l'élève.
+            // firstOrCreate évite les doublons si la demande
+            // est acceptée plusieurs fois.
+            EleveFrais::firstOrCreate(
+                [
+                    'inscription_activite_id' => $inscription->id,
+                ],
+                [
+                    'eleve_id'       => $eleve->id,
+                    'tarif_frais_id' => $tarifFrais->id,
+                    'libelle'        => 'Activité parascolaire : ' . $activite->nom,
+                    'cle_periode'    => 'ACT-' . $inscription->id,
+                    'montant_du'     => $montant,
+                    'mois'           => null,
+                    'annee'          => now()->year,
+                    'date_echeance'  => null,
+                    'statut'         => 'impaye',
+                ]
+            );
+        });
 
         return redirect()
             ->route('admin.activites.inscriptions')
-            ->with('success', 'Le statut de l’inscription a été modifié avec succès.');
+            ->with(
+                'success',
+                $nouveauStatut === 'acceptee'
+                    ? 'La demande a été acceptée. La créance a été intégrée au module financier si l’activité est payante.'
+                    : 'Le statut de l’inscription a été modifié avec succès.'
+            );
+    }
+
+    /**
+     * Marquer une notification d'inscription comme vue
+     * et afficher directement les détails de la demande.
+     */
+    public function voirNotification(InscriptionActivite $inscription)
+    {
+        // Marquer la notification comme vue.
+        $inscription->notification_vue = true;
+        $inscription->save();
+
+        // Charger les informations de l'élève et de sa demande.
+        $inscription->load([
+            'eleve.classe',
+            'activite',
+            'anneeScolaire',
+        ]);
+
+        $statuts = [
+            'acceptee'   => [
+                'label' => 'Acceptée',
+                'class' => 'ins-status-accepted',
+            ],
+            'en_attente' => [
+                'label' => 'En attente',
+                'class' => 'ins-status-pending',
+            ],
+            'refusee'    => [
+                'label' => 'Refusée',
+                'class' => 'ins-status-refused',
+            ],
+            'annulee'    => [
+                'label' => 'Annulée',
+                'class' => 'ins-status-cancelled',
+            ],
+        ];
+
+        return view(
+            'admin.activites.inscription-details',
+            compact('inscription', 'statuts')
+        );
     }
 }
