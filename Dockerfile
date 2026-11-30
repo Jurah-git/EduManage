@@ -22,6 +22,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
+RUN if ! getent group 1000 >/dev/null; then groupadd -g 1000 render-secrets; fi \
+    && usermod -a -G 1000 www-data
 
 # Apache ecoute sur le port 10000 utilise par Render
 RUN sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
