@@ -11,14 +11,15 @@ class InscriptionActivite extends Model
     protected $table = 'inscriptions_activites';
 
     protected $fillable = [
-        'eleve_id',
-        'activite_parascolaire_id',
-        'annee_scolaire_id',
-        'date_demande',
-        'tarif_applique',
-        'statut',
-        'observations',
-    ];
+    'eleve_id',
+    'activite_parascolaire_id',
+    'annee_scolaire_id',
+    'date_demande',
+    'tarif_applique',
+    'statut',
+    'observations',
+    'notification_parent_vue',
+];
 
     protected $casts = [
         'date_demande'   => 'date',

@@ -2,14 +2,17 @@
 <html lang="fr">
 
 
+
 @php
     $notificationMessages = collect();
     $notificationAnnouncements = collect();
     $notificationActivityRequests = collect();
+    $notificationParentActivityResponses = collect();
 
     $notificationMessageCount = 0;
     $notificationAnnouncementCount = 0;
     $notificationActivityCount = 0;
+    $notificationParentActivityCount = 0;
     $notificationCount = 0;
 
     if (Auth::check()) {
@@ -79,12 +82,38 @@
         }
 
         // ==========================================
+        // NOTIFICATIONS DES RÉPONSES AUX PARENTS
+        // ==========================================
+
+        if ((int) $userConnecte->id !== 1 && $parentConnecte) {
+            $elevesIdsParent = $parentConnecte->eleves()->pluck('eleves.id');
+
+            $parentActivityQuery = \App\Models\InscriptionActivite::query()
+                ->whereIn('eleve_id', $elevesIdsParent)
+                ->whereIn('statut', ['acceptee', 'refusee', 'annulee'])
+                ->where('notification_parent_vue', false);
+
+            $notificationParentActivityCount = (clone $parentActivityQuery)->count();
+
+            $notificationParentActivityResponses = (clone $parentActivityQuery)
+                ->with(['eleve', 'activite'])
+                ->latest()
+                ->take(6)
+                ->get();
+        }
+
+        // ==========================================
         // TOTAL DES NOTIFICATIONS
         // ==========================================
 
-        $notificationCount = $notificationMessageCount + $notificationAnnouncementCount + $notificationActivityCount;
+        $notificationCount =
+            $notificationMessageCount +
+            $notificationAnnouncementCount +
+            $notificationActivityCount +
+            $notificationParentActivityCount;
     }
 @endphp
+
 
 
 
@@ -1355,7 +1384,7 @@
                     <a href="{{ route('config.test.niveau') }}">Tests de niveau</a>
                     <a href="{{ route('config.parascolaires') }}">Activités parascolaires</a>
                     <a href="{{ route('config.rang_matiere') }}">Rang par matière</a>
-                    <a href="{{ route('config.ecoles') }}">Liste des écoles</a>
+
                 </div>
 
                 <a href="#" class="sidebar-link menu-toggle" data-target="securite">
@@ -1513,11 +1542,67 @@
                             @endif
 
 
+                            {{-- ==========================================
+     RÉPONSES AUX DEMANDES D'ACTIVITÉS - PARENTS
+========================================== --}}
+
+                            @if ($notificationParentActivityResponses->isNotEmpty())
+                                <div class="notification-section-title">
+                                    Réponses aux demandes d'activités
+                                </div>
+
+                                @foreach ($notificationParentActivityResponses as $demande)
+                                    @php
+                                        $statutNotification = [
+                                            'acceptee' => [
+                                                'titre' => 'Demande acceptée',
+                                                'icone' => 'bi-check-circle-fill',
+                                            ],
+                                            'refusee' => [
+                                                'titre' => 'Demande refusée',
+                                                'icone' => 'bi-x-circle-fill',
+                                            ],
+                                            'annulee' => [
+                                                'titre' => 'Demande annulée',
+                                                'icone' => 'bi-slash-circle-fill',
+                                            ],
+                                        ];
+
+                                        $notificationInfo = $statutNotification[$demande->statut] ?? [
+                                            'titre' => 'Demande mise à jour',
+                                            'icone' => 'bi-info-circle-fill',
+                                        ];
+                                    @endphp
+
+                                    <a href="{{ route('parent.activites.demandes') }}" class="notification-item">
+
+                                        <div class="notification-icon announcement">
+                                            <i class="bi {{ $notificationInfo['icone'] }}"></i>
+                                        </div>
+
+                                        <div class="notification-content">
+                                            <strong>{{ $notificationInfo['titre'] }}</strong>
+
+                                            <p>
+                                                {{ $demande->eleve?->nom ?? '' }}
+                                                {{ $demande->eleve?->prenom ?? '' }}
+                                                — {{ $demande->activite?->nom ?? 'Activité' }}
+                                            </p>
+
+                                            <small>
+                                                {{ $demande->updated_at?->diffForHumans() }}
+                                            </small>
+                                        </div>
+                                    </a>
+                                @endforeach
+                            @endif
+
 
                             @if (
                                 $notificationMessages->isEmpty() &&
                                     $notificationAnnouncements->isEmpty() &&
-                                    $notificationActivityRequests->isEmpty())
+                                    $notificationActivityRequests->isEmpty() &&
+                                    $notificationParentActivityResponses->isEmpty())
                                 <div class="notification-empty">
                                     <i class="bi bi-bell-slash"></i>
                                     Aucune nouvelle notification
@@ -1954,15 +2039,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                            <li>
-                                                                <button type="button"
-                                                                    class="dropdown-item"
-                                                                    data-theme="${theme.id}">
-                                                                    <i class="bi ${theme.icon}"></i>
-                                                                    <span>${theme.label}</span>
-                                                                </button>
-                                                            </li>
-                                                        `).join('')}
+                                                                        <li>
+                                                                            <button type="button"
+                                                                                class="dropdown-item"
+                                                                                data-theme="${theme.id}">
+                                                                                <i class="bi ${theme.icon}"></i>
+                                                                                <span>${theme.label}</span>
+                                                                            </button>
+                                                                        </li>
+                                                                    `).join('')}
             </ul>
         `;
 

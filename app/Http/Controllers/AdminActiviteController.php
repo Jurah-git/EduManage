@@ -8,6 +8,7 @@ use App\Models\TypeFrais;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AdminActiviteController extends Controller
 {
@@ -36,6 +37,7 @@ class AdminActiviteController extends Controller
      * Lorsqu'une demande est acceptée, créer automatiquement
      * sa créance dans le module financier.
      */
+
     public function modifierStatut(
         Request $request,
         InscriptionActivite $inscription
@@ -55,14 +57,13 @@ class AdminActiviteController extends Controller
 
         $nouveauStatut = $data['statut'];
 
-        // Charger les informations nécessaires.
         $inscription->load([
             'eleve',
             'activite',
             'anneeScolaire',
         ]);
 
-        // Vérifications nécessaires avant une acceptation.
+        // Vérifications avant acceptation.
         if ($nouveauStatut === 'acceptee') {
 
             if (! $inscription->eleve) {
@@ -98,12 +99,59 @@ class AdminActiviteController extends Controller
             $inscription,
             $nouveauStatut
         ) {
-            // 1. Modifier le statut de la demande.
+
+            // 1. Retrouver la créance éventuellement créée.
+            $fraisActivite = EleveFrais::where(
+                'inscription_activite_id',
+                $inscription->id
+            )
+                ->lockForUpdate()
+                ->first();
+
+            // 2. Protection : empêcher le refus ou l'annulation
+            // si un paiement valide existe déjà.
+            if (
+                in_array($nouveauStatut, ['refusee', 'annulee'])
+                && $fraisActivite
+            ) {
+                $montantPaye = (float) $fraisActivite
+                    ->detailsPaiements()
+                    ->whereHas('paiement', function ($query) {
+                        $query->where('statut', 'valide');
+                    })
+                    ->sum('montant_paye');
+
+                if ($montantPaye > 0) {
+                    throw ValidationException::withMessages([
+                        'statut' => 'Cette créance a déjà reçu un paiement. Annulez d’abord le paiement dans le module financier avant de refuser ou annuler cette demande.',
+                    ]);
+                }
+            }
+
+            // 3. Modifier le statut de la demande.
             $inscription->update([
-                'statut' => $nouveauStatut,
+                'statut'                  => $nouveauStatut,
+                'notification_parent_vue' => in_array(
+                    $nouveauStatut,
+                    ['acceptee', 'refusee', 'annulee']
+                ) ? false : true,
             ]);
 
-            // 2. Créer la créance uniquement si la demande est acceptée.
+            // 4. Refus ou annulation :
+            // annuler également la créance financière.
+            if (in_array($nouveauStatut, ['refusee', 'annulee'])) {
+
+                if ($fraisActivite) {
+                    $fraisActivite->update([
+                        'statut' => 'annule',
+                    ]);
+                }
+
+                return;
+            }
+
+            // Aucun traitement financier supplémentaire
+            // si la demande est simplement en attente.
             if ($nouveauStatut !== 'acceptee') {
                 return;
             }
@@ -122,7 +170,7 @@ class AdminActiviteController extends Controller
                 return;
             }
 
-            // 3. Retrouver ou créer le type de frais de cette activité.
+            // 5. Retrouver ou créer le type de frais.
             $typeFrais = TypeFrais::firstOrCreate(
                 [
                     'activite_parascolaire_id' => $activite->id,
@@ -135,7 +183,7 @@ class AdminActiviteController extends Controller
                 ]
             );
 
-            // 4. Retrouver ou créer le tarif financier.
+            // 6. Retrouver ou créer le tarif financier.
             $tarifFrais = TarifFrais::firstOrCreate(
                 [
                     'type_frais_id'     => $typeFrais->id,
@@ -150,10 +198,8 @@ class AdminActiviteController extends Controller
                 ]
             );
 
-            // 5. Créer la créance de l'élève.
-            // firstOrCreate évite les doublons si la demande
-            // est acceptée plusieurs fois.
-            EleveFrais::firstOrCreate(
+            // 7. Créer la créance uniquement si elle n'existe pas.
+            $fraisActivite = EleveFrais::firstOrCreate(
                 [
                     'inscription_activite_id' => $inscription->id,
                 ],
@@ -169,6 +215,13 @@ class AdminActiviteController extends Controller
                     'statut'         => 'impaye',
                 ]
             );
+
+            // 8. Réactiver une ancienne créance annulée.
+            if ($fraisActivite->statut === 'annule') {
+                $fraisActivite->update([
+                    'statut' => 'impaye',
+                ]);
+            }
         });
 
         return redirect()

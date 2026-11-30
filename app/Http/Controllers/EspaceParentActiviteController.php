@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\ActiviteParascolaire;
@@ -52,7 +51,7 @@ class EspaceParentActiviteController extends Controller
         );
 
         $validated = $request->validate([
-            'eleve_id' => ['required', 'integer'],
+            'eleve_id'                 => ['required', 'integer'],
             'activite_parascolaire_id' => ['required', 'integer'],
         ]);
 
@@ -77,7 +76,7 @@ class EspaceParentActiviteController extends Controller
         if (! $annee) {
             throw ValidationException::withMessages([
                 'activite_parascolaire_id' =>
-                    'Aucune année scolaire active n’est disponible.',
+                'Aucune année scolaire active n’est disponible.',
             ]);
         }
 
@@ -99,17 +98,17 @@ class EspaceParentActiviteController extends Controller
         if ($dejaInscrit) {
             throw ValidationException::withMessages([
                 'activite_parascolaire_id' =>
-                    'Cet élève possède déjà une demande pour cette activité cette année.',
+                'Cet élève possède déjà une demande pour cette activité cette année.',
             ]);
         }
 
         InscriptionActivite::create([
-            'eleve_id' => $eleve->id,
+            'eleve_id'                 => $eleve->id,
             'activite_parascolaire_id' => $activite->id,
-            'annee_scolaire_id' => $annee->id,
-            'date_demande' => now()->toDateString(),
-            'tarif_applique' => $activite->tarif_indicatif ?? 0,
-            'statut' => 'en_attente',
+            'annee_scolaire_id'        => $annee->id,
+            'date_demande'             => now()->toDateString(),
+            'tarif_applique'           => $activite->tarif_indicatif ?? 0,
+            'statut'                   => 'en_attente',
         ]);
 
         return redirect()
@@ -123,6 +122,7 @@ class EspaceParentActiviteController extends Controller
     /**
      * Afficher uniquement les demandes du parent connecté.
      */
+
     public function mesDemandes(Request $request)
     {
         $parent = $request->user()->parentEleve;
@@ -131,6 +131,14 @@ class EspaceParentActiviteController extends Controller
 
         $elevesIds = $parent->eleves()
             ->pluck('eleves.id');
+
+        // Marquer comme lues les notifications de réponse du parent.
+        InscriptionActivite::whereIn('eleve_id', $elevesIds)
+            ->whereIn('statut', ['acceptee', 'refusee', 'annulee'])
+            ->where('notification_parent_vue', false)
+            ->update([
+                'notification_parent_vue' => true,
+            ]);
 
         $demandes = InscriptionActivite::with([
             'eleve',
@@ -146,4 +154,5 @@ class EspaceParentActiviteController extends Controller
             'demandes'
         ));
     }
+
 }

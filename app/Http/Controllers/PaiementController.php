@@ -120,6 +120,7 @@ class PaiementController extends Controller
                 'tarifFrais.typeFrais',
             ])
                 ->where('eleve_id', $eleveSelectionne->id)
+                ->where('statut', '!=', 'annule')
                 ->orderBy('date_echeance')
                 ->get();
 
@@ -207,6 +208,7 @@ class PaiementController extends Controller
             // Verrouiller les frais concernés pour éviter les doubles encaissements.
             $lignes = EleveFrais::where('eleve_id', $donnees['eleve_id'])
                 ->whereIn('id', $montants->keys())
+                ->where('statut', '!=', 'annule')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
@@ -438,6 +440,12 @@ class PaiementController extends Controller
 
             // Recalculer les statuts des frais concernés.
             foreach ($lignes as $ligne) {
+
+                // Ne jamais réactiver une créance annulée.
+                if ($ligne->statut === 'annule') {
+                    continue;
+                }
+
                 $montantPaye = $this->montantDejaPaye($ligne);
 
                 $ligne->update([

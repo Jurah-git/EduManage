@@ -1,11 +1,15 @@
 <?php
-
 namespace App\Http\Controllers;
 
+use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\Eleve;
 use App\Models\Enseignant;
+use App\Models\Inscription;
+use App\Models\Paiement;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -25,12 +29,10 @@ class DashboardController extends Controller
                 ->with(['eleves.classe'])
                 ->first();
 
-            // Bloquer l'accès si le compte n'est associé à aucun parent.
-            if (!$parent) {
+            if (! $parent) {
                 abort(403, 'Aucun dossier parent associé à ce compte.');
             }
 
-            // Récupérer uniquement les enfants de ce parent.
             $eleves = $parent->eleves;
 
             return view('parents.dashboard', compact(
@@ -41,20 +43,194 @@ class DashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | ESPACE ADMINISTRATION
+        | STATISTIQUES GÉNÉRALES
         |--------------------------------------------------------------------------
         */
 
-        $totalEleves = Eleve::count();
-        $totalClasses = Classe::count();
-        $totalUsers = User::count();
+        $totalEleves      = Eleve::count();
+        $totalClasses     = Classe::count();
+        $totalUsers       = User::count();
         $totalEnseignants = Enseignant::count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | ANNÉE SCOLAIRE ACTIVE
+        |--------------------------------------------------------------------------
+        */
+
+        $anneeScolaireActive = AnneeScolaire::where('active', true)->first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | RÉPARTITION DES ÉLÈVES PAR CLASSE
+        |--------------------------------------------------------------------------
+        */
+
+        $elevesParClasse = Eleve::with('classe:id,nom')
+            ->get()
+            ->groupBy(function ($eleve) {
+                return $eleve->classe?->nom ?? 'Sans classe';
+            })
+            ->map(function ($eleves, $nomClasse) {
+                return [
+                    'label' => $nomClasse,
+                    'total' => $eleves->count(),
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | RÉPARTITION DES ÉLÈVES PAR SEXE
+        |--------------------------------------------------------------------------
+        */
+
+        $elevesParSexe = [
+            'Garçons'               => 0,
+            'Filles'                => 0,
+            'Non renseigné / Autre' => 0,
+        ];
+
+        $eleves = Eleve::select('sexe')->get();
+
+        foreach ($eleves as $eleve) {
+            $sexe = Str::ascii(mb_strtolower(trim($eleve->sexe ?? '')));
+
+            if (in_array($sexe, ['m', 'masculin', 'homme', 'garcon'])) {
+                $elevesParSexe['Garçons']++;
+            } elseif (in_array($sexe, ['f', 'feminin', 'femme', 'fille'])) {
+                $elevesParSexe['Filles']++;
+            } else {
+                $elevesParSexe['Non renseigné / Autre']++;
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | INSCRIPTIONS DE L'ANNÉE SCOLAIRE ACTIVE
+        |--------------------------------------------------------------------------
+        */
+
+        $inscriptionsQuery = Inscription::query();
+
+        if ($anneeScolaireActive) {
+            $inscriptionsQuery->where(
+                'annee_scolaire_id',
+                $anneeScolaireActive->id
+            );
+        }
+
+        $totalInscriptions = (clone $inscriptionsQuery)->count();
+
+        $inscriptionsEnAttente = (clone $inscriptionsQuery)
+            ->where('statut', 'en_attente')
+            ->count();
+
+        $inscriptionsValidees = (clone $inscriptionsQuery)
+            ->where('statut', 'validee')
+            ->count();
+
+        $inscriptionsAnnulees = (clone $inscriptionsQuery)
+            ->where('statut', 'annulee')
+            ->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATISTIQUES FINANCIÈRES
+        |--------------------------------------------------------------------------
+        */
+
+        $paiementsValidesQuery = Paiement::where('statut', 'valide');
+
+        $totalPaiementsValides = (clone $paiementsValidesQuery)->count();
+
+        $totalEncaisse = (clone $paiementsValidesQuery)
+            ->sum('montant_total');
+
+        $debutMois = now()->copy()->startOfMonth();
+        $finMois   = now()->copy()->endOfMonth();
+
+        $encaissementMois = (clone $paiementsValidesQuery)
+            ->whereBetween('date_paiement', [$debutMois, $finMois])
+            ->sum('montant_total');
+
+        $nombrePaiementsMois = (clone $paiementsValidesQuery)
+            ->whereBetween('date_paiement', [$debutMois, $finMois])
+            ->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | ÉVOLUTION DES ENCAISSEMENTS SUR 6 MOIS
+        |--------------------------------------------------------------------------
+        */
+
+        $dateDebutGraphique = now()->copy()
+            ->startOfMonth()
+            ->subMonths(5);
+
+        $paiementsRecents = (clone $paiementsValidesQuery)
+            ->where('date_paiement', '>=', $dateDebutGraphique)
+            ->get(['date_paiement', 'montant_total']);
+
+        $paiementsParMois = $paiementsRecents->groupBy(function ($paiement) {
+            return Carbon::parse($paiement->date_paiement)->format('Y-m');
+        });
+
+        $encaissementsParMois = collect(range(5, 0))
+            ->map(function ($decalage) use ($paiementsParMois) {
+
+                $date = now()->copy()
+                    ->startOfMonth()
+                    ->subMonths($decalage);
+
+                $cle = $date->format('Y-m');
+
+                $montant = $paiementsParMois
+                    ->get($cle, collect())
+                    ->sum('montant_total');
+
+                return [
+                    'label'   => $date->locale('fr')->translatedFormat('M Y'),
+                    'montant' => (float) $montant,
+                ];
+            })
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | DONNÉES DE L'ANNÉE SCOLAIRE POUR LE CALENDRIER
+        |--------------------------------------------------------------------------
+        */
+
+        $dateDebutAnnee = $anneeScolaireActive?->date_debut?->format('Y-m-d');
+        $dateFinAnnee   = $anneeScolaireActive?->date_fin?->format('Y-m-d');
+
+        /*
+        |--------------------------------------------------------------------------
+        | AFFICHAGE DU TABLEAU DE BORD
+        |--------------------------------------------------------------------------
+        */
 
         return view('dashboard', compact(
             'totalEleves',
             'totalClasses',
             'totalUsers',
-            'totalEnseignants'
+            'totalEnseignants',
+            'anneeScolaireActive',
+            'dateDebutAnnee',
+            'dateFinAnnee',
+            'elevesParClasse',
+            'elevesParSexe',
+            'totalInscriptions',
+            'inscriptionsEnAttente',
+            'inscriptionsValidees',
+            'inscriptionsAnnulees',
+            'totalPaiementsValides',
+            'totalEncaisse',
+            'encaissementMois',
+            'nombrePaiementsMois',
+            'encaissementsParMois'
         ));
     }
 }
