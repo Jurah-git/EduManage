@@ -20,6 +20,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::share('ecole', EcoleSetting::first());
+        View::composer('*', function ($view) {
+            static $ecoleLoaded = false;
+            static $ecole       = null;
+
+            if (! $ecoleLoaded) {
+                $ecole       = EcoleSetting::first();
+                $ecoleLoaded = true;
+            }
+
+            $view->with('ecole', $ecole);
+        });
     }
 }
