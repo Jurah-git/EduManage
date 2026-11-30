@@ -120,6 +120,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <!-- RESTAURATION IMMÉDIATE DU THÈME -->
+    <script>
+        (function() {
+            const KEY = 'edumanage_theme_choice';
+            const themes = ['default', 'dark', 'ultra-pro', 'emerald', 'warm'];
+
+            try {
+                const savedTheme = localStorage.getItem(KEY) || 'default';
+                const theme = themes.includes(savedTheme) ? savedTheme : 'default';
+
+                document.documentElement.setAttribute('data-app-theme', theme);
+
+                if (theme === 'dark') {
+                    document.documentElement.style.colorScheme = 'dark';
+                } else {
+                    document.documentElement.style.colorScheme = 'light';
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-app-theme', 'default');
+            }
+        })();
+    </script>
+
+    <!-- RESTAURATION IMMÉDIATE DE L'ÉTAT DU SIDEBAR -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('edumanage_sidebar_collapsed') === 'true') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- COULEURS CRITIQUES : APPLIQUÉES AVANT LE PREMIER AFFICHAGE -->
+    <style id="edumanage-critical-theme">
+        html {
+            min-height: 100%;
+            background: #f1f5fb;
+        }
+
+        html[data-app-theme="dark"] {
+            min-height: 100%;
+            background: #090e1a !important;
+            color-scheme: dark;
+        }
+
+        html[data-app-theme="dark"] body,
+        html[data-app-theme="dark"] .content,
+        html[data-app-theme="dark"] .content > .p-4 {
+            background: #090e1a !important;
+            color: #e2e8f0 !important;
+        }
+
+        html[data-app-theme="dark"] .topbar {
+            background: #0d1526 !important;
+            border-bottom-color: #1e293b !important;
+        }
+
+        html[data-app-theme="dark"] .sidebar {
+            background: linear-gradient(165deg, #0b1933 0%, #061329 100%) !important;
+        }
+
+        /* Le menu est réduit dès que le HTML est analysé, sans attendre JavaScript. */
+        html.sidebar-collapsed body .sidebar {
+            width: 82px !important;
+        }
+
+        html.sidebar-collapsed body .content {
+            margin-left: 82px !important;
+        }
+
+        html.sidebar-collapsed body .sidebar-title,
+        html.sidebar-collapsed body .sidebar-menu .menu-section-title,
+        html.sidebar-collapsed body .sidebar-menu > a span,
+        html.sidebar-collapsed body .sidebar-menu > a .menu-arrow {
+            display: none !important;
+        }
+
+        html.sidebar-collapsed body .sidebar-header {
+            justify-content: center;
+            padding: 15px 8px;
+        }
+
+        html.sidebar-collapsed body .sidebar-menu {
+            padding: 17px 9px;
+        }
+
+        html.sidebar-collapsed body .sidebar-menu > a,
+        html.sidebar-collapsed body .sidebar-menu > a.sidebar-link {
+            justify-content: center;
+            width: 100%;
+            min-height: 46px;
+            margin: 5px 0;
+            padding: 10px 5px;
+            gap: 0;
+        }
+
+        html.sidebar-collapsed body .sidebar-menu > a > i:first-child,
+        html.sidebar-collapsed body .sidebar-menu > a.sidebar-link > i:first-child {
+            width: auto;
+            min-width: auto;
+            margin: 0;
+            font-size: 19px;
+        }
+
+        html.sidebar-collapsed body .sidebar-menu .submenu {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            html.sidebar-collapsed body .sidebar { width: 70px !important; }
+            html.sidebar-collapsed body .content { margin-left: 70px !important; }
+            html.sidebar-collapsed body .sidebar-menu { padding-left: 7px; padding-right: 7px; }
+        }
+    </style>
+
     <title>EduManage</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -986,7 +1104,427 @@
             background: rgba(230, 184, 74, 0.08);
             border-left-color: #f2cc70;
         }
+
+
+        /* ==========================================
+   SIDEBAR RÉTRACTABLE - EDUMANAGE
+========================================== */
+
+        .sidebar {
+            transition: width .28s ease, box-shadow .28s ease;
+        }
+
+        .content {
+            transition: margin-left .28s ease;
+        }
+
+        /* Bouton réduire / agrandir */
+
+        /* ==========================================
+   BOUTON RÉTRACTABLE AU-DESSUS DU MENU
+========================================== */
+
+        .sidebar-collapse-wrapper {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 8px 12px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(125, 161, 220, .16);
+        }
+
+        .sidebar-collapse-btn {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, .07);
+            color: #dbeafe;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .sidebar-collapse-btn:hover {
+            background: rgba(255, 201, 40, .16);
+            border-color: #ffc928;
+            color: #ffc928;
+        }
+
+        .sidebar-collapse-btn i {
+            font-size: 17px;
+        }
+
+        /* Mode réduit */
+        html.sidebar-collapsed body .sidebar-collapse-wrapper {
+            justify-content: center;
+            padding: 0 0 12px;
+        }
+
+
+
+        /* Préparer l'espace du bouton */
+
+        .sidebar-header {
+            position: relative;
+            padding-right: 52px;
+        }
+
+        /* Mode réduit */
+
+        html.sidebar-collapsed body .sidebar {
+            width: 82px !important;
+        }
+
+        html.sidebar-collapsed body .content {
+            margin-left: 82px !important;
+        }
+
+        /* Masquer les textes */
+
+        html.sidebar-collapsed body .sidebar-title,
+        html.sidebar-collapsed body .sidebar-menu .menu-section-title,
+        html.sidebar-collapsed body .sidebar-menu>a span,
+        html.sidebar-collapsed body .sidebar-menu>a .menu-arrow {
+            display: none !important;
+        }
+
+        /* Centrer les icônes */
+
+        html.sidebar-collapsed body .sidebar-header {
+            justify-content: center;
+            padding: 15px 8px;
+        }
+
+
+
+        html.sidebar-collapsed body .sidebar-menu {
+            padding: 17px 9px;
+        }
+
+        html.sidebar-collapsed body .sidebar-menu>a,
+        html.sidebar-collapsed body .sidebar-menu>a.sidebar-link {
+            position: relative;
+            justify-content: center;
+            width: 100%;
+            min-height: 46px;
+            margin: 5px 0;
+            padding: 10px 5px;
+            gap: 0;
+        }
+
+        html.sidebar-collapsed body .sidebar-menu>a>i:first-child,
+        html.sidebar-collapsed body .sidebar-menu>a.sidebar-link>i:first-child {
+            width: auto;
+            min-width: auto;
+            margin: 0;
+            font-size: 19px;
+        }
+
+        /* Masquer les sous-menus en mode réduit */
+
+        html.sidebar-collapsed body .sidebar-menu .submenu {
+            display: none !important;
+        }
+
+        /* Tooltip des rubriques */
+
+        html.sidebar-collapsed body .sidebar-menu>a[title]::after {
+            content: attr(title);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-5px);
+            z-index: 3000;
+            width: max-content;
+            max-width: 230px;
+            padding: 9px 12px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 8px;
+            background: #142644;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: normal;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+            transition: .18s ease;
+        }
+
+        html.sidebar-collapsed body .sidebar-menu>a:hover::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Icône active */
+
+        html.sidebar-collapsed body .sidebar-menu>a.active {
+            box-shadow: inset 0 0 0 1px rgba(255, 201, 40, .25);
+        }
+
+        /* Transition des éléments */
+
+        .sidebar-menu>a,
+        .sidebar-header .app-logo {
+            transition: all .25s ease;
+        }
+
+        /* Petits écrans */
+
+        @media (max-width: 480px) {
+            html.sidebar-collapsed body .sidebar {
+                width: 70px !important;
+            }
+
+            html.sidebar-collapsed body .content {
+                margin-left: 70px !important;
+            }
+
+            html.sidebar-collapsed body .sidebar-menu {
+                padding-left: 7px;
+                padding-right: 7px;
+            }
+        }
     </style>
+<style id="edumanage-themes-dark-sidebar">
+        /* Verrouillage de la sidebar toujours sombre */
+        html body .sidebar {
+            background: linear-gradient(165deg, #0b1933 0%, #061329 100%) !important;
+            color: #e8efff !important;
+            border-right: 1px solid rgba(125, 161, 220, 0.14) !important;
+        }
+
+        /* Sélecteur dans la topbar */
+        /* =====================================================
+   MENU APPARENCE - EDUMANAGE
+===================================================== */
+
+        .theme-dropdown {
+            position: relative;
+        }
+
+        .theme-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            height: 42px;
+            padding: 0 16px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 12px;
+            background: linear-gradient(135deg, #334155, #1e293b);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all .25s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .12);
+        }
+
+        .theme-btn:hover,
+        .theme-btn:focus {
+            background: linear-gradient(135deg, #475569, #334155);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, .16);
+        }
+
+        .theme-btn i {
+            font-size: 16px;
+        }
+
+        .theme-menu {
+            min-width: 210px;
+            padding: 7px;
+            margin-top: 8px !important;
+            border: 1px solid #e5eaf1;
+            border-radius: 13px;
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, .16);
+            z-index: 2000;
+        }
+
+        .theme-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            margin: 2px 0;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #334155;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .theme-menu .dropdown-item i {
+            width: 18px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .theme-menu .dropdown-item:hover {
+            background: #edf3ff;
+            color: #2563eb;
+        }
+
+        .theme-menu .dropdown-item.active-theme {
+            background: #e8f0ff;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        /* Adaptation du bouton dans le topbar sur petits écrans */
+        @media (max-width: 768px) {
+            .theme-btn {
+                height: 38px;
+                padding: 0 11px;
+                font-size: 12px;
+            }
+
+            .theme-menu {
+                min-width: 195px;
+            }
+        }
+
+        .theme-select-wrap select {
+            border: none;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 600;
+            color: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* ==========================================
+       1. MODE SOMBRE COMPLET (Contenu + Topbar)
+    ========================================== */
+        html[data-app-theme="dark"] body,
+        html[data-app-theme="dark"] .content {
+            background: #090e1a !important;
+            color: #e2e8f0 !important;
+        }
+
+        html[data-app-theme="dark"] .topbar {
+            background: rgba(13, 21, 38, 0.95) !important;
+            border-bottom-color: #1e293b !important;
+        }
+
+        html[data-app-theme="dark"] .school-name,
+        html[data-app-theme="dark"] .topbar h4,
+        html[data-app-theme="dark"] .username {
+            color: #f8fafc !important;
+        }
+
+        html[data-app-theme="dark"] .school-meta,
+        html[data-app-theme="dark"] .topbar p {
+            color: #94a3b8 !important;
+        }
+
+        html[data-app-theme="dark"] .user-box,
+        html[data-app-theme="dark"] .theme-select-wrap {
+            background: #162036 !important;
+            border-color: #263554 !important;
+            color: #f1f5f9 !important;
+        }
+
+        html[data-app-theme="dark"] .theme-select-wrap select option {
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        html[data-app-theme="dark"] .content>.p-4 .card,
+        html[data-app-theme="dark"] .content>.p-4 .modal-content {
+            background-color: #111827 !important;
+            color: #e2e8f0 !important;
+            border-color: #1e293b !important;
+        }
+
+        html[data-app-theme="dark"] .content>.p-4 .table {
+            color: #e2e8f0 !important;
+            border-color: #1e293b !important;
+        }
+
+        html[data-app-theme="dark"] .content>.p-4 .form-control,
+        html[data-app-theme="dark"] .content>.p-4 .form-select {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+
+        /* ==========================================
+       2. ULTRA PRO (Glassmorphism & Royal Gold)
+    ========================================== */
+        html[data-app-theme="ultra-pro"] body,
+        html[data-app-theme="ultra-pro"] .content {
+            background: #eef3fa !important;
+            background-image: radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.07), transparent 45%) !important;
+        }
+
+        html[data-app-theme="ultra-pro"] .topbar {
+            background: rgba(255, 255, 255, 0.85) !important;
+            backdrop-filter: blur(14px);
+            border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+        }
+
+        html[data-app-theme="ultra-pro"] .user-box,
+        html[data-app-theme="ultra-pro"] .theme-select-wrap {
+            border-radius: 999px !important;
+            border-color: rgba(37, 99, 235, 0.18) !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        html[data-app-theme="ultra-pro"] .avatar {
+            border-color: #ffc928 !important;
+        }
+
+        html[data-app-theme="ultra-pro"] .content>.p-4 .card {
+            border-radius: 14px !important;
+            border-color: rgba(15, 23, 42, 0.07) !important;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+        }
+
+        /* ==========================================
+       3. ÉMERAUDE DOUX (Contenu apaisant)
+    ========================================== */
+        html[data-app-theme="emerald"] body,
+        html[data-app-theme="emerald"] .content {
+            background: #f0f7f4 !important;
+        }
+
+        html[data-app-theme="emerald"] .topbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom-color: #d1e7dd !important;
+        }
+
+        html[data-app-theme="emerald"] .sidebar-menu>a.active {
+            background: linear-gradient(100deg, #059669, #047857) !important;
+            box-shadow: inset 3px 0 0 #6ee7b7 !important;
+        }
+
+        /* ==========================================
+       4. CRÈME PRESTIGE (Chaud & Académique)
+    ========================================== */
+        html[data-app-theme="warm"] body,
+        html[data-app-theme="warm"] .content {
+            background: #faf7f2 !important;
+        }
+
+        html[data-app-theme="warm"] .topbar {
+            background: rgba(255, 253, 250, 0.96) !important;
+            border-bottom-color: #e7e0d5 !important;
+        }
+
+        html[data-app-theme="warm"] .sidebar-menu>a.active {
+            background: linear-gradient(100deg, #b45309, #92400e) !important;
+            box-shadow: inset 3px 0 0 #fde68a !important;
+        }
+    </style>
+
 </head>
 
 <body>
@@ -1027,6 +1565,14 @@
         <!-- MENUS SCROLLABLES -->
 
         <div class="sidebar-menu">
+
+            <!-- BOUTON RÉDUIRE / AGRANDIR LE MENU -->
+            <div class="sidebar-collapse-wrapper">
+                <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Réduire le menu"
+                    title="Réduire le menu">
+                    <i class="bi bi-layout-sidebar-inset"></i>
+                </button>
+            </div>
 
             <div class="menu-section-title">ESPACE PRINCIPAL</div>
 
@@ -1717,240 +2263,7 @@
             window.addEventListener('pageshow', initMenus);
         })();
     </script>
-    <style id="edumanage-themes-dark-sidebar">
-        /* Verrouillage de la sidebar toujours sombre */
-        html body .sidebar {
-            background: linear-gradient(165deg, #0b1933 0%, #061329 100%) !important;
-            color: #e8efff !important;
-            border-right: 1px solid rgba(125, 161, 220, 0.14) !important;
-        }
-
-        /* Sélecteur dans la topbar */
-        /* =====================================================
-   MENU APPARENCE - EDUMANAGE
-===================================================== */
-
-        .theme-dropdown {
-            position: relative;
-        }
-
-        .theme-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            height: 42px;
-            padding: 0 16px;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            border-radius: 12px;
-            background: linear-gradient(135deg, #334155, #1e293b);
-            color: #fff;
-            font-size: 13px;
-            font-weight: 600;
-            transition: all .25s ease;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, .12);
-        }
-
-        .theme-btn:hover,
-        .theme-btn:focus {
-            background: linear-gradient(135deg, #475569, #334155);
-            color: #fff;
-            transform: translateY(-1px);
-            box-shadow: 0 5px 14px rgba(0, 0, 0, .16);
-        }
-
-        .theme-btn i {
-            font-size: 16px;
-        }
-
-        .theme-menu {
-            min-width: 210px;
-            padding: 7px;
-            margin-top: 8px !important;
-            border: 1px solid #e5eaf1;
-            border-radius: 13px;
-            background: #fff;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, .16);
-            z-index: 2000;
-        }
-
-        .theme-menu .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
-            margin: 2px 0;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 500;
-            color: #334155;
-            transition: background .2s ease, color .2s ease;
-        }
-
-        .theme-menu .dropdown-item i {
-            width: 18px;
-            text-align: center;
-            font-size: 16px;
-        }
-
-        .theme-menu .dropdown-item:hover {
-            background: #edf3ff;
-            color: #2563eb;
-        }
-
-        .theme-menu .dropdown-item.active-theme {
-            background: #e8f0ff;
-            color: #2563eb;
-            font-weight: 700;
-        }
-
-        /* Adaptation du bouton dans le topbar sur petits écrans */
-        @media (max-width: 768px) {
-            .theme-btn {
-                height: 38px;
-                padding: 0 11px;
-                font-size: 12px;
-            }
-
-            .theme-menu {
-                min-width: 195px;
-            }
-        }
-
-        .theme-select-wrap select {
-            border: none;
-            background: transparent;
-            font-size: 12px;
-            font-weight: 600;
-            color: inherit;
-            cursor: pointer;
-            outline: none;
-        }
-
-        /* ==========================================
-       1. MODE SOMBRE COMPLET (Contenu + Topbar)
-    ========================================== */
-        html[data-app-theme="dark"] body,
-        html[data-app-theme="dark"] .content {
-            background: #090e1a !important;
-            color: #e2e8f0 !important;
-        }
-
-        html[data-app-theme="dark"] .topbar {
-            background: rgba(13, 21, 38, 0.95) !important;
-            border-bottom-color: #1e293b !important;
-        }
-
-        html[data-app-theme="dark"] .school-name,
-        html[data-app-theme="dark"] .topbar h4,
-        html[data-app-theme="dark"] .username {
-            color: #f8fafc !important;
-        }
-
-        html[data-app-theme="dark"] .school-meta,
-        html[data-app-theme="dark"] .topbar p {
-            color: #94a3b8 !important;
-        }
-
-        html[data-app-theme="dark"] .user-box,
-        html[data-app-theme="dark"] .theme-select-wrap {
-            background: #162036 !important;
-            border-color: #263554 !important;
-            color: #f1f5f9 !important;
-        }
-
-        html[data-app-theme="dark"] .theme-select-wrap select option {
-            background: #0f172a;
-            color: #f8fafc;
-        }
-
-        html[data-app-theme="dark"] .content>.p-4 .card,
-        html[data-app-theme="dark"] .content>.p-4 .modal-content {
-            background-color: #111827 !important;
-            color: #e2e8f0 !important;
-            border-color: #1e293b !important;
-        }
-
-        html[data-app-theme="dark"] .content>.p-4 .table {
-            color: #e2e8f0 !important;
-            border-color: #1e293b !important;
-        }
-
-        html[data-app-theme="dark"] .content>.p-4 .form-control,
-        html[data-app-theme="dark"] .content>.p-4 .form-select {
-            background-color: #0f172a !important;
-            color: #f8fafc !important;
-            border-color: #334155 !important;
-        }
-
-        /* ==========================================
-       2. ULTRA PRO (Glassmorphism & Royal Gold)
-    ========================================== */
-        html[data-app-theme="ultra-pro"] body,
-        html[data-app-theme="ultra-pro"] .content {
-            background: #eef3fa !important;
-            background-image: radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.07), transparent 45%) !important;
-        }
-
-        html[data-app-theme="ultra-pro"] .topbar {
-            background: rgba(255, 255, 255, 0.85) !important;
-            backdrop-filter: blur(14px);
-            border-bottom-color: rgba(15, 23, 42, 0.08) !important;
-        }
-
-        html[data-app-theme="ultra-pro"] .user-box,
-        html[data-app-theme="ultra-pro"] .theme-select-wrap {
-            border-radius: 999px !important;
-            border-color: rgba(37, 99, 235, 0.18) !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-
-        html[data-app-theme="ultra-pro"] .avatar {
-            border-color: #ffc928 !important;
-        }
-
-        html[data-app-theme="ultra-pro"] .content>.p-4 .card {
-            border-radius: 14px !important;
-            border-color: rgba(15, 23, 42, 0.07) !important;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
-        }
-
-        /* ==========================================
-       3. ÉMERAUDE DOUX (Contenu apaisant)
-    ========================================== */
-        html[data-app-theme="emerald"] body,
-        html[data-app-theme="emerald"] .content {
-            background: #f0f7f4 !important;
-        }
-
-        html[data-app-theme="emerald"] .topbar {
-            background: rgba(255, 255, 255, 0.95) !important;
-            border-bottom-color: #d1e7dd !important;
-        }
-
-        html[data-app-theme="emerald"] .sidebar-menu>a.active {
-            background: linear-gradient(100deg, #059669, #047857) !important;
-            box-shadow: inset 3px 0 0 #6ee7b7 !important;
-        }
-
-        /* ==========================================
-       4. CRÈME PRESTIGE (Chaud & Académique)
-    ========================================== */
-        html[data-app-theme="warm"] body,
-        html[data-app-theme="warm"] .content {
-            background: #faf7f2 !important;
-        }
-
-        html[data-app-theme="warm"] .topbar {
-            background: rgba(255, 253, 250, 0.96) !important;
-            border-bottom-color: #e7e0d5 !important;
-        }
-
-        html[data-app-theme="warm"] .sidebar-menu>a.active {
-            background: linear-gradient(100deg, #b45309, #92400e) !important;
-            box-shadow: inset 3px 0 0 #fde68a !important;
-        }
-    </style>
+    
 
     <script id="edumanage-theme-dropdown-script">
         (function() {
@@ -2039,15 +2352,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                        <li>
-                                                                            <button type="button"
-                                                                                class="dropdown-item"
-                                                                                data-theme="${theme.id}">
-                                                                                <i class="bi ${theme.icon}"></i>
-                                                                                <span>${theme.label}</span>
-                                                                            </button>
-                                                                        </li>
-                                                                    `).join('')}
+                                                                                            <li>
+                                                                                                <button type="button"
+                                                                                                    class="dropdown-item"
+                                                                                                    data-theme="${theme.id}">
+                                                                                                    <i class="bi ${theme.icon}"></i>
+                                                                                                    <span>${theme.label}</span>
+                                                                                                </button>
+                                                                                            </li>
+                                                                                        `).join('')}
             </ul>
         `;
 
@@ -2151,6 +2464,98 @@
             }
 
             window.addEventListener('pageshow', initNotifications);
+        })();
+    </script>
+
+
+
+    <script>
+        /* ==========================================
+               SIDEBAR RÉTRACTABLE - EDUMANAGE
+            ========================================== */
+
+        (function() {
+            const STORAGE_KEY = 'edumanage_sidebar_collapsed';
+
+            function initSidebarCollapse() {
+                const sidebar = document.querySelector('.sidebar');
+                const button = document.getElementById('sidebarCollapseBtn');
+
+                if (!sidebar || !button) return;
+
+                // Restaurer l'état enregistré
+                let isCollapsed = false;
+
+                try {
+                    isCollapsed = localStorage.getItem(STORAGE_KEY) === 'true';
+                } catch (e) {}
+
+                function applyState(collapsed, save = true) {
+                    document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
+                    document.body.classList.toggle('sidebar-collapsed', collapsed);
+
+                    button.innerHTML = collapsed ?
+                        '<i class="bi bi-layout-sidebar"></i>' :
+                        '<i class="bi bi-layout-sidebar-inset"></i>';
+
+                    button.setAttribute(
+                        'aria-label',
+                        collapsed ? 'Agrandir le menu' : 'Réduire le menu'
+                    );
+
+                    button.setAttribute(
+                        'title',
+                        collapsed ? 'Agrandir le menu' : 'Réduire le menu'
+                    );
+
+                    if (save) {
+                        try {
+                            localStorage.setItem(STORAGE_KEY, collapsed ? 'true' : 'false');
+                        } catch (e) {}
+                    }
+                }
+
+                applyState(isCollapsed, false);
+
+                if (button.dataset.initialized === 'true') return;
+                button.dataset.initialized = 'true';
+
+                // Bouton de réduction
+                button.addEventListener('click', function() {
+                    isCollapsed = !document.body.classList.contains('sidebar-collapsed');
+                    applyState(isCollapsed);
+                });
+
+                // Ajouter les infobulles aux rubriques
+                sidebar.querySelectorAll('.sidebar-menu > a').forEach(function(link) {
+                    const label = link.querySelector('span');
+
+                    if (label && label.textContent.trim()) {
+                        link.setAttribute('title', label.textContent.trim());
+                    }
+                });
+
+                // En mode réduit, un clic sur une rubrique
+                // agrandit la sidebar pour afficher son sous-menu.
+                sidebar.querySelectorAll('.menu-toggle').forEach(function(link) {
+                    link.addEventListener('click', function() {
+                        if (document.body.classList.contains('sidebar-collapsed')) {
+                            isCollapsed = false;
+                            applyState(false);
+                        }
+                    }, true);
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initSidebarCollapse, {
+                    once: true
+                });
+            } else {
+                initSidebarCollapse();
+            }
+
+            window.addEventListener('pageshow', initSidebarCollapse);
         })();
     </script>
 </body>
