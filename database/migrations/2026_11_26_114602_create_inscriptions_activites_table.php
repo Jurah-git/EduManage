@@ -8,19 +8,37 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('inscriptions_activites')) {
-            Schema::create('inscriptions_activites', function (Blueprint $table) {
-                $table->id();
-                $table->foreignId('eleve_id')->constrained('eleves')->onDelete('cascade');
-                $table->foreignId('activite_parascolaire_id')->constrained('activite_parascolaires')->onDelete('cascade');
-                $table->foreignId('annee_scolaire_id')->constrained('annees_scolaires')->onDelete('cascade');
-                $table->date('date_demande');
-                $table->decimal('tarif_applique', 10, 2)->default(0);
-                $table->string('statut')->default('en_attente');
-                $table->text('observations')->nullable();
-                $table->timestamps();
-            });
+        if (Schema::hasTable('inscriptions_activites')) {
+            return;
         }
+
+        Schema::create('inscriptions_activites', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('eleve_id')
+                ->constrained('eleves')
+                ->cascadeOnDelete();
+
+            $table->foreignId('activite_parascolaire_id')
+                ->constrained('activite_parascolaires')
+                ->cascadeOnDelete();
+
+            $table->foreignId('annee_scolaire_id')
+                ->constrained('annees_scolaires')
+                ->cascadeOnDelete();
+
+            $table->date('date_demande');
+            $table->decimal('tarif_applique', 12, 2)->default(0);
+            $table->string('statut', 30)->default('en_attente');
+            $table->text('observations')->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['eleve_id', 'activite_parascolaire_id', 'annee_scolaire_id'],
+                'inscriptions_activites_unique'
+            );
+        });
     }
 
     public function down(): void

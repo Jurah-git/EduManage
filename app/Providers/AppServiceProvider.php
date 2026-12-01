@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Providers;
 
@@ -17,15 +17,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
-            static $ecole;
-            static $loaded = false;
+            static $ecoleLoaded = false;
+            static $ecole = null;
 
-            if (!$loaded) {
+            if (! $ecoleLoaded) {
                 $ecole = Schema::hasTable('ecole_settings')
                     ? EcoleSetting::first()
                     : null;
 
-                $loaded = true;
+                $ecoleLoaded = true;
             }
 
             $view->with('ecole', $ecole);

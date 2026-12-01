@@ -1,0 +1,96 @@
+# --------------------------------------------------
+# Image PHP + Apache commune
+# --------------------------------------------------
+FROM php:8.2-apache AS base
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev \
+    libzip-dev \
+    libonig-dev \
+    libxml2-dev \
+    libcurl4-openssl-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" \
+        pdo_mysql \
+        mbstring \
+        bcmath \
+        exif \
+        gd \
+        zip \
+        curl \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+RUN if ! getent group 1000 >/dev/null; then groupadd -g 1000 render-secrets; fi \
+    && usermod -a -G 1000 www-data
+
+# Apache ecoute sur le port 10000 utilise par Render
+RUN sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
+    && sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:10000>/' /etc/apache2/sites-available/000-default.conf \
+    && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
+    && sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
+
+WORKDIR /var/www/html
+
+EXPOSE 10000
+
+
+# --------------------------------------------------
+# Installation des dependances PHP
+# --------------------------------------------------
+FROM base AS vendor
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+COPY . .
+
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
+
+
+# --------------------------------------------------
+# Compilation des fichiers CSS et JavaScript
+# --------------------------------------------------
+FROM node:22-alpine AS frontend
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+
+RUN npm run build
+
+
+# --------------------------------------------------
+# Image finale de production
+# --------------------------------------------------
+FROM base AS production
+
+WORKDIR /var/www/html
+
+COPY --chown=www-data:www-data . .
+
+COPY --from=vendor /var/www/html/vendor ./vendor
+
+COPY --from=frontend /app/public/build ./public/build
+
+RUN mkdir -p \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/framework/testing \
+    storage/logs \
+    storage/app/public \
+    bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R ug+rwx storage bootstrap/cache \
+    && php artisan storage:link
+
+CMD ["apache2-foreground"]

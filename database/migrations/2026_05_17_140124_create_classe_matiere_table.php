@@ -1,25 +1,26 @@
 ﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cette migration est conservee pour preserver
+     * l'historique du projet.
+     *
+     * La table classe_matiere est deja creee par
+     * une autre migration.
+     */
     public function up(): void
     {
-        if (!Schema::hasTable('classe_matiere')) {
-            Schema::create('classe_matiere', function (Blueprint $table) {
-                $table->id();
-                $table->foreignId('classe_id')->constrained()->onDelete('cascade');
-                $table->foreignId('matiere_id')->constrained()->onDelete('cascade');
-                $table->timestamps();
-            });
-        }
+        // Aucune action : table deja creee.
     }
 
+    /**
+     * La premiere migration gere la suppression de la table.
+     */
     public function down(): void
     {
-        // La table appartient a la premiere migration.
+        // Aucune action.
     }
 };

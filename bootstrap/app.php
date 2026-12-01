@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Foundation\Application;
@@ -12,6 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+
+        // Faire confiance au proxy HTTPS de Render
+        $middleware->trustProxies(at: '*');
+
+        // Alias des middlewares personnalisés
         $middleware->alias([
             'admin.only'         => \App\Http\Middleware\AdminOnly::class,
             'permission.globale' => \App\Http\Middleware\VerifierPermissionGlobale::class,
