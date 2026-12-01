@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.only'         => \App\Http\Middleware\AdminOnly::class,
             'permission.globale' => \App\Http\Middleware\VerifierPermissionGlobale::class,
             'parent'             => \App\Http\Middleware\ParentOnly::class,
+            'eleve'              => \App\Http\Middleware\EleveOnly::class,
+            'non.eleve'          => \App\Http\Middleware\NonEleve::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

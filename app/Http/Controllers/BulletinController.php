@@ -33,8 +33,7 @@ class BulletinController extends Controller
             return;
         }
 
-        // Directeur et enseignant : accès autorisé
-        // si leur rôle dispose de la permission de consulter les bulletins.
+        // Directeur et enseignant.
         if (
             $user->hasRole('Directeur') ||
             $user->hasRole('Enseignant')
@@ -47,7 +46,11 @@ class BulletinController extends Controller
         }
 
         // Élève : uniquement son propre bulletin.
-        if ($user->hasRole('Eleve') || $user->hasRole('Élève')) {
+        if (
+            $user->hasRole('eleve') ||
+            $user->hasRole('Eleve') ||
+            $user->hasRole('Élève')
+        ) {
             if (
                 $user->eleve &&
                 (int) $user->eleve->id === (int) $bulletin->eleve_id
@@ -58,15 +61,15 @@ class BulletinController extends Controller
             abort(403, 'Vous ne pouvez consulter que votre propre bulletin.');
         }
 
-        // Parent : uniquement le bulletin d'un enfant associé à son compte.
+        // Parent : uniquement les bulletins de ses enfants.
         if ($user->hasRole('Parent')) {
             $parent = $user->parentEleve;
 
             if (
                 $parent &&
                 $parent->eleves()
-                ->where('eleves.id', $bulletin->eleve_id)
-                ->exists()
+                    ->where('eleves.id', $bulletin->eleve_id)
+                    ->exists()
             ) {
                 return;
             }

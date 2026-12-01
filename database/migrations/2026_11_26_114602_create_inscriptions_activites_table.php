@@ -1,65 +1,30 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class InscriptionActivite extends Model
+return new class extends Migration
 {
-    protected $table = 'inscriptions_activites';
-
-    protected $fillable = [
-        'eleve_id',
-        'activite_parascolaire_id',
-        'annee_scolaire_id',
-        'date_demande',
-        'tarif_applique',
-        'statut',
-        'observations',
-    ];
-
-    protected $casts = [
-        'date_demande' => 'date',
-        'tarif_applique' => 'decimal:2',
-    ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | Relation avec l'élève
-    |--------------------------------------------------------------------------
-    */
-
-    public function eleve(): BelongsTo
+    public function up(): void
     {
-        return $this->belongsTo(Eleve::class, 'eleve_id');
+        if (!Schema::hasTable('inscriptions_activites')) {
+            Schema::create('inscriptions_activites', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('eleve_id')->constrained('eleves')->onDelete('cascade');
+                $table->foreignId('activite_parascolaire_id')->constrained('activite_parascolaires')->onDelete('cascade');
+                $table->foreignId('annee_scolaire_id')->constrained('annees_scolaires')->onDelete('cascade');
+                $table->date('date_demande');
+                $table->decimal('tarif_applique', 10, 2)->default(0);
+                $table->string('statut')->default('en_attente');
+                $table->text('observations')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relation avec l'activité parascolaire
-    |--------------------------------------------------------------------------
-    */
-
-    public function activite(): BelongsTo
+    public function down(): void
     {
-        return $this->belongsTo(
-            ActiviteParascolaire::class,
-            'activite_parascolaire_id'
-        );
+        Schema::dropIfExists('inscriptions_activites');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Relation avec l'année scolaire
-    |--------------------------------------------------------------------------
-    */
-
-    public function anneeScolaire(): BelongsTo
-    {
-        return $this->belongsTo(
-            AnneeScolaire::class,
-            'annee_scolaire_id'
-        );
-    }
-}
+};

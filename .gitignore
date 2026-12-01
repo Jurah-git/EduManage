@@ -22,3 +22,15 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Sauvegardes locales
+backup_*/
+backups_*/
+*.bak
+
+# Exports de bases de données
+*.sql
+*.sql.gz
+
+# Certificats locaux
+*.pem
+*.backup_*

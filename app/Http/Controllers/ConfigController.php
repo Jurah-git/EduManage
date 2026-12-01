@@ -29,18 +29,27 @@ class ConfigController extends Controller
     */
 
     public function usersCreate()
-    {
-        $parents = ParentEleve::whereNull('user_id')
-            ->orderBy('nom')
-            ->orderBy('prenom')
-            ->get();
+{
+    $parents = ParentEleve::whereNull('user_id')
+        ->orderBy('nom')
+        ->orderBy('prenom')
+        ->get();
 
-        $roles = Role::where('guard_name', 'web')
-            ->orderBy('name')
-            ->get();
+    $eleves = Eleve::whereNull('user_id')
+        ->orderBy('nom')
+        ->orderBy('prenom')
+        ->get();
 
-        return view('config.users_create', compact('parents', 'roles'));
-    }
+    $roles = Role::where('guard_name', 'web')
+        ->orderBy('name')
+        ->get();
+
+    return view('config.users_create', compact(
+        'parents',
+        'eleves',
+        'roles'
+    ));
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -72,92 +81,161 @@ class ConfigController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function usersStore(Request $request)
-    {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8',
+   public function usersStore(Request $request)
+{
+    $data = $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|string|min:8',
 
-            'role' => [
-                'required',
-                Rule::exists('roles', 'name')
-                    ->where('guard_name', 'web'),
-            ],
+        'role' => [
+            'required',
+            Rule::exists('roles', 'name')
+                ->where('guard_name', 'web'),
+        ],
 
-            'parent_id' => [
-                'nullable',
-                'required_if:role,Parent',
-                'integer',
-                Rule::exists('parents', 'id')->whereNull('user_id'),
-            ],
+        'parent_id' => [
+            'nullable',
+            'required_if:role,Parent',
+            'integer',
+            Rule::exists('parents', 'id')->whereNull('user_id'),
+        ],
 
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'telephone' => 'nullable|string|max:50',
-            'sexe' => 'nullable|in:Masculin,Féminin',
-            'date_naissance' => 'nullable|date',
-            'adresse' => 'nullable|string|max:1000',
-            'fonction' => 'nullable|string|max:255',
-            'statut' => 'required|boolean',
-        ]);
+        'eleve_id' => [
+            'nullable',
+            'required_if:role,eleve',
+            'integer',
+            Rule::exists('eleves', 'id')->whereNull('user_id'),
+        ],
 
-        $photo = null;
+        'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        'telephone' => 'nullable|string|max:50',
+        'sexe' => 'nullable|in:Masculin,FÃ©minin',
+        'date_naissance' => 'nullable|date',
+        'adresse' => 'nullable|string|max:1000',
+        'fonction' => 'nullable|string|max:255',
+        'statut' => 'required|boolean',
+    ]);
 
-        if ($request->hasFile('photo')) {
-            $photo = $request->file('photo')->store('users', 'public');
-        }
+    $photo = null;
 
-        try {
-            DB::transaction(function () use ($data, $photo) {
+    if ($request->hasFile('photo')) {
+        $photo = $request->file('photo')->store('users', 'public');
+    }
 
-                $user = User::create([
-                    'name' => $data['name'],
-                    'email' => $data['email'],
-                    'password' => Hash::make($data['password']),
-                    'photo' => $photo,
-                    'telephone' => $data['telephone'] ?? null,
-                    'sexe' => $data['sexe'] ?? null,
-                    'date_naissance' => $data['date_naissance'] ?? null,
-                    'adresse' => $data['adresse'] ?? null,
-                    'fonction' => $data['fonction'] ?? null,
-                    'statut' => $data['statut'],
-                ]);
+    try {
+        DB::transaction(function () use ($data, $photo) {
 
-                // Attribution du rôle sélectionné
-                $user->assignRole($data['role']);
+            /*
+            |--------------------------------------------------------------------------
+            | VERIFICATION ET VERROUILLAGE DE LA FICHE ELEVE
+            |--------------------------------------------------------------------------
+            */
 
-                // Association de la fiche parent au compte
-                if ($data['role'] === 'Parent') {
+            $eleve = null;
 
-                    $parent = ParentEleve::whereKey($data['parent_id'])
-                        ->whereNull('user_id')
-                        ->lockForUpdate()
-                        ->first();
+            if ($data['role'] === 'eleve') {
+                $eleve = Eleve::whereKey($data['eleve_id'])
+                    ->whereNull('user_id')
+                    ->lockForUpdate()
+                    ->first();
 
-                    if (!$parent) {
-                        throw ValidationException::withMessages([
-                            'parent_id' => 'Cette fiche parent possède déjà un compte utilisateur.',
-                        ]);
-                    }
-
-                    $parent->user_id = $user->id;
-                    $parent->save();
+                if (!$eleve) {
+                    throw ValidationException::withMessages([
+                        'eleve_id' => 'Cet Ã©lÃ¨ve possÃ¨de dÃ©jÃ  un compte utilisateur.',
+                    ]);
                 }
-            });
-
-        } catch (\Throwable $e) {
-
-            if ($photo) {
-                Storage::disk('public')->delete($photo);
             }
 
-            throw $e;
+            /*
+            |--------------------------------------------------------------------------
+            | CREATION DU COMPTE
+            |--------------------------------------------------------------------------
+            */
+
+            $nomUtilisateur = $data['name'];
+
+            // Pour un compte Ã©lÃ¨ve, reprendre le nom de sa fiche scolaire.
+            if ($eleve) {
+                $nomUtilisateur = trim(
+                    ($eleve->nom ?? '') . ' ' . ($eleve->prenom ?? '')
+                );
+
+                if ($nomUtilisateur === '') {
+                    $nomUtilisateur = $data['name'];
+                }
+            }
+
+            $user = User::create([
+                'name' => $nomUtilisateur,
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'photo' => $photo,
+                'telephone' => $data['telephone'] ?? null,
+                'sexe' => $data['sexe'] ?? null,
+                'date_naissance' => $data['date_naissance'] ?? null,
+                'adresse' => $data['adresse'] ?? null,
+                'fonction' => $data['fonction'] ?? null,
+                'statut' => $data['statut'],
+            ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | ATTRIBUTION DU ROLE
+            |--------------------------------------------------------------------------
+            */
+
+            $user->assignRole($data['role']);
+
+            /*
+            |--------------------------------------------------------------------------
+            | ASSOCIATION DE LA FICHE PARENT
+            |--------------------------------------------------------------------------
+            */
+
+            if ($data['role'] === 'Parent') {
+
+                $parent = ParentEleve::whereKey($data['parent_id'])
+                    ->whereNull('user_id')
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$parent) {
+                    throw ValidationException::withMessages([
+                        'parent_id' => 'Cette fiche parent possÃ¨de dÃ©jÃ  un compte utilisateur.',
+                    ]);
+                }
+
+                $parent->user_id = $user->id;
+                $parent->save();
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | ASSOCIATION DE LA FICHE ELEVE
+            |--------------------------------------------------------------------------
+            */
+
+            if ($data['role'] === 'eleve') {
+
+                $eleve->user_id = $user->id;
+                $eleve->save();
+            }
+        });
+
+    } catch (\Throwable $e) {
+
+        if ($photo) {
+            Storage::disk('public')->delete($photo);
         }
 
-        return redirect()
-            ->route('config.users.list')
-            ->with('success', 'Utilisateur ajouté avec succès.');
+        throw $e;
     }
+
+    return redirect()
+        ->route('config.users.list')
+        ->with('success', 'Utilisateur ajoutÃ© avec succÃ¨s.');
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -184,7 +262,7 @@ class ConfigController extends Controller
 
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'telephone' => 'nullable|string|max:50',
-            'sexe' => 'nullable|in:Masculin,Féminin',
+            'sexe' => 'nullable|in:Masculin,FÃ©minin',
             'date_naissance' => 'nullable|date',
             'adresse' => 'nullable|string|max:1000',
             'fonction' => 'nullable|string|max:255',
@@ -238,7 +316,7 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.users.edit', $user)
-            ->with('success', 'Modifications enregistrées avec succès.');
+            ->with('success', 'Modifications enregistrÃ©es avec succÃ¨s.');
     }
 
     /*
@@ -251,7 +329,7 @@ class ConfigController extends Controller
     {
         $user->delete();
 
-        return back()->with('success', 'Utilisateur supprimé');
+        return back()->with('success', 'Utilisateur supprimÃ©');
     }
 
     /*
@@ -325,7 +403,7 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.pointage')
-            ->with('success', 'Configuration du pointage enregistrée avec succès.');
+            ->with('success', 'Configuration du pointage enregistrÃ©e avec succÃ¨s.');
     }
 
     /*
@@ -340,8 +418,8 @@ class ConfigController extends Controller
 
         $modesParDefaut = [
             'especes' => [
-                'nom' => 'Espèces',
-                'description' => 'Paiement directement à la caisse.',
+                'nom' => 'EspÃ¨ces',
+                'description' => 'Paiement directement Ã  la caisse.',
                 'actif' => true,
                 'details' => '',
             ],
@@ -370,8 +448,8 @@ class ConfigController extends Controller
                 'details' => '',
             ],
             'cheque' => [
-                'nom' => 'Chèque',
-                'description' => 'Paiement par chèque.',
+                'nom' => 'ChÃ¨que',
+                'description' => 'Paiement par chÃ¨que.',
                 'actif' => false,
                 'details' => '',
             ],
@@ -401,8 +479,8 @@ class ConfigController extends Controller
 
         $modesParDefaut = [
             'especes' => [
-                'nom' => 'Espèces',
-                'description' => 'Paiement directement à la caisse.',
+                'nom' => 'EspÃ¨ces',
+                'description' => 'Paiement directement Ã  la caisse.',
                 'actif' => true,
                 'details' => '',
             ],
@@ -431,8 +509,8 @@ class ConfigController extends Controller
                 'details' => '',
             ],
             'cheque' => [
-                'nom' => 'Chèque',
-                'description' => 'Paiement par chèque.',
+                'nom' => 'ChÃ¨que',
+                'description' => 'Paiement par chÃ¨que.',
                 'actif' => false,
                 'details' => '',
             ],
@@ -464,12 +542,12 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.mode.paiement')
-            ->with('success', 'Les modes de paiement ont été enregistrés avec succès.');
+            ->with('success', 'Les modes de paiement ont Ã©tÃ© enregistrÃ©s avec succÃ¨s.');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | ACTIVITÉS PARASCOLAIRES
+    | ACTIVITÃ‰S PARASCOLAIRES
     |--------------------------------------------------------------------------
     */
     public function parascolaires()
@@ -489,7 +567,7 @@ class ConfigController extends Controller
     }
 
        /**
-     * INSCRIRE UN ÉLÈVE À UNE ACTIVITÉ PARASCOLAIRE
+     * INSCRIRE UN Ã‰LÃˆVE Ã€ UNE ACTIVITÃ‰ PARASCOLAIRE
      */
 
     public function parascolairesInscrire(Request $request)
@@ -516,7 +594,7 @@ class ConfigController extends Controller
             return back()
                 ->withErrors([
                     'activite_parascolaire_id' =>
-                    'Cette activité est désactivée. Impossible d’inscrire un élève.',
+                    'Cette activitÃ© est dÃ©sactivÃ©e. Impossible dâ€™inscrire un Ã©lÃ¨ve.',
                 ])
                 ->withInput();
         }
@@ -526,7 +604,7 @@ class ConfigController extends Controller
         if (! $anneeScolaire) {
             return back()->with(
                 'error',
-                'Aucune année scolaire active n’a été trouvée.'
+                'Aucune annÃ©e scolaire active nâ€™a Ã©tÃ© trouvÃ©e.'
             );
         }
 
@@ -535,7 +613,7 @@ class ConfigController extends Controller
         if (! $eleve->classe_id) {
             return back()->with(
                 'error',
-                'Cet élève n’est associé à aucune classe. Impossible de créer sa créance.'
+                'Cet Ã©lÃ¨ve nâ€™est associÃ© Ã  aucune classe. Impossible de crÃ©er sa crÃ©ance.'
             );
         }
 
@@ -550,7 +628,7 @@ class ConfigController extends Controller
         if ($inscriptionExiste) {
             return back()->with(
                 'error',
-                'Cet élève est déjà inscrit à cette activité pour cette année scolaire.'
+                'Cet Ã©lÃ¨ve est dÃ©jÃ  inscrit Ã  cette activitÃ© pour cette annÃ©e scolaire.'
             );
         }
 
@@ -560,7 +638,7 @@ class ConfigController extends Controller
             $anneeScolaire,
             $data
         ) {
-            // 1. Enregistrer l'inscription acceptée.
+            // 1. Enregistrer l'inscription acceptÃ©e.
             $inscription = InscriptionActivite::create([
                 'eleve_id'                 => $eleve->id,
                 'activite_parascolaire_id' => $activite->id,
@@ -573,7 +651,7 @@ class ConfigController extends Controller
 
             $montant = (float) $inscription->tarif_applique;
 
-            // 2. Une activité gratuite ne génère aucune créance.
+            // 2. Une activitÃ© gratuite ne gÃ©nÃ¨re aucune crÃ©ance.
             if (
                 $activite->periodicite === 'Gratuit'
                 || $montant <= 0
@@ -581,21 +659,21 @@ class ConfigController extends Controller
                 return;
             }
 
-            // 3. Retrouver ou créer le type de frais de cette activité.
+            // 3. Retrouver ou crÃ©er le type de frais de cette activitÃ©.
             $typeFrais = TypeFrais::firstOrCreate(
                 [
                     'activite_parascolaire_id' => $activite->id,
                 ],
                 [
-                    'nom'         => 'Activité parascolaire - ' . $activite->nom,
-                    'description' => 'Frais liés à l’activité parascolaire.',
+                    'nom'         => 'ActivitÃ© parascolaire - ' . $activite->nom,
+                    'description' => 'Frais liÃ©s Ã  lâ€™activitÃ© parascolaire.',
                     'frequence'   => 'unique',
                     'actif'       => true,
                 ]
             );
 
-            // 4. Retrouver ou créer le tarif financier
-            // correspondant à l'année et à la classe de l'élève.
+            // 4. Retrouver ou crÃ©er le tarif financier
+            // correspondant Ã  l'annÃ©e et Ã  la classe de l'Ã©lÃ¨ve.
             $tarifFrais = TarifFrais::firstOrCreate(
                 [
                     'type_frais_id'     => $typeFrais->id,
@@ -610,8 +688,8 @@ class ConfigController extends Controller
                 ]
             );
 
-            // 5. Créer la créance dans le système financier existant.
-            // Le montant est celui enregistré au moment de l'inscription.
+            // 5. CrÃ©er la crÃ©ance dans le systÃ¨me financier existant.
+            // Le montant est celui enregistrÃ© au moment de l'inscription.
             EleveFrais::firstOrCreate(
                 [
                     'inscription_activite_id' => $inscription->id,
@@ -619,7 +697,7 @@ class ConfigController extends Controller
                 [
                     'eleve_id'       => $eleve->id,
                     'tarif_frais_id' => $tarifFrais->id,
-                    'libelle'        => 'Activité parascolaire : ' . $activite->nom,
+                    'libelle'        => 'ActivitÃ© parascolaire : ' . $activite->nom,
                     'cle_periode'    => 'ACT-' . $inscription->id,
                     'montant_du'     => $montant,
                     'mois'           => null,
@@ -634,9 +712,9 @@ class ConfigController extends Controller
             ->route('config.parascolaires')
             ->with(
                 'success',
-                'L’élève a été inscrit avec succès à l’activité « '
+                'Lâ€™Ã©lÃ¨ve a Ã©tÃ© inscrit avec succÃ¨s Ã  lâ€™activitÃ© Â« '
                 . $activite->nom
-                . ' ». La créance a été intégrée au module financier si l’activité est payante.'
+                . ' Â». La crÃ©ance a Ã©tÃ© intÃ©grÃ©e au module financier si lâ€™activitÃ© est payante.'
             );
     }
 
@@ -681,7 +759,7 @@ class ConfigController extends Controller
         ) {
             return back()
                 ->withErrors([
-                    'heure_fin' => 'L’heure de fin doit être après l’heure de début.',
+                    'heure_fin' => 'Lâ€™heure de fin doit Ãªtre aprÃ¨s lâ€™heure de dÃ©but.',
                 ])
                 ->withInput();
         }
@@ -690,7 +768,7 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.parascolaires')
-            ->with('success', 'Activité parascolaire modifiée avec succès.');
+            ->with('success', 'ActivitÃ© parascolaire modifiÃ©e avec succÃ¨s.');
     }
 
     public function parascolairesToggle(ActiviteParascolaire $activite)
@@ -701,7 +779,7 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.parascolaires')
-            ->with('success', 'Statut de l’activité modifié avec succès.');
+            ->with('success', 'Statut de lâ€™activitÃ© modifiÃ© avec succÃ¨s.');
     }
 
     public function parascolairesDestroy(ActiviteParascolaire $activite)
@@ -710,6 +788,6 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.parascolaires')
-            ->with('success', 'Activité parascolaire supprimée avec succès.');
+            ->with('success', 'ActivitÃ© parascolaire supprimÃ©e avec succÃ¨s.');
     }
 }

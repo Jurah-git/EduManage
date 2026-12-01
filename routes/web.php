@@ -5,6 +5,10 @@ use App\Http\Controllers\AdminMessagerieController;
 use App\Http\Controllers\AnneeScolaireController;
 use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\BibliothequeController;
+
+
+use App\Http\Controllers\EspaceEleveBibliothequeController;
+use App\Http\Controllers\CategorieLivreController;
 use App\Http\Controllers\BulletinController;
 use App\Http\Controllers\CahierTexteController;
 use App\Http\Controllers\ClasseController;
@@ -12,6 +16,7 @@ use App\Http\Controllers\CoefficientController;
 use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\CreneauEmploiTempsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EspaceEleveController;
 use App\Http\Controllers\EcoleSettingController;
 use App\Http\Controllers\EleveController;
 use App\Http\Controllers\EmploiTempsController;
@@ -54,7 +59,7 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'non.eleve'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
@@ -97,8 +102,6 @@ Route::middleware(['auth'])->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------
@@ -152,7 +155,6 @@ Route::middleware(['auth'])->group(function () {
         [AdminActiviteController::class, 'modifierStatut']
     )->name('admin.activites.inscriptions.statut');
 
-});
 
 /*
     |--------------------------------------------------------------------------
@@ -346,19 +348,30 @@ Route::delete(
     |--------------------------------------------------------------------------
     */
 
-Route::resource('livres', LivreController::class);
+Route::middleware(['admin.only'])->group(function () {
 
-/*
-    |--------------------------------------------------------------------------
-    | BIBLIOTHÈQUE
-    |--------------------------------------------------------------------------
-    */
+    // Gestion des livres
+    Route::resource('livres', LivreController::class);
 
-Route::get('/biblio', [BibliothequeController::class, 'index'])
-    ->name('biblio.index');
+    // Gestion des catégories
+    Route::resource('categories-livres', CategorieLivreController::class)
+        ->parameters(['categories-livres' => 'categories_livre'])
+        ->except(['show']);
 
-Route::get('/biblio/emprunt', [BibliothequeController::class, 'emprunt'])
-    ->name('biblio.emprunt');
+    // Tableau de bord bibliothèque
+    Route::get('/biblio', [BibliothequeController::class, 'index'])
+        ->name('biblio.index');
+
+    // Gestion des emprunts et des retours
+    Route::get('/biblio/emprunt', [BibliothequeController::class, 'emprunt'])
+        ->name('biblio.emprunt');
+
+    Route::post('/biblio/emprunt', [BibliothequeController::class, 'storeEmprunt'])
+        ->name('biblio.emprunt.store');
+
+    Route::post('/biblio/emprunt/{emprunt}/retour', [BibliothequeController::class, 'retour'])
+        ->name('biblio.emprunt.retour');
+});
 
 /*
     |--------------------------------------------------------------------------
@@ -734,6 +747,7 @@ Route::middleware(['admin.only'])
             ->name('rang_matiere.enregistrer');
     });
 
+});
 /*
 |--------------------------------------------------------------------------
 | AUTH
@@ -742,6 +756,55 @@ Route::middleware(['admin.only'])
 
 require __DIR__ . '/auth.php';
 
+// TABLEAU DE BORD GENERAL
+Route::middleware('auth')
+    ->get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+
+// ESPACE ELEVE
+Route::middleware(['auth', 'eleve'])
+    ->prefix('espace-eleve')
+    ->name('eleve.')
+    ->controller(EspaceEleveController::class)
+    ->group(function () {
+
+        Route::get('/dashboard', 'dashboard')->name('dashboard');
+
+        Route::get('/notes', 'notes')->name('notes');
+
+        Route::get('/bulletins', 'bulletins')->name('bulletins.index');
+
+        Route::get('/bulletins/{bulletin}', 'showBulletin')
+            ->name('bulletins.show');
+
+        Route::get('/bulletins/{bulletin}/telecharger', 'downloadBulletin')
+            ->name('bulletins.download');
+    });
+
+
+
+// ======================================================
+// ESPACE ELEVE - BIBLIOTHEQUE (CONSULTATION)
+// ======================================================
+
+Route::middleware(['auth', 'eleve'])
+    ->prefix('espace-eleve')
+    ->name('eleve.')
+    ->controller(EspaceEleveBibliothequeController::class)
+    ->group(function () {
+        Route::get('/bibliotheque', 'catalogue')
+            ->name('bibliotheque');
+        Route::get('/bibliotheque/{livre}/lire', 'lire')
+            ->whereNumber('livre')
+            ->name('bibliotheque.lire');
+        Route::get('/bibliotheque/{livre}/lecture', 'lecteur')
+            ->whereNumber('livre')
+            ->name('bibliotheque.lecture');
+
+
+        Route::get('/bibliotheque/emprunts', 'emprunts')
+            ->name('bibliotheque.emprunts');
+    });
 // ESPACE PARENT
 Route::middleware(['auth', 'parent'])
     ->prefix('espace-parent')

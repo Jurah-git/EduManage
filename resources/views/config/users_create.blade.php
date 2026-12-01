@@ -57,6 +57,37 @@
                         </div>
                     @endif
                 </div>
+                {{-- ASSOCIATION DE LA FICHE ELEVE --}}
+<div class="mb-3" id="blocEleve" style="display:none;">
+
+    <label class="form-label">Élève à associer au compte *</label>
+
+    <select name="eleve_id" id="eleve_id" class="form-select">
+
+        <option value="">Sélectionner un élève</option>
+
+        @foreach ($eleves as $eleve)
+            <option value="{{ $eleve->id }}"
+                @selected(old('eleve_id') == $eleve->id)>
+                {{ $eleve->nom }}
+                {{ $eleve->prenom }}
+                — {{ $eleve->matricule ?? 'Sans matricule' }}
+            </option>
+        @endforeach
+
+    </select>
+
+    @if ($eleves->isEmpty())
+        <div class="alert alert-warning mt-2 mb-0">
+            Tous les élèves possèdent déjà un compte ou aucune fiche élève n'est disponible.
+        </div>
+    @endif
+
+    <small class="text-muted">
+        Le compte sera automatiquement associé à la fiche scolaire sélectionnée.
+    </small>
+
+</div>
 
                 <hr>
 
@@ -160,12 +191,19 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
     const roleSelect = document.getElementById('roleUtilisateur');
+
     const blocParent = document.getElementById('blocParent');
     const parentSelect = document.getElementById('parent_id');
 
+    const blocEleve = document.getElementById('blocEleve');
+    const eleveSelect = document.getElementById('eleve_id');
+
     function actualiserChamps() {
+
         const estParent = roleSelect.value === 'Parent';
+        const estEleve = roleSelect.value === 'eleve';
 
         blocParent.style.display = estParent ? 'block' : 'none';
         parentSelect.required = estParent;
@@ -173,11 +211,18 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!estParent) {
             parentSelect.value = '';
         }
+
+        blocEleve.style.display = estEleve ? 'block' : 'none';
+        eleveSelect.required = estEleve;
+
+        if (!estEleve) {
+            eleveSelect.value = '';
+        }
     }
 
     roleSelect.addEventListener('change', actualiserChamps);
+
     actualiserChamps();
 });
 </script>
-
 @endsection

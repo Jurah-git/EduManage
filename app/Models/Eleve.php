@@ -82,4 +82,9 @@ public function inscriptionsActivites(): HasMany
     );
 }
 
+
+    public function emprunts(): HasMany
+    {
+        return $this->hasMany(Emprunt::class, 'eleve_id');
+    }
 }

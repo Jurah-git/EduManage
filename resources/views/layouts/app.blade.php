@@ -1576,7 +1576,7 @@
 
             <div class="menu-section-title">ESPACE PRINCIPAL</div>
 
-            <a href="{{ auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard') }}"
+            <a href="{{ auth()->user()->hasRole('eleve') ? route('eleve.dashboard') : (auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard')) }}"
                 class="sidebar-link">
                 <i class="bi bi-grid"></i>
                 <span>Tableau de bord</span>
@@ -1636,6 +1636,44 @@
                 </a>
             @endif
             {{-- FIN MENU PARENT --}}
+
+            {{-- MENU RESERVE A L'ESPACE ELEVE --}}
+            @if (auth()->user()->hasRole('eleve'))
+                <div class="menu-section-title">ESPACE ÉLÈVE</div>
+
+                <a href="{{ route('eleve.dashboard') }}"
+                    class="sidebar-link {{ request()->routeIs('eleve.dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-grid"></i>
+                    <span>Tableau de bord</span>
+                </a>
+
+                <a href="{{ route('eleve.notes') }}"
+                    class="sidebar-link {{ request()->routeIs('eleve.notes') ? 'active' : '' }}">
+                    <i class="bi bi-journal-check"></i>
+                    <span>Mes notes</span>
+                </a>
+
+                <a href="{{ route('eleve.bulletins.index') }}"
+                    class="sidebar-link {{ request()->routeIs('eleve.bulletins.*') ? 'active' : '' }}">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Mes bulletins</span>
+                </a>
+{1}
+
+                <a href="{{ route('eleve.bibliotheque') }}"
+                    class="sidebar-link {{ request()->routeIs('eleve.bibliotheque') ? 'active' : '' }}">
+                    <i class="bi bi-book-half"></i>
+                    <span>Catalogue bibliothèque</span>
+                </a>
+
+                <a href="{{ route('eleve.bibliotheque.emprunts') }}"
+                    class="sidebar-link {{ request()->routeIs('eleve.bibliotheque.emprunts') ? 'active' : '' }}">
+                    <i class="bi bi-journal-arrow-up"></i>
+                    <span>Mes emprunts</span>
+                </a>
+            @endif
+
+            @unless (auth()->user()->hasRole('eleve'))
             @if (auth()->user()->aPermission('eleves.voir'))
                 <a href="#" class="sidebar-link menu-toggle" data-target="eleve">
                     <i class="bi bi-people"></i>
@@ -1856,7 +1894,7 @@
 
                 </div>
             @endif
-            @if (auth()->user()->aPermission('bibliotheque.voir'))
+            @if (auth()->check() && auth()->id() === 1)
                 <a href="#" class="sidebar-link menu-toggle" data-target="livre">
                     <i class="bi bi-journal-bookmark"></i>
                     <span>Livres et bibliothèque</span>
@@ -1945,6 +1983,7 @@
 
 
             @endif
+            @endunless
 
         </div>
 
