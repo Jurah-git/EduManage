@@ -12,14 +12,12 @@ class ParentOnly
     {
         $user = $request->user();
 
-        // Vérifier que l'utilisateur est connecté.
         if (! $user) {
-            abort(403, 'Vous devez être connecté.');
+            abort(403, 'Vous devez etre connecte.');
         }
 
-        // Vérifier que l'utilisateur possède une fiche parent.
         if (! $user->parentEleve) {
-            abort(403, 'Accès réservé aux comptes parents.');
+            abort(403, 'Acces reserve aux comptes parents.');
         }
 
         return $next($request);

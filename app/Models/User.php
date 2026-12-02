@@ -6,14 +6,15 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles {
+    use HasFactory, Notifiable, HasRoles, SoftDeletes {
         HasRoles::hasPermissionTo as protected hasPermissionToViaSpatie;
     }
 
@@ -99,11 +100,18 @@ class User extends Authenticatable
     {
         return $this->hasOne(ParentEleve::class, 'user_id');
     }
-    public function messagesEnvoyes(): HasMany
-{
-    return $this->hasMany(Message::class, 'sender_id');
-}
 
+    /**
+     * Messages envoyés
+     */
+    public function messagesEnvoyes(): HasMany
+    {
+        return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    /**
+     * Emprunts
+     */
     public function emprunts(): HasMany
     {
         return $this->hasMany(Emprunt::class, 'user_id');

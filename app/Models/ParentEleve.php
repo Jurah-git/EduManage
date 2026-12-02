@@ -26,7 +26,7 @@ class ParentEleve extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function eleves(): BelongsToMany
@@ -45,7 +45,7 @@ class ParentEleve extends Model
             ->withTimestamps();
     }
     public function conversation(): HasOne
-{
-    return $this->hasOne(Conversation::class, 'parent_id');
-}
+    {
+        return $this->hasOne(Conversation::class, 'parent_id');
+    }
 }

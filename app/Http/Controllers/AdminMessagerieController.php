@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Conversation;
@@ -75,9 +74,18 @@ class AdminMessagerieController extends Controller
             ],
         ]);
 
+        $parentUser = $conversation->parent?->user;
+
+        if (! $parentUser || $parentUser->trashed()) {
+            return back()->with(
+                'error',
+                'Impossible de répondre : le compte utilisateur de ce parent est supprimé ou indisponible.'
+            );
+        }
+
         $conversation->messages()->create([
             'sender_id' => $request->user()->id,
-            'contenu' => $request->contenu,
+            'contenu'   => $request->contenu,
         ]);
 
         $conversation->update([

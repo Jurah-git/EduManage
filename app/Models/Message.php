@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -26,8 +25,12 @@ class Message extends Model
         return $this->belongsTo(Conversation::class);
     }
 
+    /**
+     * Expéditeur : inclut aussi les comptes supprimés
+     */
     public function expediteur(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'sender_id');
+        return $this->belongsTo(User::class, 'sender_id')
+            ->withTrashed();
     }
 }

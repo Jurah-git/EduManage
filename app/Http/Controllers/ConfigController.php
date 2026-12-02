@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\ActiviteParascolaire;
@@ -12,13 +11,13 @@ use App\Models\ParentEleve;
 use App\Models\TarifFrais;
 use App\Models\TypeFrais;
 use App\Models\User;
-use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
 
 class ConfigController extends Controller
 {
@@ -29,27 +28,27 @@ class ConfigController extends Controller
     */
 
     public function usersCreate()
-{
-    $parents = ParentEleve::whereNull('user_id')
-        ->orderBy('nom')
-        ->orderBy('prenom')
-        ->get();
+    {
+        $parents = ParentEleve::whereNull('user_id')
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
 
-    $eleves = Eleve::whereNull('user_id')
-        ->orderBy('nom')
-        ->orderBy('prenom')
-        ->get();
+        $eleves = Eleve::whereNull('user_id')
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
 
-    $roles = Role::where('guard_name', 'web')
-        ->orderBy('name')
-        ->get();
+        $roles = Role::where('guard_name', 'web')
+            ->orderBy('name')
+            ->get();
 
-    return view('config.users_create', compact(
-        'parents',
-        'eleves',
-        'roles'
-    ));
-}
+        return view('config.users_create', compact(
+            'parents',
+            'eleves',
+            'roles'
+        ));
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -81,161 +80,161 @@ class ConfigController extends Controller
     |--------------------------------------------------------------------------
     */
 
-   public function usersStore(Request $request)
-{
-    $data = $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|unique:users,email',
-        'password' => 'required|string|min:8',
+    public function usersStore(Request $request)
+    {
+        $data = $request->validate([
+            'name'           => 'required|string|max:255',
+            'email'          => 'required|email|unique:users,email',
+            'password'       => 'required|string|min:8',
 
-        'role' => [
-            'required',
-            Rule::exists('roles', 'name')
-                ->where('guard_name', 'web'),
-        ],
+            'role'           => [
+                'required',
+                Rule::exists('roles', 'name')
+                    ->where('guard_name', 'web'),
+            ],
 
-        'parent_id' => [
-            'nullable',
-            'required_if:role,Parent',
-            'integer',
-            Rule::exists('parents', 'id')->whereNull('user_id'),
-        ],
+            'parent_id'      => [
+                'nullable',
+                'required_if:role,Parent',
+                'integer',
+                Rule::exists('parents', 'id')->whereNull('user_id'),
+            ],
 
-        'eleve_id' => [
-            'nullable',
-            'required_if:role,eleve',
-            'integer',
-            Rule::exists('eleves', 'id')->whereNull('user_id'),
-        ],
+            'eleve_id'       => [
+                'nullable',
+                'required_if:role,eleve',
+                'integer',
+                Rule::exists('eleves', 'id')->whereNull('user_id'),
+            ],
 
-        'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        'telephone' => 'nullable|string|max:50',
-        'sexe' => 'nullable|in:Masculin,FÃ©minin',
-        'date_naissance' => 'nullable|date',
-        'adresse' => 'nullable|string|max:1000',
-        'fonction' => 'nullable|string|max:255',
-        'statut' => 'required|boolean',
-    ]);
+            'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'telephone'      => 'nullable|string|max:50',
+            'sexe'           => 'nullable|in:Masculin,FÃ©minin',
+            'date_naissance' => 'nullable|date',
+            'adresse'        => 'nullable|string|max:1000',
+            'fonction'       => 'nullable|string|max:255',
+            'statut'         => 'required|boolean',
+        ]);
 
-    $photo = null;
+        $photo = null;
 
-    if ($request->hasFile('photo')) {
-        $photo = $request->file('photo')->store('users', 'public');
-    }
+        if ($request->hasFile('photo')) {
+            $photo = $request->file('photo')->store('users', 'public');
+        }
 
-    try {
-        DB::transaction(function () use ($data, $photo) {
+        try {
+            DB::transaction(function () use ($data, $photo) {
 
-            /*
+                /*
             |--------------------------------------------------------------------------
             | VERIFICATION ET VERROUILLAGE DE LA FICHE ELEVE
             |--------------------------------------------------------------------------
             */
 
-            $eleve = null;
+                $eleve = null;
 
-            if ($data['role'] === 'eleve') {
-                $eleve = Eleve::whereKey($data['eleve_id'])
-                    ->whereNull('user_id')
-                    ->lockForUpdate()
-                    ->first();
+                if ($data['role'] === 'eleve') {
+                    $eleve = Eleve::whereKey($data['eleve_id'])
+                        ->whereNull('user_id')
+                        ->lockForUpdate()
+                        ->first();
 
-                if (!$eleve) {
-                    throw ValidationException::withMessages([
-                        'eleve_id' => 'Cet Ã©lÃ¨ve possÃ¨de dÃ©jÃ  un compte utilisateur.',
-                    ]);
+                    if (! $eleve) {
+                        throw ValidationException::withMessages([
+                            'eleve_id' => 'Cet Ã©lÃ¨ve possÃ¨de dÃ©jÃ  un compte utilisateur.',
+                        ]);
+                    }
                 }
-            }
 
-            /*
+                /*
             |--------------------------------------------------------------------------
             | CREATION DU COMPTE
             |--------------------------------------------------------------------------
             */
 
-            $nomUtilisateur = $data['name'];
+                $nomUtilisateur = $data['name'];
 
-            // Pour un compte Ã©lÃ¨ve, reprendre le nom de sa fiche scolaire.
-            if ($eleve) {
-                $nomUtilisateur = trim(
-                    ($eleve->nom ?? '') . ' ' . ($eleve->prenom ?? '')
-                );
+                // Pour un compte Ã©lÃ¨ve, reprendre le nom de sa fiche scolaire.
+                if ($eleve) {
+                    $nomUtilisateur = trim(
+                        ($eleve->nom ?? '') . ' ' . ($eleve->prenom ?? '')
+                    );
 
-                if ($nomUtilisateur === '') {
-                    $nomUtilisateur = $data['name'];
+                    if ($nomUtilisateur === '') {
+                        $nomUtilisateur = $data['name'];
+                    }
                 }
-            }
 
-            $user = User::create([
-                'name' => $nomUtilisateur,
-                'email' => $data['email'],
-                'password' => Hash::make($data['password']),
-                'photo' => $photo,
-                'telephone' => $data['telephone'] ?? null,
-                'sexe' => $data['sexe'] ?? null,
-                'date_naissance' => $data['date_naissance'] ?? null,
-                'adresse' => $data['adresse'] ?? null,
-                'fonction' => $data['fonction'] ?? null,
-                'statut' => $data['statut'],
-            ]);
+                $user = User::create([
+                    'name'           => $nomUtilisateur,
+                    'email'          => $data['email'],
+                    'password'       => Hash::make($data['password']),
+                    'photo'          => $photo,
+                    'telephone'      => $data['telephone'] ?? null,
+                    'sexe'           => $data['sexe'] ?? null,
+                    'date_naissance' => $data['date_naissance'] ?? null,
+                    'adresse'        => $data['adresse'] ?? null,
+                    'fonction'       => $data['fonction'] ?? null,
+                    'statut'         => $data['statut'],
+                ]);
 
-            /*
+                /*
             |--------------------------------------------------------------------------
             | ATTRIBUTION DU ROLE
             |--------------------------------------------------------------------------
             */
 
-            $user->assignRole($data['role']);
+                $user->assignRole($data['role']);
 
-            /*
+                /*
             |--------------------------------------------------------------------------
             | ASSOCIATION DE LA FICHE PARENT
             |--------------------------------------------------------------------------
             */
 
-            if ($data['role'] === 'Parent') {
+                if ($data['role'] === 'Parent') {
 
-                $parent = ParentEleve::whereKey($data['parent_id'])
-                    ->whereNull('user_id')
-                    ->lockForUpdate()
-                    ->first();
+                    $parent = ParentEleve::whereKey($data['parent_id'])
+                        ->whereNull('user_id')
+                        ->lockForUpdate()
+                        ->first();
 
-                if (!$parent) {
-                    throw ValidationException::withMessages([
-                        'parent_id' => 'Cette fiche parent possÃ¨de dÃ©jÃ  un compte utilisateur.',
-                    ]);
+                    if (! $parent) {
+                        throw ValidationException::withMessages([
+                            'parent_id' => 'Cette fiche parent possÃ¨de dÃ©jÃ  un compte utilisateur.',
+                        ]);
+                    }
+
+                    $parent->user_id = $user->id;
+                    $parent->save();
                 }
 
-                $parent->user_id = $user->id;
-                $parent->save();
-            }
-
-            /*
+                /*
             |--------------------------------------------------------------------------
             | ASSOCIATION DE LA FICHE ELEVE
             |--------------------------------------------------------------------------
             */
 
-            if ($data['role'] === 'eleve') {
+                if ($data['role'] === 'eleve') {
 
-                $eleve->user_id = $user->id;
-                $eleve->save();
+                    $eleve->user_id = $user->id;
+                    $eleve->save();
+                }
+            });
+
+        } catch (\Throwable $e) {
+
+            if ($photo) {
+                Storage::disk('public')->delete($photo);
             }
-        });
 
-    } catch (\Throwable $e) {
-
-        if ($photo) {
-            Storage::disk('public')->delete($photo);
+            throw $e;
         }
 
-        throw $e;
+        return redirect()
+            ->route('config.users.list')
+            ->with('success', 'Utilisateur ajoutÃ© avec succÃ¨s.');
     }
-
-    return redirect()
-        ->route('config.users.list')
-        ->with('success', 'Utilisateur ajoutÃ© avec succÃ¨s.');
-}
 
     /*
     |--------------------------------------------------------------------------
@@ -257,48 +256,32 @@ class ConfigController extends Controller
     public function usersUpdate(Request $request, User $user)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'name'           => 'required|string|max:255',
+            'email'          => 'required|email|unique:users,email,' . $user->id,
 
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'telephone' => 'nullable|string|max:50',
-            'sexe' => 'nullable|in:Masculin,FÃ©minin',
+            'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'telephone'      => 'nullable|string|max:50',
+            'sexe'           => 'nullable|in:Masculin,Féminin',
             'date_naissance' => 'nullable|date',
-            'adresse' => 'nullable|string|max:1000',
-            'fonction' => 'nullable|string|max:255',
-            'statut' => 'required|boolean',
-            'current_password' => 'nullable|string',
-            'password' => 'nullable|string|min:8|confirmed',
+            'adresse'        => 'nullable|string|max:1000',
+            'fonction'       => 'nullable|string|max:255',
+            'statut'         => 'required|boolean',
+
+            'password'       => 'nullable|string|min:8|confirmed',
         ]);
 
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->telephone = $request->telephone;
-        $user->sexe = $request->sexe;
+        $user->name           = $request->name;
+        $user->email          = $request->email;
+        $user->telephone      = $request->telephone;
+        $user->sexe           = $request->sexe;
         $user->date_naissance = $request->date_naissance;
-        $user->adresse = $request->adresse;
-        $user->fonction = $request->fonction;
-        $user->statut = $request->statut;
+        $user->adresse        = $request->adresse;
+        $user->fonction       = $request->fonction;
+        $user->statut         = $request->statut;
 
-        // MODIFICATION DU MOT DE PASSE
+
+        // MODIFICATION DU MOT DE PASSE PAR L'ADMINISTRATEUR
         if ($request->filled('password')) {
-
-            if (!$request->filled('current_password')) {
-                return back()
-                    ->withErrors([
-                        'current_password' => 'Veuillez saisir le mot de passe actuel.'
-                    ])
-                    ->withInput();
-            }
-
-            if (!Hash::check($request->current_password, $user->password)) {
-                return back()
-                    ->withErrors([
-                        'current_password' => 'Le mot de passe actuel est incorrect.'
-                    ])
-                    ->withInput();
-            }
-
             $user->password = Hash::make($request->password);
         }
 
@@ -327,9 +310,26 @@ class ConfigController extends Controller
 
     public function usersDelete(User $user)
     {
+        if ((int) $user->id === 1) {
+            return back()->with(
+                'error',
+                'Le compte administrateur principal ne peut pas être supprimé.'
+            );
+        }
+
+        if ((int) $user->id === (int) auth()->id()) {
+            return back()->with(
+                'error',
+                'Vous ne pouvez pas supprimer votre propre compte.'
+            );
+        }
+
         $user->delete();
 
-        return back()->with('success', 'Utilisateur supprimÃ©');
+        return back()->with(
+            'success',
+            'Le compte utilisateur a été supprimé avec succès. Son historique est conservé.'
+        );
     }
 
     /*
@@ -343,18 +343,18 @@ class ConfigController extends Controller
         $setting = EcoleSetting::first();
 
         $valeursParDefaut = [
-            'ouverture_portail' => '07:15',
-            'debut_matin' => '07:30',
-            'fin_matin' => '12:00',
-            'debut_apres_midi' => '14:00',
-            'fin_apres_midi' => '17:00',
-            'jours_cours' => ['lun', 'mar', 'mer', 'jeu', 'ven'],
-            'tolerance_retard' => 10,
-            'seuil_absence' => 30,
-            'mode_pointage' => 'qr_badge',
+            'ouverture_portail'   => '07:15',
+            'debut_matin'         => '07:30',
+            'fin_matin'           => '12:00',
+            'debut_apres_midi'    => '14:00',
+            'fin_apres_midi'      => '17:00',
+            'jours_cours'         => ['lun', 'mar', 'mer', 'jeu', 'ven'],
+            'tolerance_retard'    => 10,
+            'seuil_absence'       => 30,
+            'mode_pointage'       => 'qr_badge',
             'jours_justification' => 3,
-            'alerter_parents' => true,
-            'inclure_bulletin' => true,
+            'alerter_parents'     => true,
+            'inclure_bulletin'    => true,
         ];
 
         $config = (object) array_merge(
@@ -374,24 +374,24 @@ class ConfigController extends Controller
     public function updatePointage(Request $request)
     {
         $data = $request->validate([
-            'ouverture_portail' => 'required|date_format:H:i',
-            'debut_matin' => 'required|date_format:H:i',
-            'fin_matin' => 'required|date_format:H:i',
-            'debut_apres_midi' => 'required|date_format:H:i',
-            'fin_apres_midi' => 'required|date_format:H:i',
+            'ouverture_portail'   => 'required|date_format:H:i',
+            'debut_matin'         => 'required|date_format:H:i',
+            'fin_matin'           => 'required|date_format:H:i',
+            'debut_apres_midi'    => 'required|date_format:H:i',
+            'fin_apres_midi'      => 'required|date_format:H:i',
 
-            'jours_cours' => 'required|array|min:1',
-            'jours_cours.*' => 'required|in:lun,mar,mer,jeu,ven,sam',
+            'jours_cours'         => 'required|array|min:1',
+            'jours_cours.*'       => 'required|in:lun,mar,mer,jeu,ven,sam',
 
-            'tolerance_retard' => 'required|integer|min:0|max:60',
-            'seuil_absence' => 'required|integer|min:5|max:240',
+            'tolerance_retard'    => 'required|integer|min:0|max:60',
+            'seuil_absence'       => 'required|integer|min:5|max:240',
 
-            'mode_pointage' => 'required|in:qr_badge,appel_manuel,biometrie',
+            'mode_pointage'       => 'required|in:qr_badge,appel_manuel,biometrie',
 
             'jours_justification' => 'nullable|integer|min:0|max:30',
         ]);
 
-        $data['alerter_parents'] = $request->boolean('alerter_parents');
+        $data['alerter_parents']  = $request->boolean('alerter_parents');
         $data['inclure_bulletin'] = $request->boolean('inclure_bulletin');
 
         $data['jours_justification'] ??= 3;
@@ -417,41 +417,41 @@ class ConfigController extends Controller
         $setting = EcoleSetting::first();
 
         $modesParDefaut = [
-            'especes' => [
-                'nom' => 'EspÃ¨ces',
+            'especes'      => [
+                'nom'         => 'EspÃ¨ces',
                 'description' => 'Paiement directement Ã  la caisse.',
-                'actif' => true,
-                'details' => '',
+                'actif'       => true,
+                'details'     => '',
             ],
-            'mvola' => [
-                'nom' => 'MVola',
+            'mvola'        => [
+                'nom'         => 'MVola',
                 'description' => 'Paiement par transfert MVola.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
             'orange_money' => [
-                'nom' => 'Orange Money',
+                'nom'         => 'Orange Money',
                 'description' => 'Paiement par transfert Orange Money.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
             'airtel_money' => [
-                'nom' => 'Airtel Money',
+                'nom'         => 'Airtel Money',
                 'description' => 'Paiement par transfert Airtel Money.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
-            'virement' => [
-                'nom' => 'Virement bancaire',
+            'virement'     => [
+                'nom'         => 'Virement bancaire',
                 'description' => 'Paiement par virement bancaire.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
-            'cheque' => [
-                'nom' => 'ChÃ¨que',
+            'cheque'       => [
+                'nom'         => 'ChÃ¨que',
                 'description' => 'Paiement par chÃ¨que.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
         ];
 
@@ -472,47 +472,47 @@ class ConfigController extends Controller
     public function updateModePaiement(Request $request)
     {
         $request->validate([
-            'modes' => 'required|array',
-            'modes.*.actif' => 'nullable|boolean',
+            'modes'           => 'required|array',
+            'modes.*.actif'   => 'nullable|boolean',
             'modes.*.details' => 'nullable|string|max:255',
         ]);
 
         $modesParDefaut = [
-            'especes' => [
-                'nom' => 'EspÃ¨ces',
+            'especes'      => [
+                'nom'         => 'EspÃ¨ces',
                 'description' => 'Paiement directement Ã  la caisse.',
-                'actif' => true,
-                'details' => '',
+                'actif'       => true,
+                'details'     => '',
             ],
-            'mvola' => [
-                'nom' => 'MVola',
+            'mvola'        => [
+                'nom'         => 'MVola',
                 'description' => 'Paiement par transfert MVola.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
             'orange_money' => [
-                'nom' => 'Orange Money',
+                'nom'         => 'Orange Money',
                 'description' => 'Paiement par transfert Orange Money.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
             'airtel_money' => [
-                'nom' => 'Airtel Money',
+                'nom'         => 'Airtel Money',
                 'description' => 'Paiement par transfert Airtel Money.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
-            'virement' => [
-                'nom' => 'Virement bancaire',
+            'virement'     => [
+                'nom'         => 'Virement bancaire',
                 'description' => 'Paiement par virement bancaire.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
-            'cheque' => [
-                'nom' => 'ChÃ¨que',
+            'cheque'       => [
+                'nom'         => 'ChÃ¨que',
                 'description' => 'Paiement par chÃ¨que.',
-                'actif' => false,
-                'details' => '',
+                'actif'       => false,
+                'details'     => '',
             ],
         ];
 
@@ -566,7 +566,7 @@ class ConfigController extends Controller
         ]);
     }
 
-       /**
+    /**
      * INSCRIRE UN Ã‰LÃˆVE Ã€ UNE ACTIVITÃ‰ PARASCOLAIRE
      */
 
