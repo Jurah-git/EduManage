@@ -93,4 +93,4 @@ RUN mkdir -p \
     && chmod -R ug+rwx storage bootstrap/cache \
     && php artisan storage:link
 
-CMD ["apache2-foreground"]
+CMD ["sh", "-c", "php artisan migrate --path=database/migrations/2026_12_01_180115_add_soft_deletes_to_users_table.php --force && exec apache2-foreground"]
