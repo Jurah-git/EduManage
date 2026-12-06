@@ -5,20 +5,25 @@
 
         <style>
             /* =====================================================
-                   ENSEIGNANTS - FICHE DETAILLEE
-                ===================================================== */
+               ENSEIGNANTS - FICHE DETAILLEE PREMIUM
+            ===================================================== */
 
             .enseignant-show-page {
-                --show-bg: #f3f6fc;
+                --show-navy: #0b1933;
+                --show-navy-light: #142e56;
+                --show-hero-start: #0b1933;
+                --show-hero-middle: #142e56;
+                --show-hero-end: #1d4b85;
+                --show-hero-accent: #f2cc70;
+                --show-blue: #2563eb;
+                --show-blue-soft: #eaf1ff;
+                --show-bg: #f6f8fc;
                 --show-surface: #ffffff;
-                --show-surface-soft: #f8faff;
+                --show-soft: #f6f8fc;
                 --show-text: #26364d;
-                --show-heading: #172b4d;
-                --show-muted: #78869b;
-                --show-border: #e4eaf2;
-                --show-primary: #2874d0;
-                --show-primary-dark: #1759a9;
-                --show-primary-soft: #eaf2ff;
+                --show-heading: #17243b;
+                --show-muted: #718096;
+                --show-border: #e6ebf2;
                 --show-success: #15966e;
                 --show-success-soft: #e2f6ed;
                 --show-danger: #dc5454;
@@ -38,20 +43,36 @@
             }
 
             /* =====================================================
-                   MODE SOMBRE
-                ===================================================== */
+               THEME PAR DEFAUT
+            ===================================================== */
+
+            html[data-app-theme="default"] .enseignant-show-page {
+                --show-hero-start: #0b1933;
+                --show-hero-middle: #142e56;
+                --show-hero-end: #1d4b85;
+                --show-hero-accent: #f2cc70;
+            }
+
+            /* =====================================================
+               MODE SOMBRE
+            ===================================================== */
 
             html[data-app-theme="dark"] .enseignant-show-page {
+                --show-navy: #0b1220;
+                --show-navy-light: #1e293b;
+                --show-hero-start: #111827;
+                --show-hero-middle: #1e293b;
+                --show-hero-end: #334155;
+                --show-hero-accent: #93c5fd;
+                --show-blue: #5799ef;
+                --show-blue-soft: #263e5f;
                 --show-bg: #111827;
                 --show-surface: #1e293b;
-                --show-surface-soft: #263449;
+                --show-soft: #263449;
                 --show-text: #dce5f1;
                 --show-heading: #f1f5f9;
                 --show-muted: #a0aec0;
                 --show-border: #35445b;
-                --show-primary: #5799ef;
-                --show-primary-dark: #83b5f8;
-                --show-primary-soft: #263e5f;
                 --show-success: #45c99a;
                 --show-success-soft: #193f36;
                 --show-danger: #ff8585;
@@ -60,20 +81,23 @@
             }
 
             /* =====================================================
-                   ULTRA PRO
-                ===================================================== */
+               ULTRA PRO
+            ===================================================== */
 
             html[data-app-theme="ultra-pro"] .enseignant-show-page {
+                --show-hero-start: #101d35;
+                --show-hero-middle: #21477f;
+                --show-hero-end: #315fa9;
+                --show-hero-accent: #f2cc70;
                 --show-bg: #eef2f8;
                 --show-surface: #ffffff;
-                --show-surface-soft: #f5f7fb;
+                --show-soft: #f5f7fb;
                 --show-text: #29364b;
                 --show-heading: #101d35;
                 --show-muted: #748198;
                 --show-border: #dce4ef;
-                --show-primary: #315fa9;
-                --show-primary-dark: #21477f;
-                --show-primary-soft: #e8effb;
+                --show-blue: #315fa9;
+                --show-blue-soft: #e8effb;
                 --show-success: #16845f;
                 --show-success-soft: #e0f3ea;
                 --show-danger: #cc5151;
@@ -82,20 +106,23 @@
             }
 
             /* =====================================================
-                   EMERALD
-                ===================================================== */
+               EMERALD
+            ===================================================== */
 
             html[data-app-theme="emerald"] .enseignant-show-page {
+                --show-hero-start: #103c32;
+                --show-hero-middle: #087653;
+                --show-hero-end: #15966e;
+                --show-hero-accent: #b9f3d5;
                 --show-bg: #edf7f3;
                 --show-surface: #ffffff;
-                --show-surface-soft: #f3faf7;
+                --show-soft: #f3faf7;
                 --show-text: #23463d;
                 --show-heading: #153c31;
                 --show-muted: #718d82;
                 --show-border: #d5e9df;
-                --show-primary: #15966e;
-                --show-primary-dark: #087653;
-                --show-primary-soft: #e0f5ec;
+                --show-blue: #15966e;
+                --show-blue-soft: #e0f5ec;
                 --show-success: #12845f;
                 --show-success-soft: #e0f5ec;
                 --show-danger: #c94f59;
@@ -104,20 +131,23 @@
             }
 
             /* =====================================================
-                   WARM
-                ===================================================== */
+               WARM
+            ===================================================== */
 
             html[data-app-theme="warm"] .enseignant-show-page {
+                --show-hero-start: #49301e;
+                --show-hero-middle: #80532e;
+                --show-hero-end: #b77c40;
+                --show-hero-accent: #ffe0a8;
                 --show-bg: #f8f3ed;
                 --show-surface: #fffdf9;
-                --show-surface-soft: #faf5ed;
+                --show-soft: #faf5ed;
                 --show-text: #554438;
                 --show-heading: #392b20;
                 --show-muted: #958474;
                 --show-border: #eadfd2;
-                --show-primary: #b77c40;
-                --show-primary-dark: #94602d;
-                --show-primary-soft: #f8ead8;
+                --show-blue: #b77c40;
+                --show-blue-soft: #f8ead8;
                 --show-success: #4b916c;
                 --show-success-soft: #e7f3e9;
                 --show-danger: #c85c55;
@@ -126,8 +156,8 @@
             }
 
             /* =====================================================
-                   HERO
-                ===================================================== */
+               HERO
+            ===================================================== */
 
             .enseignant-show-page .show-hero {
                 position: relative;
@@ -135,69 +165,89 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 20px;
-                padding: 27px 30px;
+                gap: 22px;
+                padding: 30px;
                 margin-bottom: 25px;
-                border-radius: 20px;
-                color: #ffffff;
-                background: linear-gradient(120deg, #2874d0, #174c91);
-                box-shadow: 0 10px 25px rgba(40, 100, 180, .18);
+                border-radius: 22px;
+                color: #fff;
+                background: linear-gradient(120deg,
+                        var(--show-hero-start) 0%,
+                        var(--show-hero-middle) 55%,
+                        var(--show-hero-end) 100%);
+                box-shadow: 0 12px 30px rgba(11, 25, 51, .18);
+                transition: background .25s ease;
             }
 
             .enseignant-show-page .show-hero::before {
                 content: "";
                 position: absolute;
-                width: 230px;
-                height: 230px;
-                right: 12%;
-                top: -145px;
-                border: 35px solid rgba(255, 255, 255, .10);
+                width: 270px;
+                height: 270px;
+                top: -165px;
+                right: 13%;
+                border: 35px solid rgba(255, 255, 255, .08);
                 border-radius: 50%;
             }
 
-            .enseignant-show-page .show-hero-content {
+            .enseignant-show-page .show-hero::after {
+                content: "";
+                position: absolute;
+                width: 180px;
+                height: 180px;
+                right: -70px;
+                bottom: -115px;
+                border: 25px solid var(--show-hero-accent);
+                opacity: .15;
+                border-radius: 50%;
+            }
+
+            .enseignant-show-page .show-hero-content,
+            .enseignant-show-page .show-hero-actions {
                 position: relative;
                 z-index: 1;
             }
 
-            .enseignant-show-page .show-hero h2 {
-                margin: 0 0 8px;
-                color: #ffffff;
-                font-size: 25px;
+            .enseignant-show-page .show-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 10px;
+                color: var(--show-hero-accent);
+                font-size: 11px;
                 font-weight: 800;
+                letter-spacing: 1.3px;
+                text-transform: uppercase;
+            }
+
+            .enseignant-show-page .show-hero h2 {
+                margin: 0 0 9px;
+                color: #fff;
+                font-size: 26px;
+                font-weight: 850;
             }
 
             .enseignant-show-page .show-hero p {
                 margin: 0;
-                color: rgba(255, 255, 255, .85);
+                color: rgba(255, 255, 255, .82);
                 font-size: 14px;
             }
 
-            .enseignant-show-page .show-hero-icon {
-                position: relative;
-                z-index: 1;
-                width: 58px;
-                height: 58px;
+            .enseignant-show-page .show-hero-actions {
                 display: flex;
                 align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-                border-radius: 17px;
-                background: rgba(255, 255, 255, .18);
-                font-size: 27px;
+                gap: 12px;
             }
 
             .enseignant-show-page .show-back-btn {
-                position: relative;
-                z-index: 2;
                 display: inline-flex;
                 align-items: center;
+                justify-content: center;
                 gap: 8px;
-                padding: 10px 16px;
-                border: 1px solid rgba(255, 255, 255, .35);
-                border-radius: 10px;
-                color: #ffffff;
-                background: rgba(255, 255, 255, .15);
+                padding: 11px 17px;
+                border: 1px solid rgba(255, 255, 255, .28);
+                border-radius: 11px;
+                color: #fff;
+                background: rgba(255, 255, 255, .10);
                 text-decoration: none;
                 font-size: 13px;
                 font-weight: 700;
@@ -205,14 +255,25 @@
             }
 
             .enseignant-show-page .show-back-btn:hover {
-                color: #ffffff;
-                background: rgba(255, 255, 255, .28);
+                color: #fff;
+                background: rgba(255, 255, 255, .20);
                 transform: translateY(-2px);
             }
 
-            /* =====================================================
-                   ALERTES
-                ===================================================== */
+            .enseignant-show-page .show-hero-icon {
+                width: 58px;
+                height: 58px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid rgba(255, 255, 255, .17);
+                border-radius: 17px;
+                color: var(--show-hero-accent);
+                background: rgba(255, 255, 255, .10);
+                font-size: 27px;
+            }
+
+            /* ALERT */
 
             .enseignant-show-page .show-alert {
                 padding: 14px 18px;
@@ -221,14 +282,12 @@
                 font-size: 13px;
             }
 
-            /* =====================================================
-                   CARTE PRINCIPALE
-                ===================================================== */
+            /* MAIN CARD */
 
             .enseignant-show-page .show-card {
                 overflow: hidden;
                 border: 1px solid var(--show-border);
-                border-radius: 18px;
+                border-radius: 19px;
                 background: var(--show-surface);
                 box-shadow: var(--show-shadow);
             }
@@ -238,9 +297,9 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 15px;
-                padding: 19px 24px;
+                padding: 20px 25px;
                 border-bottom: 1px solid var(--show-border);
-                background: var(--show-surface-soft);
+                background: var(--show-soft);
             }
 
             .enseignant-show-page .show-card-heading {
@@ -250,14 +309,14 @@
             }
 
             .enseignant-show-page .show-card-icon {
-                width: 41px;
-                height: 41px;
+                width: 43px;
+                height: 43px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 12px;
-                color: var(--show-primary);
-                background: var(--show-primary-soft);
+                border-radius: 13px;
+                color: var(--show-blue);
+                background: var(--show-blue-soft);
                 font-size: 20px;
             }
 
@@ -275,23 +334,35 @@
                 font-size: 12px;
             }
 
+            .enseignant-show-page .show-record-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 12px;
+                border-radius: 30px;
+                color: var(--show-blue);
+                background: var(--show-blue-soft);
+                font-size: 11px;
+                font-weight: 800;
+                white-space: nowrap;
+            }
+
             .enseignant-show-page .show-card-body {
                 padding: 27px;
             }
 
-            /* =====================================================
-                   PROFIL
-                ===================================================== */
+            /* PROFILE */
 
             .enseignant-show-page .teacher-profile {
+                position: relative;
                 display: flex;
                 align-items: center;
                 gap: 25px;
-                padding: 23px;
-                margin-bottom: 27px;
+                padding: 24px;
+                margin-bottom: 29px;
                 border: 1px solid var(--show-border);
-                border-radius: 15px;
-                background: var(--show-surface-soft);
+                border-radius: 16px;
+                background: var(--show-soft);
             }
 
             .enseignant-show-page .teacher-photo {
@@ -304,8 +375,8 @@
                 overflow: hidden;
                 border: 4px solid var(--show-surface);
                 border-radius: 50%;
-                background: var(--show-primary-soft);
-                box-shadow: 0 4px 15px rgba(30, 50, 80, .12);
+                background: var(--show-blue-soft);
+                box-shadow: 0 5px 18px rgba(30, 50, 80, .12);
             }
 
             .enseignant-show-page .teacher-photo img {
@@ -315,8 +386,8 @@
             }
 
             .enseignant-show-page .teacher-photo i {
-                color: var(--show-primary);
-                font-size: 65px;
+                color: var(--show-blue);
+                font-size: 62px;
             }
 
             .enseignant-show-page .teacher-identity {
@@ -326,8 +397,9 @@
             .enseignant-show-page .teacher-identity h3 {
                 margin: 0 0 10px;
                 color: var(--show-heading);
-                font-size: 24px;
-                font-weight: 800;
+                font-size: 25px;
+                font-weight: 850;
+                overflow-wrap: anywhere;
             }
 
             .enseignant-show-page .teacher-matricule {
@@ -346,8 +418,8 @@
             .enseignant-show-page .teacher-status {
                 display: inline-flex;
                 align-items: center;
-                gap: 7px;
-                padding: 7px 12px;
+                gap: 8px;
+                padding: 8px 13px;
                 border-radius: 30px;
                 font-size: 12px;
                 font-weight: 800;
@@ -370,42 +442,54 @@
                 background: currentColor;
             }
 
-            /* =====================================================
-                   SECTION INFORMATIONS
-                ===================================================== */
+            /* INFORMATION SECTIONS */
+
+            .enseignant-show-page .show-section {
+                margin-top: 28px;
+            }
 
             .enseignant-show-page .show-section-title {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                gap: 11px;
+                padding-bottom: 13px;
                 margin-bottom: 17px;
+                border-bottom: 1px solid var(--show-border);
                 color: var(--show-heading);
                 font-size: 15px;
-                font-weight: 800;
+                font-weight: 850;
             }
 
             .enseignant-show-page .show-section-title i {
-                color: var(--show-primary);
-                font-size: 18px;
+                width: 34px;
+                height: 34px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 10px;
+                color: var(--show-blue);
+                background: var(--show-blue-soft);
+                font-size: 16px;
             }
 
             .enseignant-show-page .info-grid {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 15px;
+                gap: 14px;
             }
 
             .enseignant-show-page .info-item {
                 min-width: 0;
                 padding: 17px;
                 border: 1px solid var(--show-border);
-                border-radius: 12px;
+                border-radius: 13px;
                 background: var(--show-surface);
                 transition: .2s;
             }
 
             .enseignant-show-page .info-item:hover {
-                border-color: var(--show-primary);
+                border-color: var(--show-blue);
+                box-shadow: 0 5px 15px rgba(37, 99, 235, .06);
                 transform: translateY(-2px);
             }
 
@@ -415,12 +499,14 @@
                 gap: 8px;
                 margin-bottom: 9px;
                 color: var(--show-muted);
-                font-size: 12px;
-                font-weight: 700;
+                font-size: 11px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: .35px;
             }
 
             .enseignant-show-page .info-label i {
-                color: var(--show-primary);
+                color: var(--show-blue);
                 font-size: 15px;
             }
 
@@ -434,20 +520,19 @@
             .enseignant-show-page .info-value.empty {
                 color: var(--show-muted);
                 font-weight: 500;
+                font-style: italic;
             }
 
-            /* =====================================================
-                   ACTIONS
-                ===================================================== */
+            /* ACTIONS */
 
             .enseignant-show-page .show-actions {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 flex-wrap: wrap;
-                gap: 12px;
+                gap: 15px;
                 padding-top: 23px;
-                margin-top: 27px;
+                margin-top: 29px;
                 border-top: 1px solid var(--show-border);
             }
 
@@ -467,23 +552,25 @@
                 align-items: center;
                 justify-content: center;
                 gap: 8px;
-                padding: 10px 17px;
+                padding: 11px 17px;
                 border-radius: 10px;
                 text-decoration: none;
                 font-size: 13px;
-                font-weight: 700;
+                font-weight: 750;
                 transition: .2s;
             }
 
             .enseignant-show-page .show-edit-btn {
-                border: 1px solid var(--show-primary);
-                color: #ffffff;
-                background: var(--show-primary);
+                border: 1px solid var(--show-blue);
+                color: #fff;
+                background: var(--show-blue);
+                box-shadow: 0 4px 12px rgba(37, 99, 235, .16);
             }
 
             .enseignant-show-page .show-edit-btn:hover {
-                color: #ffffff;
-                background: var(--show-primary-dark);
+                border-color: var(--show-navy);
+                color: #fff;
+                background: var(--show-navy);
                 transform: translateY(-2px);
             }
 
@@ -495,52 +582,68 @@
 
             .enseignant-show-page .show-list-btn:hover {
                 color: var(--show-heading);
-                background: var(--show-surface-soft);
+                background: var(--show-soft);
+                transform: translateY(-2px);
             }
 
-            /* =====================================================
-                   RESPONSIVE
-                ===================================================== */
+            /* RESPONSIVE */
 
             @media (max-width: 768px) {
                 .enseignant-show-page {
-                    padding: 15px;
-                }
-
-                .enseignant-show-page .show-hero {
-                    padding: 22px;
-                }
-
-                .enseignant-show-page .show-hero h2 {
-                    font-size: 20px;
-                }
-
-                .enseignant-show-page .show-card-body {
-                    padding: 18px;
-                }
-
-                .enseignant-show-page .show-card-header {
                     padding: 16px;
                 }
 
+                .enseignant-show-page .show-hero {
+                    padding: 23px;
+                }
+
+                .enseignant-show-page .show-hero h2 {
+                    font-size: 21px;
+                }
+
+                .enseignant-show-page .show-card-body {
+                    padding: 19px;
+                }
+
+                .enseignant-show-page .show-card-header {
+                    padding: 16px 18px;
+                }
+
                 .enseignant-show-page .teacher-profile {
-                    gap: 17px;
-                    padding: 17px;
+                    gap: 18px;
+                    padding: 18px;
                 }
 
                 .enseignant-show-page .teacher-photo {
-                    width: 105px;
-                    height: 105px;
+                    width: 108px;
+                    height: 108px;
                 }
 
                 .enseignant-show-page .teacher-identity h3 {
-                    font-size: 19px;
+                    font-size: 20px;
                 }
             }
 
             @media (max-width: 576px) {
-                .enseignant-show-page .info-grid {
-                    grid-template-columns: 1fr;
+                .enseignant-show-page .show-hero {
+                    align-items: flex-start;
+                    flex-direction: column;
+                }
+
+                .enseignant-show-page .show-hero-actions {
+                    width: 100%;
+                }
+
+                .enseignant-show-page .show-hero-icon {
+                    display: none;
+                }
+
+                .enseignant-show-page .show-back-btn {
+                    width: 100%;
+                }
+
+                .enseignant-show-page .show-record-badge {
+                    display: none;
                 }
 
                 .enseignant-show-page .teacher-profile {
@@ -552,12 +655,8 @@
                     width: 100%;
                 }
 
-                .enseignant-show-page .show-hero-icon {
-                    display: none;
-                }
-
-                .enseignant-show-page .show-hero {
-                    align-items: flex-start;
+                .enseignant-show-page .info-grid {
+                    grid-template-columns: 1fr;
                 }
 
                 .enseignant-show-page .show-actions {
@@ -575,13 +674,14 @@
             }
         </style>
 
-        {{-- =====================================================
-             BANDEAU PRINCIPAL
-        ====================================================== --}}
-
+        {{-- HERO --}}
         <div class="show-hero">
-
             <div class="show-hero-content">
+                <div class="show-eyebrow">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    Gestion du personnel
+                </div>
+
                 <h2>
                     <i class="bi bi-person-vcard me-2"></i>
                     Fiche de l'enseignant
@@ -592,7 +692,7 @@
                 </p>
             </div>
 
-            <div class="d-flex align-items-center gap-3">
+            <div class="show-hero-actions">
                 <a href="{{ route('enseignants.index') }}" class="show-back-btn">
                     <i class="bi bi-arrow-left"></i>
                     Retour à la liste
@@ -602,13 +702,9 @@
                     <i class="bi bi-person-badge"></i>
                 </div>
             </div>
-
         </div>
 
-        {{-- =====================================================
-             MESSAGE DE SUCCÈS
-        ====================================================== --}}
-
+        {{-- MESSAGE DE SUCCÈS --}}
         @if (session('success'))
             <div class="alert alert-success show-alert">
                 <i class="bi bi-check-circle-fill me-2"></i>
@@ -616,14 +712,10 @@
             </div>
         @endif
 
-        {{-- =====================================================
-             FICHE DE L'ENSEIGNANT
-        ====================================================== --}}
-
+        {{-- FICHE --}}
         <div class="show-card">
 
             <div class="show-card-header">
-
                 <div class="show-card-heading">
                     <div class="show-card-icon">
                         <i class="bi bi-person-lines-fill"></i>
@@ -635,38 +727,27 @@
                     </div>
                 </div>
 
-                <span class="badge rounded-pill px-3 py-2"
-                    style="color: var(--show-primary); background: var(--show-primary-soft);">
-                    <i class="bi bi-shield-check me-1"></i>
+                <span class="show-record-badge">
+                    <i class="bi bi-shield-check"></i>
                     Fiche enregistrée
                 </span>
-
             </div>
 
             <div class="show-card-body">
 
-                {{-- =================================================
-                     PROFIL DE L'ENSEIGNANT
-                ================================================== --}}
-
+                {{-- PROFIL --}}
                 <div class="teacher-profile">
-
                     <div class="teacher-photo">
-
                         @if ($enseignant->photo)
                             <img src="{{ asset('storage/' . $enseignant->photo) }}"
                                 alt="Photo de {{ $enseignant->prenom }} {{ $enseignant->nom }}">
                         @else
                             <i class="bi bi-person-fill"></i>
                         @endif
-
                     </div>
 
                     <div class="teacher-identity">
-
-                        <h3>
-                            {{ $enseignant->nom }} {{ $enseignant->prenom }}
-                        </h3>
+                        <h3>{{ $enseignant->nom }} {{ $enseignant->prenom }}</h3>
 
                         <div class="teacher-matricule">
                             <i class="bi bi-person-badge"></i>
@@ -687,140 +768,131 @@
                                 </span>
                             @endif
                         </div>
-
                     </div>
-
                 </div>
 
-                {{-- =================================================
-                     INFORMATIONS PERSONNELLES
-                ================================================== --}}
+                {{-- INFORMATIONS PERSONNELLES --}}
+                <div class="show-section">
+                    <div class="show-section-title">
+                        <i class="bi bi-person-circle"></i>
+                        Informations personnelles
+                    </div>
 
-                <div class="show-section-title">
-                    <i class="bi bi-person-circle"></i>
-                    Informations personnelles
+                    <div class="info-grid">
+
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-gender-ambiguous"></i>
+                                Sexe
+                            </div>
+                            <div class="info-value {{ !$enseignant->sexe ? 'empty' : '' }}">
+                                {{ $enseignant->sexe ?: 'Non renseigné' }}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-calendar-event"></i>
+                                Date de naissance
+                            </div>
+                            <div class="info-value {{ !$enseignant->date_naissance ? 'empty' : '' }}">
+                                {{ $enseignant->date_naissance?->format('d/m/Y') ?? 'Non renseignée' }}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-telephone"></i>
+                                Téléphone
+                            </div>
+                            <div class="info-value {{ !$enseignant->telephone ? 'empty' : '' }}">
+                                {{ $enseignant->telephone ?: 'Non renseigné' }}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-envelope"></i>
+                                Adresse e-mail
+                            </div>
+                            <div class="info-value {{ !$enseignant->email ? 'empty' : '' }}">
+                                {{ $enseignant->email ?: 'Non renseignée' }}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-geo-alt"></i>
+                                Adresse
+                            </div>
+                            <div class="info-value {{ !$enseignant->adresse ? 'empty' : '' }}">
+                                {{ $enseignant->adresse ?: 'Non renseignée' }}
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
 
-                <div class="info-grid">
-
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-gender-ambiguous"></i>
-                            Sexe
-                        </div>
-                        <div class="info-value {{ !$enseignant->sexe ? 'empty' : '' }}">
-                            {{ $enseignant->sexe ?: 'Non renseigné' }}
-                        </div>
+                {{-- INFORMATIONS PROFESSIONNELLES --}}
+                <div class="show-section">
+                    <div class="show-section-title">
+                        <i class="bi bi-briefcase"></i>
+                        Informations professionnelles
                     </div>
 
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-calendar-event"></i>
-                            Date de naissance
-                        </div>
-                        <div class="info-value {{ !$enseignant->date_naissance ? 'empty' : '' }}">
-                            {{ $enseignant->date_naissance?->format('d/m/Y') ?? 'Non renseignée' }}
-                        </div>
-                    </div>
+                    <div class="info-grid">
 
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-telephone"></i>
-                            Téléphone
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-award"></i>
+                                Diplôme
+                            </div>
+                            <div class="info-value {{ !$enseignant->diplome ? 'empty' : '' }}">
+                                {{ $enseignant->diplome ?: 'Non renseigné' }}
+                            </div>
                         </div>
-                        <div class="info-value {{ !$enseignant->telephone ? 'empty' : '' }}">
-                            {{ $enseignant->telephone ?: 'Non renseigné' }}
-                        </div>
-                    </div>
 
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-envelope"></i>
-                            Adresse e-mail
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-book"></i>
+                                Spécialité
+                            </div>
+                            <div class="info-value {{ !$enseignant->specialite ? 'empty' : '' }}">
+                                {{ $enseignant->specialite ?: 'Non renseignée' }}
+                            </div>
                         </div>
-                        <div class="info-value {{ !$enseignant->email ? 'empty' : '' }}">
-                            {{ $enseignant->email ?: 'Non renseignée' }}
-                        </div>
-                    </div>
 
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-geo-alt"></i>
-                            Adresse
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-calendar-check"></i>
+                                Date de recrutement
+                            </div>
+                            <div class="info-value {{ !$enseignant->date_recrutement ? 'empty' : '' }}">
+                                {{ $enseignant->date_recrutement?->format('d/m/Y') ?? 'Non renseignée' }}
+                            </div>
                         </div>
-                        <div class="info-value {{ !$enseignant->adresse ? 'empty' : '' }}">
-                            {{ $enseignant->adresse ?: 'Non renseignée' }}
-                        </div>
-                    </div>
 
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="bi bi-person-badge"></i>
+                                Matricule
+                            </div>
+                            <div class="info-value {{ !$enseignant->matricule ? 'empty' : '' }}">
+                                {{ $enseignant->matricule ?: 'Non renseigné' }}
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
 
-                {{-- =================================================
-                     INFORMATIONS PROFESSIONNELLES
-                ================================================== --}}
-
-                <div class="show-section-title mt-4">
-                    <i class="bi bi-briefcase"></i>
-                    Informations professionnelles
-                </div>
-
-                <div class="info-grid">
-
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-award"></i>
-                            Diplôme
-                        </div>
-                        <div class="info-value {{ !$enseignant->diplome ? 'empty' : '' }}">
-                            {{ $enseignant->diplome ?: 'Non renseigné' }}
-                        </div>
-                    </div>
-
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-book"></i>
-                            Spécialité
-                        </div>
-                        <div class="info-value {{ !$enseignant->specialite ? 'empty' : '' }}">
-                            {{ $enseignant->specialite ?: 'Non renseignée' }}
-                        </div>
-                    </div>
-
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-calendar-check"></i>
-                            Date de recrutement
-                        </div>
-                        <div class="info-value {{ !$enseignant->date_recrutement ? 'empty' : '' }}">
-                            {{ $enseignant->date_recrutement?->format('d/m/Y') ?? 'Non renseignée' }}
-                        </div>
-                    </div>
-
-                    <div class="info-item">
-                        <div class="info-label">
-                            <i class="bi bi-person-badge"></i>
-                            Matricule
-                        </div>
-                        <div class="info-value {{ !$enseignant->matricule ? 'empty' : '' }}">
-                            {{ $enseignant->matricule ?: 'Non renseigné' }}
-                        </div>
-                    </div>
-
-                </div>
-
-                {{-- =================================================
-                     ACTIONS
-                ================================================== --}}
-
+                {{-- ACTIONS --}}
                 <div class="show-actions">
-
                     <div class="show-actions-note">
                         <i class="bi bi-info-circle me-1"></i>
                         Consultez ou modifiez les informations de cette fiche.
                     </div>
 
                     <div class="show-actions-buttons">
-
                         <a href="{{ route('enseignants.index') }}" class="show-action-btn show-list-btn">
                             <i class="bi bi-list-ul"></i>
                             Retour à la liste
@@ -830,9 +902,7 @@
                             <i class="bi bi-pencil-square"></i>
                             Modifier la fiche
                         </a>
-
                     </div>
-
                 </div>
 
             </div>

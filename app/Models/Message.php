@@ -3,6 +3,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Message extends Model
 {
@@ -26,11 +27,19 @@ class Message extends Model
     }
 
     /**
-     * Expéditeur : inclut aussi les comptes supprimés
+     * Expéditeur : inclut aussi les comptes supprimés.
      */
     public function expediteur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id')
             ->withTrashed();
+    }
+
+    /**
+     * Utilisateurs ayant masqué ce message.
+     */
+    public function masquages(): HasMany
+    {
+        return $this->hasMany(MessageUserHide::class);
     }
 }

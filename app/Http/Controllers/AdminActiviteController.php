@@ -12,16 +12,26 @@ use Illuminate\Validation\ValidationException;
 
 class AdminActiviteController extends Controller
 {
+        private function verifierPermission(string $permission): void
+    {
+        abort_unless(
+            auth()->user()?->aPermission($permission),
+            403,
+            'Vous n’avez pas la permission d’effectuer cette action.'
+        );
+    }
     /**
      * Afficher la liste des inscriptions.
      */
     public function inscriptions()
     {
+        $this->verifierPermission('parascolaires.inscrire');
         $inscriptions = InscriptionActivite::with([
             'eleve.classe',
             'activite',
             'anneeScolaire',
         ])
+            ->where('statut', '!=', 'annulee')
             ->latest()
             ->paginate(15);
 
@@ -42,6 +52,7 @@ class AdminActiviteController extends Controller
         Request $request,
         InscriptionActivite $inscription
     ) {
+        $this->verifierPermission('parascolaires.inscrire');
         $data = $request->validate([
             'statut' => [
                 'required',
@@ -240,6 +251,7 @@ class AdminActiviteController extends Controller
      */
     public function voirNotification(InscriptionActivite $inscription)
     {
+        $this->verifierPermission('parascolaires.inscrire');
         // Marquer la notification comme vue.
         $inscription->notification_vue = true;
         $inscription->save();

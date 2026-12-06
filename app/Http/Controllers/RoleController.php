@@ -8,52 +8,72 @@ use Spatie\Permission\Models\Role;
 class RoleController extends Controller
 {
     private array $modules = [
-        'eleves'       => 'Élèves',
-        'classes'      => 'Classes',
-        'matieres'     => 'Matières',
-        'enseignants'  => 'Enseignants',
-        'notes'        => 'Notes',
-        'bulletins'    => 'Bulletins',
-        'emploi_temps' => 'Emploi du temps',
-        'cahier_texte' => 'Cahier de texte',
-        'bibliotheque' => 'Bibliothèque',
-        'parents'      => 'Parents',
-        'presences'    => 'Présences',
-        'inscriptions' => 'Inscriptions',
-        'paiements'    => 'Paiements',
-        'frais'        => 'Frais et Écolages',
-        'utilisateurs' => 'Utilisateurs',
-        'rapports'     => 'Rapports',
-
-        'periodes'     => 'Périodes',
-        'coefficients' => 'Coefficients',
-        'salles'       => 'Salles',
+        'eleves'             => 'Élèves',
+        'classes'            => 'Classes',
+        'matieres'           => 'Matières',
+        'enseignants'        => 'Enseignants',
+        'notes'              => 'Notes',
+        'bulletins'          => 'Bulletins',
+        'emploi_temps'       => 'Emploi du temps',
+        'cahier_texte'       => 'Cahier de texte',
+        'bibliotheque'       => 'Bibliothèque',
+        'parents'            => 'Parents',
+        'presences'          => 'Présences',
+        'annonces'           => 'Annonces',
+        'messagerie_parents' => 'Messagerie des parents',
+        'inscriptions'       => 'Inscriptions',
+        'paiements'          => 'Paiements',
+        'frais'              => 'Frais et Écolages',
+        'utilisateurs'       => 'Utilisateurs',
+        'rapports'           => 'Rapports',
+        'periodes'           => 'Périodes',
+        'coefficients'       => 'Coefficients',
+        'salles'             => 'Salles',
+        'pointage'           => 'Pointage',
+        'annees_scolaires'   => 'Années scolaires',
+        'parascolaires'      => 'Activités parascolaires',
+        'rang_matiere'       => 'Rang par matière',
 
     ];
 
     private array $permissionsParModule = [
-        'eleves'       => [
+        'eleves'             => [
             'voir'      => 'Consulter',
             'creer'     => 'Ajouter un élève',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
         ],
 
-        'classes'      => [
+        'annonces'           => [
+            'voir'      => 'Consulter les annonces',
+            'creer'     => 'Créer une annonce',
+            'modifier'  => 'Modifier une annonce',
+            'supprimer' => 'Supprimer une annonce',
+        ],
+
+        'messagerie_parents' => [
+            'voir'      => 'Consulter les conversations',
+            'repondre'  => 'Envoyer et répondre aux messages',
+            'modifier'  => 'Modifier ses propres messages',
+            'masquer'   => 'Masquer un message dans son espace',
+            'supprimer' => 'Supprimer ses propres messages pour tous',
+        ],
+
+        'classes'            => [
             'voir'      => 'Consulter',
             'creer'     => 'Créer une classe',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
         ],
 
-        'matieres'     => [
+        'matieres'           => [
             'voir'      => 'Consulter',
             'creer'     => 'Ajouter une matière',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
         ],
 
-        'enseignants'  => [
+        'enseignants'        => [
             'voir'      => 'Consulter',
             'show'      => 'Voir',
             'creer'     => 'Ajouter',
@@ -61,12 +81,12 @@ class RoleController extends Controller
             'supprimer' => 'Supprimer',
         ],
 
-        'notes'        => [
+        'notes'              => [
             'voir' => 'Consulter',
 
         ],
 
-        'bulletins'    => [
+        'bulletins'          => [
             'voir'        => 'Consulter la liste',
             'creer'       => 'Générer',
             'afficher'    => 'Voir',
@@ -74,7 +94,7 @@ class RoleController extends Controller
             'imprimer'    => 'Imprimer',
         ],
 
-        'emploi_temps' => [
+        'emploi_temps'       => [
             'voir'      => 'Consulter',
             'show'      => 'Voir les détails',
             'creer'     => 'Ajouter',
@@ -83,7 +103,7 @@ class RoleController extends Controller
             'valider'   => 'Publier / Dépublier',
         ],
 
-        'cahier_texte' => [
+        'cahier_texte'       => [
             'voir'      => 'Consulter',
             'creer'     => 'Ajouter une séance',
             'modifier'  => 'Modifier',
@@ -91,35 +111,36 @@ class RoleController extends Controller
             'valider'   => 'Valider',
         ],
 
-        'bibliotheque' => [
+        'bibliotheque'       => [
             'voir'      => 'Consulter',
             'creer'     => 'Ajouter un livre',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
+            'valider'   => 'Valider un emprunt',
         ],
 
-        'parents'      => [
+        'parents'            => [
             'voir'      => 'Consulter',
             'creer'     => 'Ajouter un parent',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
         ],
 
-        'presences'    => [
+        'presences'          => [
             'voir'     => 'Consulter',
             'creer'    => 'Enregistrer les présences',
             'modifier' => 'Modifier',
             'valider'  => 'Valider',
         ],
 
-        'inscriptions' => [
+        'inscriptions'       => [
             'voir'     => 'Consulter',
             'creer'    => 'Inscrire un élève',
             'modifier' => 'Modifier',
             'valider'  => 'Valider une inscription',
         ],
 
-        'paiements'    => [
+        'paiements'          => [
             'voir'      => 'Consulter',
             'creer'     => 'Enregistrer un paiement',
             'modifier'  => 'Modifier',
@@ -127,7 +148,7 @@ class RoleController extends Controller
             'valider'   => 'Valider un paiement',
         ],
 
-        'frais'        => [
+        'frais'              => [
             'dashboard'         => 'Tableau de bord financier',
 
             'types_voir'        => 'Consulter les types de frais',
@@ -151,34 +172,60 @@ class RoleController extends Controller
             'rapports_voir'     => 'Consulter les rapports financiers',
         ],
 
-        'utilisateurs' => [
+        'utilisateurs'       => [
             'voir'      => 'Consulter',
             'creer'     => 'Créer un utilisateur',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
         ],
 
-        'rapports'     => [
+        'rapports'           => [
             'voir' => 'Consulter les rapports',
         ],
 
-        'periodes'     => [
+        'periodes'           => [
             'voir'      => 'Consulter',
             'creer'     => 'Créer une période',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
         ],
 
-        'coefficients' => [
+        'coefficients'       => [
             'voir'     => 'Consulter',
             'modifier' => 'Configurer',
         ],
 
-        'salles'       => [
+        'salles'             => [
             'voir'      => 'Consulter',
             'creer'     => 'Ajouter une salle',
             'modifier'  => 'Modifier',
             'supprimer' => 'Supprimer',
+        ],
+
+        'pointage'           => [
+            'voir'     => 'Consulter la configuration du pointage',
+            'modifier' => 'Modifier la configuration du pointage',
+        ],
+
+        'annees_scolaires'   => [
+            'voir'      => 'Consulter',
+            'creer'     => 'Créer une année scolaire',
+            'modifier'  => 'Modifier',
+            'supprimer' => 'Supprimer',
+        ],
+
+        'parascolaires'      => [
+            'voir'      => 'Consulter les activités',
+            'creer'     => 'Créer une activité',
+            'modifier'  => 'Modifier une activité',
+            'supprimer' => 'Supprimer une activité',
+            'inscrire'  => 'Gérer les inscriptions',
+            'seances'   => 'Gérer les séances',
+        ],
+
+        'rang_matiere'       => [
+            'voir'     => 'Consulter le rang des matières',
+            'modifier' => 'Modifier le rang des matières',
         ],
     ];
 

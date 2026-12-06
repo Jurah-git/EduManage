@@ -13,18 +13,16 @@
 
         $dashboardRole = $dashboardUser->getRoleNames()->first() ?? ($dashboardUser->role ?? 'Utilisateur');
 
-        // Statistiques générales
         $totalEleves = (int) ($totalEleves ?? 0);
         $totalClasses = (int) ($totalClasses ?? 0);
         $totalEnseignants = (int) ($totalEnseignants ?? 0);
         $totalUsers = (int) ($totalUsers ?? 0);
 
-        // IMPORTANT : conserver les collections transmises par le contrôleur.
         $elevesParClasse = collect($elevesParClasse ?? []);
         $elevesParSexe = collect($elevesParSexe ?? []);
         $encaissementsParMois = collect($encaissementsParMois ?? []);
+        $activitesParascolaires = collect($activitesParascolaires ?? []);
 
-        // Indicateurs calculés
         $moyenneElevesParClasse = $totalClasses > 0 ? round($totalEleves / $totalClasses, 1) : 0;
 
         $enseignantsPour100Eleves = $totalEleves > 0 ? round(($totalEnseignants / $totalEleves) * 100, 1) : 0;
@@ -32,10 +30,9 @@
         $dateAujourdhui = now()->locale('fr')->translatedFormat('l d F Y');
         $heureActuelle = now()->format('H:i');
 
-        // Couleurs des graphiques
         $couleursGraphique = ['#2864dc', '#8b5bd8', '#27a477', '#e9b949', '#e28c3b', '#df6485', '#21a6a6', '#718096'];
 
-        // Graphique : élèves par classe
+        // Graphique élèves par classe
         $classeTotal = (int) $elevesParClasse->sum('total');
         $classeGradientParts = [];
         $classeAngle = 0;
@@ -57,7 +54,7 @@
             ? 'conic-gradient(' . implode(', ', $classeGradientParts) . ')'
             : 'conic-gradient(#dfe5ed 0deg 360deg)';
 
-        // Graphique : répartition par sexe
+        // Graphique par sexe
         $sexeTotal = (int) $elevesParSexe->sum();
         $sexeGradientParts = [];
         $sexeAngle = 0;
@@ -87,7 +84,6 @@
 
         // Finances
         $maxEncaissement = (float) ($encaissementsParMois->max('montant') ?: 1);
-
         $totalEncaisse = (float) ($totalEncaisse ?? 0);
         $totalPaiementsValides = (int) ($totalPaiementsValides ?? 0);
         $encaissementMois = (float) ($encaissementMois ?? 0);
@@ -105,20 +101,20 @@
 
     <style>
         /* =====================================================
-               EDUMANAGE — TABLEAU DE BORD
+               EDUMANAGE PREMIUM MAX — DASHBOARD
             ===================================================== */
 
         .dashboard-page {
-            --db-bg: #f3f6fb;
+            --db-bg: #f2f5fa;
             --db-surface: #ffffff;
             --db-soft: #f7f9fd;
             --db-border: #e5eaf2;
-            --db-text: #34445d;
+            --db-text: #43516a;
             --db-heading: #172943;
             --db-muted: #8794a8;
             --db-blue: #2864dc;
             --db-gold: #e9b949;
-            --db-shadow: 0 5px 22px rgba(22, 43, 77, .055);
+            --db-shadow: 0 8px 26px rgba(22, 43, 77, .055);
 
             min-height: calc(100vh - 70px);
             padding: 24px;
@@ -126,6 +122,7 @@
             background: var(--db-bg);
             font-family: "Segoe UI", Arial, sans-serif;
             font-size: 13px;
+            transition: background .25s, color .25s;
         }
 
         .dashboard-page *,
@@ -146,18 +143,18 @@
         }
 
         .dashboard-container {
-            max-width: 1600px;
+            max-width: 1650px;
             margin: 0 auto;
         }
 
-        /* EN-TÊTE */
+        /* En-tête */
 
         .db-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             gap: 20px;
-            margin-bottom: 24px;
+            margin-bottom: 18px;
         }
 
         .db-eyebrow {
@@ -167,9 +164,9 @@
             margin-bottom: 7px;
             color: var(--db-blue);
             font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
+            font-weight: 850;
             letter-spacing: 1.3px;
+            text-transform: uppercase;
         }
 
         .db-eyebrow span {
@@ -177,15 +174,15 @@
             height: 7px;
             border-radius: 50%;
             background: #27b47e;
-            box-shadow: 0 0 0 4px rgba(39, 180, 126, .12);
+            box-shadow: 0 0 0 4px rgba(39, 180, 126, .13);
         }
 
         .db-header h1 {
-            margin-bottom: 7px;
+            margin-bottom: 6px;
             color: var(--db-heading);
-            font-size: 25px;
-            font-weight: 800;
-            letter-spacing: -.6px;
+            font-size: 26px;
+            font-weight: 850;
+            letter-spacing: -.7px;
         }
 
         .db-header-subtitle {
@@ -199,9 +196,9 @@
             align-items: center;
             gap: 11px;
             padding: 11px 15px;
-            background: var(--db-surface);
             border: 1px solid var(--db-border);
-            border-radius: 12px;
+            border-radius: 13px;
+            background: var(--db-surface);
             box-shadow: var(--db-shadow);
         }
 
@@ -209,11 +206,11 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: #eaf1ff;
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
             color: var(--db-blue);
+            background: #eaf1ff;
             font-size: 17px;
         }
 
@@ -226,11 +223,139 @@
         .db-date-value {
             color: var(--db-heading);
             font-size: 11px;
-            font-weight: 750;
+            font-weight: 800;
             text-transform: capitalize;
         }
 
-        /* BIENVENUE */
+        /* Activités parascolaires */
+
+        .db-activities-section {
+            margin-bottom: 20px;
+        }
+
+        .db-activities-box {
+            padding: 15px 17px;
+            border: 1px solid var(--db-border);
+            border-radius: 15px;
+            background: var(--db-surface);
+            box-shadow: var(--db-shadow);
+        }
+
+        .db-activities-heading {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+
+        .db-activities-heading-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            color: #bd8b28;
+            background: rgba(233, 185, 73, .16);
+            font-size: 15px;
+        }
+
+        .db-activities-heading h2 {
+            margin: 0 0 3px;
+            color: var(--db-heading);
+            font-size: 12px;
+            font-weight: 850;
+        }
+
+        .db-activities-heading p {
+            margin: 0;
+            color: var(--db-muted);
+            font-size: 9px;
+        }
+
+        .db-activities-list {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .db-activity-card {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            width: 155px;
+            min-height: 91px;
+            overflow: hidden;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 11px;
+            color: #fff;
+            background:
+                linear-gradient(145deg, rgba(12, 29, 57, .48), rgba(8, 20, 42, .88)),
+                linear-gradient(135deg, #315b91, #152d52);
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 4px 12px rgba(13, 31, 58, .13);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .db-activity-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(13, 31, 58, .2);
+        }
+
+        .db-activity-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(5, 17, 37, .88), rgba(5, 17, 37, .04) 85%);
+            pointer-events: none;
+        }
+
+        .db-activity-content {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .db-activity-category {
+            display: inline-block;
+            max-width: 100%;
+            overflow: hidden;
+            margin-bottom: 5px;
+            padding: 3px 6px;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 20px;
+            color: #fff;
+            background: rgba(255, 255, 255, .16);
+            font-size: 8px;
+            font-weight: 750;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .db-activity-name {
+            margin: 0;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 850;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .db-activities-empty {
+            width: 100%;
+            padding: 13px;
+            border: 1px dashed var(--db-border);
+            border-radius: 10px;
+            color: var(--db-muted);
+            background: var(--db-soft);
+            font-size: 10px;
+        }
+
+        /* Bienvenue */
 
         .db-welcome {
             position: relative;
@@ -242,10 +367,11 @@
             overflow: hidden;
             padding: 25px 30px;
             margin-bottom: 23px;
+            border: 1px solid rgba(255, 255, 255, .12);
             border-radius: 17px;
             color: #fff;
             background:
-                radial-gradient(circle at 85% 20%, rgba(255, 255, 255, .13), transparent 24%),
+                radial-gradient(circle at 85% 20%, rgba(255, 255, 255, .14), transparent 24%),
                 linear-gradient(115deg, #102c58 0%, #174a9d 58%, #2869cf 100%);
             box-shadow: 0 10px 28px rgba(26, 70, 145, .17);
         }
@@ -284,15 +410,15 @@
             color: #c9dcff;
             font-size: 10px;
             font-weight: 800;
-            text-transform: uppercase;
             letter-spacing: 1.2px;
+            text-transform: uppercase;
         }
 
         .db-welcome h2 {
             margin-bottom: 8px;
             color: #fff;
             font-size: 23px;
-            font-weight: 800;
+            font-weight: 850;
         }
 
         .db-welcome p {
@@ -321,8 +447,8 @@
             height: 43px;
             flex-shrink: 0;
             border-radius: 12px;
-            background: linear-gradient(145deg, #f5d98d, #d7a93d);
             color: #17345f;
+            background: linear-gradient(145deg, #f5d98d, #d7a93d);
             font-size: 15px;
             font-weight: 900;
         }
@@ -340,7 +466,7 @@
             font-size: 10px;
         }
 
-        /* SECTIONS */
+        /* Sections */
 
         .db-section {
             margin-bottom: 23px;
@@ -358,7 +484,7 @@
             margin-bottom: 4px;
             color: var(--db-heading);
             font-size: 14px;
-            font-weight: 800;
+            font-weight: 850;
         }
 
         .db-section-description {
@@ -388,7 +514,7 @@
             background: #28ae78;
         }
 
-        /* CARTES STATISTIQUES */
+        /* Cartes statistiques */
 
         .db-stats-grid {
             display: grid;
@@ -455,7 +581,7 @@
             margin-bottom: 9px;
             color: var(--db-heading);
             font-size: 27px;
-            font-weight: 850;
+            font-weight: 900;
             letter-spacing: -.8px;
             line-height: 1;
             font-variant-numeric: tabular-nums;
@@ -493,7 +619,7 @@
             color: #e28c3b;
         }
 
-        /* PANNEAUX ET INDICATEURS */
+        /* Panneaux */
 
         .db-panel,
         .db-chart-panel,
@@ -520,7 +646,7 @@
             margin-bottom: 4px;
             color: var(--db-heading);
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 850;
         }
 
         .db-panel-subtitle {
@@ -528,6 +654,8 @@
             color: var(--db-muted);
             font-size: 10px;
         }
+
+        /* Indicateurs */
 
         .db-indicator-list {
             display: flex;
@@ -558,13 +686,12 @@
 
         .db-indicator-name i {
             color: var(--db-blue);
-            font-size: 13px;
         }
 
         .db-indicator-value {
             color: var(--db-heading);
             font-size: 11px;
-            font-weight: 800;
+            font-weight: 850;
         }
 
         .db-progress {
@@ -609,7 +736,7 @@
             text-align: center;
         }
 
-        /* GRAPHIQUES */
+        /* Graphiques */
 
         .db-extra-grid {
             display: grid;
@@ -656,7 +783,7 @@
         .db-donut-number {
             color: var(--db-heading);
             font-size: 23px;
-            font-weight: 850;
+            font-weight: 900;
             line-height: 1.2;
         }
 
@@ -697,11 +824,11 @@
 
         .db-legend-value {
             color: var(--db-heading);
-            font-weight: 800;
+            font-weight: 850;
             white-space: nowrap;
         }
 
-        /* CALENDRIER */
+        /* Calendrier */
 
         .db-calendar-toolbar {
             display: flex;
@@ -752,7 +879,7 @@
             padding: 7px 0;
             color: var(--db-muted);
             font-size: 9px;
-            font-weight: 800;
+            font-weight: 850;
             text-align: center;
         }
 
@@ -821,6 +948,7 @@
         .db-calendar-note {
             margin-top: 13px;
             padding: 11px;
+            border: 1px solid var(--db-border);
             border-radius: 9px;
             color: var(--db-muted);
             background: var(--db-soft);
@@ -828,7 +956,7 @@
             line-height: 1.6;
         }
 
-        /* INSCRIPTIONS */
+        /* Inscriptions */
 
         .db-inscription-stats {
             display: grid;
@@ -848,13 +976,13 @@
             margin-bottom: 5px;
             color: var(--db-heading);
             font-size: 23px;
-            font-weight: 850;
+            font-weight: 900;
         }
 
         .db-inscription-label {
             color: var(--db-muted);
             font-size: 9px;
-            font-weight: 700;
+            font-weight: 750;
         }
 
         .db-status-dot {
@@ -877,7 +1005,7 @@
             background: #df6485;
         }
 
-        /* FINANCES */
+        /* Finances */
 
         .db-finance-summary {
             display: grid;
@@ -902,7 +1030,7 @@
         .db-finance-value {
             color: var(--db-heading);
             font-size: 20px;
-            font-weight: 850;
+            font-weight: 900;
             overflow-wrap: anywhere;
         }
 
@@ -955,7 +1083,7 @@
             white-space: nowrap;
         }
 
-        /* INFORMATIONS ET PIED DE PAGE */
+        /* Informations et footer */
 
         .db-info-grid {
             display: grid;
@@ -996,7 +1124,7 @@
         .db-info-value {
             color: var(--db-heading);
             font-size: 15px;
-            font-weight: 800;
+            font-weight: 850;
         }
 
         .db-footer {
@@ -1011,31 +1139,29 @@
 
         .db-footer-brand {
             color: var(--db-heading);
-            font-weight: 800;
+            font-weight: 850;
         }
 
         .db-footer-brand span {
             color: var(--db-gold);
         }
 
-        /* MODE SOMBRE */
+        /* =====================================================
+               THEMES — adaptation automatique
+            ===================================================== */
 
         html[data-app-theme="dark"] .dashboard-page {
-            --db-bg: #172337;
-            --db-surface: #223149;
-            --db-soft: #1c2a40;
-            --db-border: #34445d;
+            --db-bg: #111c2e;
+            --db-surface: #1d2b42;
+            --db-soft: #24354e;
+            --db-border: #344861;
             --db-text: #d4deec;
             --db-heading: #f0f4fb;
-            --db-muted: #9baac0;
-            --db-shadow: 0 5px 22px rgba(0, 0, 0, .12);
+            --db-muted: #a3b1c5;
+            --db-shadow: 0 7px 24px rgba(0, 0, 0, .18);
         }
 
-        html[data-app-theme="dark"] .dashboard-page .db-date-icon {
-            background: #293f61;
-            color: #8cb9ff;
-        }
-
+        html[data-app-theme="dark"] .dashboard-page .db-date-icon,
         html[data-app-theme="dark"] .dashboard-page .db-icon-blue {
             background: #293f61;
             color: #8cb9ff;
@@ -1061,7 +1187,46 @@
             color: #f3ca70;
         }
 
-        /* RESPONSIVE */
+        html[data-app-theme="ultra-pro"] .dashboard-page {
+            --db-bg: #eef3fb;
+            --db-surface: #ffffff;
+            --db-soft: #f3f6fc;
+            --db-border: #dce5f2;
+            --db-text: #34445d;
+            --db-heading: #10294b;
+            --db-muted: #7889a2;
+            --db-blue: #245bc5;
+            --db-gold: #d9a52e;
+            --db-shadow: 0 9px 28px rgba(20, 48, 91, .075);
+        }
+
+        html[data-app-theme="emerald"] .dashboard-page {
+            --db-bg: #edf7f3;
+            --db-surface: #ffffff;
+            --db-soft: #f2faf6;
+            --db-border: #d8ebe2;
+            --db-text: #365b4d;
+            --db-heading: #153f31;
+            --db-muted: #78988a;
+            --db-blue: #16845e;
+            --db-gold: #c79c3c;
+            --db-shadow: 0 8px 25px rgba(20, 90, 63, .06);
+        }
+
+        html[data-app-theme="warm"] .dashboard-page {
+            --db-bg: #f8f3ed;
+            --db-surface: #fffdfa;
+            --db-soft: #faf5ee;
+            --db-border: #eee2d3;
+            --db-text: #665747;
+            --db-heading: #392d22;
+            --db-muted: #a18d78;
+            --db-blue: #a66a36;
+            --db-gold: #d4a64d;
+            --db-shadow: 0 8px 25px rgba(100, 68, 35, .06);
+        }
+
+        /* Responsive */
 
         @media (max-width: 1100px) {
             .db-stats-grid {
@@ -1097,12 +1262,19 @@
                 width: 100%;
             }
 
-            .db-extra-grid {
+            .db-extra-grid,
+            .db-info-grid {
                 grid-template-columns: 1fr;
             }
 
-            .db-info-grid {
-                grid-template-columns: 1fr;
+            .db-activities-list {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .db-activity-card {
+                flex: 0 0 145px;
             }
         }
 
@@ -1197,23 +1369,13 @@
             {{-- EN-TÊTE --}}
             <header class="db-header">
                 <div>
-                    <div class="db-eyebrow">
-                        <span></span>
-                        Espace de gestion
-                    </div>
-
+                    <div class="db-eyebrow"><span></span> Espace de gestion</div>
                     <h1>Tableau de bord</h1>
-
-                    <p class="db-header-subtitle">
-                        Vue générale de votre établissement scolaire.
-                    </p>
+                    <p class="db-header-subtitle">Vue générale de votre établissement scolaire.</p>
                 </div>
 
                 <div class="db-date-card">
-                    <div class="db-date-icon">
-                        <i class="bi bi-calendar3"></i>
-                    </div>
-
+                    <div class="db-date-icon"><i class="bi bi-calendar3"></i></div>
                     <div>
                         <div class="db-date-label">Nous sommes le</div>
                         <div class="db-date-value">{{ $dateAujourdhui }}</div>
@@ -1221,24 +1383,63 @@
                 </div>
             </header>
 
+            {{-- ACTIVITÉS PARASCOLAIRES : PETITES CARTES ALIGNÉES --}}
+            <section class="db-activities-section">
+                <div class="db-activities-box">
+                    <div class="db-activities-heading">
+                        <div class="db-activities-heading-icon">
+                            <i class="bi bi-stars"></i>
+                        </div>
+                        <div>
+                            <h2>Activités parascolaires</h2>
+                            <p>Découvrez les activités proposées par l'établissement</p>
+                        </div>
+                    </div>
+
+                    <div class="db-activities-list">
+                        @forelse ($activitesParascolaires as $activite)
+                            @php
+                                $activityImage = $activite->image
+                                    ? asset('storage/' . ltrim($activite->image, '/'))
+                                    : null;
+                            @endphp
+
+                            <div class="db-activity-card"
+                                @if ($activityImage) style="background-image:
+                                        linear-gradient(145deg, rgba(12,29,57,.35), rgba(8,20,42,.55)),
+                                        url('{{ $activityImage }}');" @endif
+                                title="{{ $activite->nom }}">
+
+                                <div class="db-activity-content">
+                                    @if ($activite->categorie)
+                                        <span class="db-activity-category">
+                                            {{ $activite->categorie }}
+                                        </span>
+                                    @endif
+
+                                    <h3 class="db-activity-name">{{ $activite->nom }}</h3>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="db-activities-empty">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Aucune activité parascolaire active n'est disponible pour le moment.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </section>
+
             {{-- BIENVENUE --}}
             <section class="db-welcome">
                 <div class="db-welcome-content">
                     <div class="db-welcome-label">Bienvenue sur EduManage</div>
-
                     <h2>Bonjour, {{ $dashboardName }} !</h2>
-
-                    <p>
-                        Gérez votre établissement et consultez les indicateurs
-                        essentiels de votre espace de travail.
-                    </p>
+                    <p>Gérez votre établissement et consultez les indicateurs essentiels de votre espace de travail.</p>
                 </div>
 
                 <div class="db-welcome-profile">
-                    <div class="db-welcome-avatar">
-                        {{ $dashboardInitials ?: 'EM' }}
-                    </div>
-
+                    <div class="db-welcome-avatar">{{ $dashboardInitials ?: 'EM' }}</div>
                     <div>
                         <div class="db-welcome-name">{{ $dashboardName }}</div>
                         <div class="db-welcome-role">
@@ -1254,177 +1455,111 @@
                 <div class="db-section-heading">
                     <div>
                         <h2 class="db-section-title">Indicateurs de l'établissement</h2>
-                        <p class="db-section-description">
-                            Effectifs enregistrés dans EduManage.
-                        </p>
+                        <p class="db-section-description">Effectifs enregistrés dans EduManage.</p>
                     </div>
-
-                    <div class="db-live-label">
-                        <span></span>
-                        Données enregistrées
-                    </div>
+                    <div class="db-live-label"><span></span> Données enregistrées</div>
                 </div>
 
                 <div class="db-stats-grid">
-
                     <div class="db-stat-card">
                         <div class="db-stat-top">
-                            <div class="db-stat-icon db-icon-blue">
-                                <i class="bi bi-mortarboard-fill"></i>
-                            </div>
-                            <div class="db-stat-arrow">
-                                <i class="bi bi-people"></i>
-                            </div>
+                            <div class="db-stat-icon db-icon-blue"><i class="bi bi-mortarboard-fill"></i></div>
+                            <div class="db-stat-arrow"><i class="bi bi-people"></i></div>
                         </div>
-
                         <div class="db-stat-label">Total des élèves</div>
-                        <div class="db-stat-value">
-                            {{ number_format($totalEleves, 0, ',', ' ') }}
-                        </div>
-                        <div class="db-stat-footer">
-                            <i class="bi bi-check-circle-fill"></i>
-                            Élèves enregistrés
-                        </div>
+                        <div class="db-stat-value">{{ number_format($totalEleves, 0, ',', ' ') }}</div>
+                        <div class="db-stat-footer"><i class="bi bi-check-circle-fill"></i> Élèves enregistrés</div>
                     </div>
 
                     <div class="db-stat-card">
                         <div class="db-stat-top">
-                            <div class="db-stat-icon db-icon-purple">
-                                <i class="bi bi-door-open-fill"></i>
-                            </div>
-                            <div class="db-stat-arrow">
-                                <i class="bi bi-grid"></i>
-                            </div>
+                            <div class="db-stat-icon db-icon-purple"><i class="bi bi-door-open-fill"></i></div>
+                            <div class="db-stat-arrow"><i class="bi bi-grid"></i></div>
                         </div>
-
                         <div class="db-stat-label">Classes</div>
-                        <div class="db-stat-value">
-                            {{ number_format($totalClasses, 0, ',', ' ') }}
-                        </div>
-                        <div class="db-stat-footer">
-                            <i class="bi bi-check-circle-fill"></i>
-                            Classes enregistrées
-                        </div>
+                        <div class="db-stat-value">{{ number_format($totalClasses, 0, ',', ' ') }}</div>
+                        <div class="db-stat-footer"><i class="bi bi-check-circle-fill"></i> Classes enregistrées</div>
                     </div>
 
                     <div class="db-stat-card">
                         <div class="db-stat-top">
-                            <div class="db-stat-icon db-icon-green">
-                                <i class="bi bi-person-workspace"></i>
-                            </div>
-                            <div class="db-stat-arrow">
-                                <i class="bi bi-person-badge"></i>
-                            </div>
+                            <div class="db-stat-icon db-icon-green"><i class="bi bi-person-workspace"></i></div>
+                            <div class="db-stat-arrow"><i class="bi bi-person-badge"></i></div>
                         </div>
-
                         <div class="db-stat-label">Enseignants</div>
-                        <div class="db-stat-value">
-                            {{ number_format($totalEnseignants, 0, ',', ' ') }}
-                        </div>
-                        <div class="db-stat-footer">
-                            <i class="bi bi-check-circle-fill"></i>
-                            Enseignants enregistrés
-                        </div>
+                        <div class="db-stat-value">{{ number_format($totalEnseignants, 0, ',', ' ') }}</div>
+                        <div class="db-stat-footer"><i class="bi bi-check-circle-fill"></i> Enseignants enregistrés</div>
                     </div>
 
                     <div class="db-stat-card">
                         <div class="db-stat-top">
-                            <div class="db-stat-icon db-icon-orange">
-                                <i class="bi bi-person-gear"></i>
-                            </div>
-                            <div class="db-stat-arrow">
-                                <i class="bi bi-shield-lock"></i>
-                            </div>
+                            <div class="db-stat-icon db-icon-orange"><i class="bi bi-person-gear"></i></div>
+                            <div class="db-stat-arrow"><i class="bi bi-shield-lock"></i></div>
                         </div>
-
                         <div class="db-stat-label">Comptes utilisateurs</div>
-                        <div class="db-stat-value">
-                            {{ number_format($totalUsers, 0, ',', ' ') }}
-                        </div>
-                        <div class="db-stat-footer">
-                            <i class="bi bi-check-circle-fill"></i>
-                            Comptes enregistrés
-                        </div>
+                        <div class="db-stat-value">{{ number_format($totalUsers, 0, ',', ' ') }}</div>
+                        <div class="db-stat-footer"><i class="bi bi-check-circle-fill"></i> Comptes enregistrés</div>
                     </div>
-
                 </div>
             </section>
 
-            {{-- APERÇU DES EFFECTIFS : PANNEAU PLEINE LARGEUR --}}
+            {{-- APERÇU DES EFFECTIFS --}}
             <section class="db-section">
                 <div class="db-panel">
                     <div class="db-panel-header">
                         <div>
                             <h3 class="db-panel-title">Aperçu des effectifs</h3>
-                            <p class="db-panel-subtitle">
-                                Indicateurs calculés à partir des données disponibles.
-                            </p>
+                            <p class="db-panel-subtitle">Indicateurs calculés à partir des données disponibles.</p>
                         </div>
-
                         <i class="bi bi-bar-chart-line" style="font-size:20px;color:var(--db-blue);"></i>
                     </div>
 
                     <div class="db-indicator-list">
-
                         @if ($totalClasses > 0)
                             <div class="db-indicator">
                                 <div class="db-indicator-top">
                                     <div class="db-indicator-name">
-                                        <i class="bi bi-people-fill"></i>
-                                        Moyenne d'élèves par classe
+                                        <i class="bi bi-people-fill"></i> Moyenne d'élèves par classe
                                     </div>
-
                                     <div class="db-indicator-value">
                                         {{ number_format($moyenneElevesParClasse, 1, ',', ' ') }}
                                     </div>
                                 </div>
-
                                 <div class="db-progress">
                                     <div class="db-progress-fill db-progress-blue"
                                         style="width:{{ min(100, $moyenneElevesParClasse > 0 ? ($moyenneElevesParClasse / max(1, $totalEleves)) * 100 : 0) }}%;">
                                     </div>
                                 </div>
-
                                 <div class="db-indicator-note">
-                                    {{ number_format($totalEleves, 0, ',', ' ') }}
-                                    élèves répartis dans
-                                    {{ number_format($totalClasses, 0, ',', ' ') }}
-                                    classes.
+                                    {{ number_format($totalEleves, 0, ',', ' ') }} élèves répartis dans
+                                    {{ number_format($totalClasses, 0, ',', ' ') }} classes.
                                 </div>
                             </div>
                         @else
-                            <div class="db-indicator-empty">
-                                <i class="bi bi-info-circle me-1"></i>
-                                Aucune classe enregistrée pour le moment.
-                            </div>
+                            <div class="db-indicator-empty">Aucune classe enregistrée pour le moment.</div>
                         @endif
 
                         @if ($totalEleves > 0)
                             <div class="db-indicator">
                                 <div class="db-indicator-top">
                                     <div class="db-indicator-name">
-                                        <i class="bi bi-person-workspace"></i>
-                                        Enseignants pour 100 élèves
+                                        <i class="bi bi-person-workspace"></i> Enseignants pour 100 élèves
                                     </div>
-
                                     <div class="db-indicator-value">
                                         {{ number_format($enseignantsPour100Eleves, 1, ',', ' ') }}
                                     </div>
                                 </div>
-
                                 <div class="db-progress">
                                     <div class="db-progress-fill db-progress-purple"
                                         style="width:{{ min(100, $enseignantsPour100Eleves * 5) }}%;">
                                     </div>
                                 </div>
-
                                 <div class="db-indicator-note">
                                     Rapport entre le nombre d'enseignants et le nombre d'élèves.
                                 </div>
                             </div>
                         @else
                             <div class="db-indicator-empty">
-                                <i class="bi bi-info-circle me-1"></i>
                                 Aucun élève enregistré pour calculer cet indicateur.
                             </div>
                         @endif
@@ -1432,26 +1567,16 @@
                         <div class="db-indicator">
                             <div class="db-indicator-top">
                                 <div class="db-indicator-name">
-                                    <i class="bi bi-person-check-fill"></i>
-                                    Comptes utilisateurs
+                                    <i class="bi bi-person-check-fill"></i> Comptes utilisateurs
                                 </div>
-
-                                <div class="db-indicator-value">
-                                    {{ number_format($totalUsers, 0, ',', ' ') }}
-                                </div>
+                                <div class="db-indicator-value">{{ number_format($totalUsers, 0, ',', ' ') }}</div>
                             </div>
-
                             <div class="db-progress">
                                 <div class="db-progress-fill db-progress-green"
-                                    style="width:{{ $totalUsers > 0 ? 100 : 0 }}%;">
-                                </div>
+                                    style="width:{{ $totalUsers > 0 ? 100 : 0 }}%;"></div>
                             </div>
-
-                            <div class="db-indicator-note">
-                                Nombre total de comptes présents dans le système.
-                            </div>
+                            <div class="db-indicator-note">Nombre total de comptes présents dans le système.</div>
                         </div>
-
                     </div>
                 </div>
             </section>
@@ -1461,8 +1586,7 @@
                 <div class="db-section-heading">
                     <div>
                         <h2 class="db-section-title">Analyse de l'établissement</h2>
-                        <p class="db-section-description">
-                            Répartition des effectifs, inscriptions et calendrier scolaire.
+                        <p class="db-section-description">Répartition des effectifs, inscriptions et calendrier scolaire.
                         </p>
                     </div>
                 </div>
@@ -1474,11 +1598,8 @@
                         <div class="db-panel-header">
                             <div>
                                 <h3 class="db-panel-title">Élèves par classe</h3>
-                                <p class="db-panel-subtitle">
-                                    Répartition des élèves enregistrés.
-                                </p>
+                                <p class="db-panel-subtitle">Répartition des élèves enregistrés.</p>
                             </div>
-
                             <i class="bi bi-pie-chart-fill" style="font-size:20px;color:var(--db-blue);"></i>
                         </div>
 
@@ -1495,25 +1616,15 @@
                                     @foreach ($elevesParClasse as $index => $classe)
                                         <div class="db-legend-item">
                                             <span class="db-legend-dot"
-                                                style="background:{{ $couleursGraphique[$index % count($couleursGraphique)] }};">
-                                            </span>
-
-                                            <span class="db-legend-name">
-                                                {{ $classe['label'] ?? 'Classe' }}
-                                            </span>
-
-                                            <span class="db-legend-value">
-                                                {{ (int) ($classe['total'] ?? 0) }}
-                                            </span>
+                                                style="background:{{ $couleursGraphique[$index % count($couleursGraphique)] }};"></span>
+                                            <span class="db-legend-name">{{ $classe['label'] ?? 'Classe' }}</span>
+                                            <span class="db-legend-value">{{ (int) ($classe['total'] ?? 0) }}</span>
                                         </div>
                                     @endforeach
                                 </div>
                             </div>
                         @else
-                            <div class="db-chart-empty">
-                                <i class="bi bi-info-circle me-1"></i>
-                                Aucun élève enregistré pour le moment.
-                            </div>
+                            <div class="db-chart-empty">Aucun élève enregistré pour le moment.</div>
                         @endif
                     </div>
 
@@ -1522,11 +1633,8 @@
                         <div class="db-panel-header">
                             <div>
                                 <h3 class="db-panel-title">Répartition par sexe</h3>
-                                <p class="db-panel-subtitle">
-                                    Selon les informations enregistrées.
-                                </p>
+                                <p class="db-panel-subtitle">Selon les informations enregistrées.</p>
                             </div>
-
                             <i class="bi bi-gender-ambiguous" style="font-size:21px;color:var(--db-blue);"></i>
                         </div>
 
@@ -1543,20 +1651,15 @@
                                     @foreach ($elevesParSexe as $sexe => $nombre)
                                         <div class="db-legend-item">
                                             <span class="db-legend-dot"
-                                                style="background:{{ $couleursSexe[$sexe] ?? '#a5afbd' }};">
-                                            </span>
-
+                                                style="background:{{ $couleursSexe[$sexe] ?? '#a5afbd' }};"></span>
                                             <span class="db-legend-name">{{ $sexe }}</span>
-
                                             <span class="db-legend-value">{{ $nombre }}</span>
                                         </div>
                                     @endforeach
                                 </div>
                             </div>
                         @else
-                            <div class="db-chart-empty">
-                                Aucune information sur le sexe des élèves.
-                            </div>
+                            <div class="db-chart-empty">Aucune information sur le sexe des élèves.</div>
                         @endif
                     </div>
 
@@ -1565,28 +1668,22 @@
                         <div class="db-panel-header">
                             <div>
                                 <h3 class="db-panel-title">Calendrier</h3>
-                                <p class="db-panel-subtitle">
-                                    Consultez le calendrier mensuel.
-                                </p>
+                                <p class="db-panel-subtitle">Consultez le calendrier mensuel.</p>
                             </div>
-
                             <i class="bi bi-calendar-month" style="font-size:21px;color:var(--db-blue);"></i>
                         </div>
 
                         <div class="db-calendar-toolbar">
                             <div class="db-calendar-month" id="db-calendar-month"></div>
-
                             <div class="db-calendar-actions">
                                 <button type="button" class="db-calendar-button" id="db-calendar-prev"
                                     aria-label="Mois précédent">
                                     <i class="bi bi-chevron-left"></i>
                                 </button>
-
                                 <button type="button" class="db-calendar-button" id="db-calendar-today"
                                     aria-label="Mois actuel">
                                     <i class="bi bi-calendar-check"></i>
                                 </button>
-
                                 <button type="button" class="db-calendar-button" id="db-calendar-next"
                                     aria-label="Mois suivant">
                                     <i class="bi bi-chevron-right"></i>
@@ -1613,8 +1710,7 @@
 
                         <div class="db-calendar-note">
                             @if ($anneeScolaireActive ?? false)
-                                <strong>{{ $anneeScolaireActive->nom }}</strong>
-                                <br>
+                                <strong>{{ $anneeScolaireActive->nom }}</strong><br>
                                 Année scolaire active :
                                 {{ $anneeScolaireActive->date_debut?->format('d/m/Y') ?? 'Date non définie' }}
                                 au
@@ -1634,7 +1730,6 @@
                                     {{ $anneeScolaireActive ?? null ? $anneeScolaireActive->nom : 'Toutes les années scolaires' }}
                                 </p>
                             </div>
-
                             <i class="bi bi-clipboard-check" style="font-size:21px;color:var(--db-blue);"></i>
                         </div>
 
@@ -1642,37 +1737,28 @@
                             <div class="db-inscription-item">
                                 <div class="db-inscription-number">{{ $inscriptionsEnAttente }}</div>
                                 <div class="db-inscription-label">
-                                    <span class="db-status-dot db-status-orange"></span>
-                                    En attente
+                                    <span class="db-status-dot db-status-orange"></span> En attente
                                 </div>
                             </div>
-
                             <div class="db-inscription-item">
                                 <div class="db-inscription-number">{{ $inscriptionsValidees }}</div>
                                 <div class="db-inscription-label">
-                                    <span class="db-status-dot db-status-green"></span>
-                                    Validées
+                                    <span class="db-status-dot db-status-green"></span> Validées
                                 </div>
                             </div>
-
                             <div class="db-inscription-item">
                                 <div class="db-inscription-number">{{ $inscriptionsAnnulees }}</div>
                                 <div class="db-inscription-label">
-                                    <span class="db-status-dot db-status-red"></span>
-                                    Annulées
+                                    <span class="db-status-dot db-status-red"></span> Annulées
                                 </div>
                             </div>
                         </div>
 
                         <div class="db-calendar-note">
-                            <strong>{{ $totalInscriptions }}</strong>
-                            inscription(s) au total.
-                            <br>
-                            Les chiffres correspondent aux inscriptions de l'année scolaire active
-                            lorsqu'elle est définie.
+                            <strong>{{ $totalInscriptions }}</strong> inscription(s) au total.<br>
+                            Les chiffres correspondent aux inscriptions de l'année scolaire active lorsqu'elle est définie.
                         </div>
                     </div>
-
                 </div>
             </section>
 
@@ -1682,34 +1768,25 @@
                     <div class="db-panel-header">
                         <div>
                             <h3 class="db-panel-title">Situation financière</h3>
-                            <p class="db-panel-subtitle">
-                                Encaissements issus des paiements validés.
-                            </p>
+                            <p class="db-panel-subtitle">Encaissements issus des paiements validés.</p>
                         </div>
-
                         <i class="bi bi-cash-stack" style="font-size:22px;color:var(--db-blue);"></i>
                     </div>
 
                     <div class="db-finance-summary">
                         <div class="db-finance-box">
                             <div class="db-finance-label">Total encaissé</div>
-                            <div class="db-finance-value">
-                                {{ number_format($totalEncaisse, 0, ',', ' ') }} Ar
-                            </div>
+                            <div class="db-finance-value">{{ number_format($totalEncaisse, 0, ',', ' ') }} Ar</div>
                             <div class="db-finance-unit">
-                                {{ number_format($totalPaiementsValides, 0, ',', ' ') }}
-                                paiement(s) validé(s)
+                                {{ number_format($totalPaiementsValides, 0, ',', ' ') }} paiement(s) validé(s)
                             </div>
                         </div>
 
                         <div class="db-finance-box">
                             <div class="db-finance-label">Encaissements de ce mois</div>
-                            <div class="db-finance-value">
-                                {{ number_format($encaissementMois, 0, ',', ' ') }} Ar
-                            </div>
+                            <div class="db-finance-value">{{ number_format($encaissementMois, 0, ',', ' ') }} Ar</div>
                             <div class="db-finance-unit">
-                                {{ number_format($nombrePaiementsMois, 0, ',', ' ') }}
-                                paiement(s) validé(s) ce mois
+                                {{ number_format($nombrePaiementsMois, 0, ',', ' ') }} paiement(s) validé(s) ce mois
                             </div>
                         </div>
                     </div>
@@ -1734,14 +1811,10 @@
                                     <div class="db-bar-value">
                                         {{ $montantMois > 0 ? number_format($montantMois, 0, ',', ' ') : '0' }}
                                     </div>
-
                                     <div class="db-bar" style="height:{{ $hauteurBarre }}%;"
                                         title="{{ $mois['label'] ?? '' }} : {{ number_format($montantMois, 0, ',', ' ') }} Ar">
                                     </div>
-
-                                    <div class="db-bar-month">
-                                        {{ $mois['label'] ?? '' }}
-                                    </div>
+                                    <div class="db-bar-month">{{ $mois['label'] ?? '' }}</div>
                                 </div>
                             @endforeach
                         </div>
@@ -1756,23 +1829,15 @@
             {{-- INFORMATIONS COMPLÉMENTAIRES --}}
             <section class="db-info-grid">
                 <div class="db-info-card">
-                    <div class="db-info-icon">
-                        <i class="bi bi-clock-history"></i>
-                    </div>
-
+                    <div class="db-info-icon"><i class="bi bi-clock-history"></i></div>
                     <div>
                         <div class="db-info-title">Heure de consultation</div>
-                        <div class="db-info-value" id="dashboard-clock">
-                            {{ $heureActuelle }}
-                        </div>
+                        <div class="db-info-value" id="dashboard-clock">{{ $heureActuelle }}</div>
                     </div>
                 </div>
 
                 <div class="db-info-card">
-                    <div class="db-info-icon">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-
+                    <div class="db-info-icon"><i class="bi bi-shield-check"></i></div>
                     <div>
                         <div class="db-info-title">Espace de travail</div>
                         <div class="db-info-value">EduManage</div>
@@ -1786,10 +1851,7 @@
                     <span class="db-footer-brand">Edu<span>Manage</span></span>
                     <span> · Système de gestion scolaire</span>
                 </div>
-
-                <div>
-                    Tableau de bord · {{ now()->format('Y') }}
-                </div>
+                <div>Tableau de bord · {{ now()->format('Y') }}</div>
             </footer>
 
         </div>
@@ -1798,7 +1860,6 @@
     {{-- HORLOGE ET CALENDRIER --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-
             /* HORLOGE */
             const clock = document.getElementById('dashboard-clock');
 
@@ -1824,11 +1885,7 @@
             const today = new Date();
             today.setHours(0, 0, 0, 0);
 
-            let displayedMonth = new Date(
-                today.getFullYear(),
-                today.getMonth(),
-                1
-            );
+            let displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
             const schoolStartValue = @json($dateDebutAnnee);
             const schoolEndValue = @json($dateFinAnnee);
@@ -1849,8 +1906,7 @@
             const schoolEnd = parseDate(schoolEndValue);
 
             function sameDay(date1, date2) {
-                return date1 &&
-                    date2 &&
+                return date1 && date2 &&
                     date1.getFullYear() === date2.getFullYear() &&
                     date1.getMonth() === date2.getMonth() &&
                     date1.getDate() === date2.getDate();
@@ -1869,17 +1925,13 @@
 
                 const firstDay = new Date(year, month, 1);
                 const lastDay = new Date(year, month + 1, 0);
-
-                // La semaine commence le lundi.
                 const offset = (firstDay.getDay() + 6) % 7;
-                const totalCells = Math.ceil(
-                    (offset + lastDay.getDate()) / 7
-                ) * 7;
+                const totalCells = Math.ceil((offset + lastDay.getDate()) / 7) * 7;
 
                 for (let index = 0; index < totalCells; index++) {
                     const date = new Date(year, month, index - offset + 1);
-
                     const day = document.createElement('div');
+
                     day.className = 'db-calendar-day';
                     day.textContent = date.getDate();
 
@@ -1920,11 +1972,7 @@
 
             document.getElementById('db-calendar-today')
                 ?.addEventListener('click', function() {
-                    displayedMonth = new Date(
-                        today.getFullYear(),
-                        today.getMonth(),
-                        1
-                    );
+                    displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
                     renderCalendar();
                 });
 

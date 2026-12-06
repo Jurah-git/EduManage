@@ -5,22 +5,20 @@ use App\Http\Controllers\AdminMessagerieController;
 use App\Http\Controllers\AnneeScolaireController;
 use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\BibliothequeController;
-
-
-use App\Http\Controllers\EspaceEleveBibliothequeController;
-use App\Http\Controllers\CategorieLivreController;
 use App\Http\Controllers\BulletinController;
 use App\Http\Controllers\CahierTexteController;
+use App\Http\Controllers\CategorieLivreController;
 use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\CoefficientController;
 use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\CreneauEmploiTempsController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EspaceEleveController;
 use App\Http\Controllers\EcoleSettingController;
 use App\Http\Controllers\EleveController;
 use App\Http\Controllers\EmploiTempsController;
 use App\Http\Controllers\EnseignantController;
+use App\Http\Controllers\EspaceEleveBibliothequeController;
+use App\Http\Controllers\EspaceEleveController;
 use App\Http\Controllers\EspaceParentActiviteController;
 use App\Http\Controllers\EspaceParentAnnonceController;
 use App\Http\Controllers\EspaceParentController;
@@ -102,7 +100,6 @@ Route::middleware(['auth', 'non.eleve'])->group(function () {
     |--------------------------------------------------------------------------
     */
 
-
 /*
 |--------------------------------------------------------------------------
 | UTILISATEURS
@@ -155,17 +152,16 @@ Route::middleware(['auth', 'non.eleve'])->group(function () {
         [AdminActiviteController::class, 'modifierStatut']
     )->name('admin.activites.inscriptions.statut');
 
-
 /*
     |--------------------------------------------------------------------------
     | CLASSES
     |--------------------------------------------------------------------------
     */
 
-Route::resource('classes', ClasseController::class)
-    ->parameters([
-        'classes' => 'classe',
-    ]);
+    Route::resource('classes', ClasseController::class)
+        ->parameters([
+            'classes' => 'classe',
+        ]);
 
 /*
     |--------------------------------------------------------------------------
@@ -173,7 +169,7 @@ Route::resource('classes', ClasseController::class)
     |--------------------------------------------------------------------------
     */
 
-Route::resource('matieres', MatiereController::class);
+    Route::resource('matieres', MatiereController::class);
 
 /*
     |--------------------------------------------------------------------------
@@ -181,33 +177,33 @@ Route::resource('matieres', MatiereController::class);
     |--------------------------------------------------------------------------
     */
 
-Route::prefix('coefficients')
+    Route::prefix('coefficients')
 
-    ->name('coefficients.')
+        ->name('coefficients.')
 
-    ->group(function () {
+        ->group(function () {
 
-        Route::get(
-            '/',
-            [CoefficientController::class, 'index']
-        )
+            Route::get(
+                '/',
+                [CoefficientController::class, 'index']
+            )
 
-            ->name('index');
+                ->name('index');
 
-        Route::get(
-            '/matiere/{id}',
-            [CoefficientController::class, 'edit']
-        )
+            Route::get(
+                '/matiere/{id}',
+                [CoefficientController::class, 'edit']
+            )
 
-            ->name('edit');
+                ->name('edit');
 
-        Route::post(
-            '/save/{id}',
-            [CoefficientController::class, 'save']
-        )
+            Route::post(
+                '/save/{id}',
+                [CoefficientController::class, 'save']
+            )
 
-            ->name('save');
-    });
+                ->name('save');
+        });
 
 /*
     |--------------------------------------------------------------------------
@@ -215,10 +211,10 @@ Route::prefix('coefficients')
     |--------------------------------------------------------------------------
     */
 
-Route::resource('eleves', EleveController::class)
-    ->parameters([
-        'eleves' => 'eleve',
-    ]);
+    Route::resource('eleves', EleveController::class)
+        ->parameters([
+            'eleves' => 'eleve',
+        ]);
 
 /*
     |--------------------------------------------------------------------------
@@ -226,10 +222,10 @@ Route::resource('eleves', EleveController::class)
     |--------------------------------------------------------------------------
     */
 
-Route::resource('inscriptions', InscriptionController::class)
-    ->parameters([
-        'inscriptions' => 'inscription',
-    ]);
+    Route::resource('inscriptions', InscriptionController::class)
+        ->parameters([
+            'inscriptions' => 'inscription',
+        ]);
 
 /*
     |--------------------------------------------------------------------------
@@ -237,62 +233,62 @@ Route::resource('inscriptions', InscriptionController::class)
     |--------------------------------------------------------------------------
     */
 
-Route::prefix('frais')
-    ->name('frais.')
-    ->group(function () {
+    Route::prefix('frais')
+        ->name('frais.')
+        ->group(function () {
 
-        // TABLEAU DE BORD FINANCIER
-        Route::get('/dashboard', [FraisDashboardController::class, 'index'])
-            ->name('dashboard');
+            // TABLEAU DE BORD FINANCIER
+            Route::get('/dashboard', [FraisDashboardController::class, 'index'])
+                ->name('dashboard');
 
-        // TYPES DE FRAIS
-        Route::resource('types', TypeFraisController::class);
+            // TYPES DE FRAIS
+            Route::resource('types', TypeFraisController::class);
 
-        // TARIFS SCOLAIRES
-        Route::resource('tarifs', TarifFraisController::class);
+            // TARIFS SCOLAIRES
+            Route::resource('tarifs', TarifFraisController::class);
 
-        // SITUATION FINANCIÈRE DES ÉLÈVES
-        Route::get('/situations', [SituationFinanciereController::class, 'index'])
-            ->name('situations.index');
+            // SITUATION FINANCIÈRE DES ÉLÈVES
+            Route::get('/situations', [SituationFinanciereController::class, 'index'])
+                ->name('situations.index');
 
-        Route::get('/situations/{eleve}', [SituationFinanciereController::class, 'show'])
-            ->name('situations.show');
+            Route::get('/situations/{eleve}', [SituationFinanciereController::class, 'show'])
+                ->name('situations.show');
 
-        // ENCAISSEMENTS
-        Route::get('/paiements', [PaiementController::class, 'index'])
-            ->name('paiements.index');
+            // ENCAISSEMENTS
+            Route::get('/paiements', [PaiementController::class, 'index'])
+                ->name('paiements.index');
 
-        Route::get('/paiements/create', [PaiementController::class, 'create'])
-            ->name('paiements.create');
+            Route::get('/paiements/create', [PaiementController::class, 'create'])
+                ->name('paiements.create');
 
-        Route::post('/paiements', [PaiementController::class, 'store'])
-            ->name('paiements.store');
+            Route::post('/paiements', [PaiementController::class, 'store'])
+                ->name('paiements.store');
 
-        Route::get('/paiements/{paiement}', [PaiementController::class, 'show'])
-            ->name('paiements.show');
+            Route::get('/paiements/{paiement}', [PaiementController::class, 'show'])
+                ->name('paiements.show');
 
-        Route::post('/paiements/{paiement}/annuler', [PaiementController::class, 'annuler'])
-            ->name('paiements.annuler');
+            Route::post('/paiements/{paiement}/annuler', [PaiementController::class, 'annuler'])
+                ->name('paiements.annuler');
 
-        // REÇUS DE PAIEMENT
-        Route::get('/recus', [RecuController::class, 'index'])
-            ->name('recus.index');
+            // REÇUS DE PAIEMENT
+            Route::get('/recus', [RecuController::class, 'index'])
+                ->name('recus.index');
 
-        Route::get('/recus/{recu}/imprimer', [RecuController::class, 'imprimer'])
-            ->name('recus.imprimer');
+            Route::get('/recus/{recu}/imprimer', [RecuController::class, 'imprimer'])
+                ->name('recus.imprimer');
 
-        // RAPPORTS FINANCIERS
-        Route::get('/rapports', [RapportFinancierController::class, 'index'])
-            ->name('rapports.index');
+            // RAPPORTS FINANCIERS
+            Route::get('/rapports', [RapportFinancierController::class, 'index'])
+                ->name('rapports.index');
 
-        // Génération automatique des frais
-        Route::get('/generation', [GenerationFraisController::class, 'index'])
-            ->name('generation.index');
+            // Génération automatique des frais
+            Route::get('/generation', [GenerationFraisController::class, 'index'])
+                ->name('generation.index');
 
-        Route::post('/generation', [GenerationFraisController::class, 'generer'])
-            ->name('generation.generer');
+            Route::post('/generation', [GenerationFraisController::class, 'generer'])
+                ->name('generation.generer');
 
-    });
+        });
 
 /*
     |--------------------------------------------------------------------------
@@ -300,7 +296,7 @@ Route::prefix('frais')
     |--------------------------------------------------------------------------
     */
 
-Route::resource('cahier', CahierTexteController::class);
+    Route::resource('cahier', CahierTexteController::class);
 
 /*
     |--------------------------------------------------------------------------
@@ -308,87 +304,81 @@ Route::resource('cahier', CahierTexteController::class);
     |--------------------------------------------------------------------------
     */
 
-Route::resource('emplois-temps', EmploiTempsController::class)
-    ->parameters(['emplois-temps' => 'emploiTemps'])
-    ->except(['show']);
+    Route::resource('emplois-temps', EmploiTempsController::class)
+        ->parameters(['emplois-temps' => 'emploiTemps'])
+        ->except(['show']);
 
-Route::get(
-    'emplois-temps/{emploiTemps}',
-    [EmploiTempsController::class, 'show']
-)->name('emplois-temps.show');
+    Route::get(
+        'emplois-temps/{emploiTemps}',
+        [EmploiTempsController::class, 'show']
+    )->name('emplois-temps.show');
 
-Route::patch(
-    'emplois-temps/{emploiTemps}/publier',
-    [EmploiTempsController::class, 'publier']
-)->name('emplois-temps.publier');
+    Route::patch(
+        'emplois-temps/{emploiTemps}/publier',
+        [EmploiTempsController::class, 'publier']
+    )->name('emplois-temps.publier');
 
-Route::patch(
-    'emplois-temps/{emploiTemps}/brouillon',
-    [EmploiTempsController::class, 'brouillon']
-)->name('emplois-temps.brouillon');
+    Route::patch(
+        'emplois-temps/{emploiTemps}/brouillon',
+        [EmploiTempsController::class, 'brouillon']
+    )->name('emplois-temps.brouillon');
 
 /*
 |--------------------------------------------------------------------------
 | Créneaux de l'emploi du temps
 |--------------------------------------------------------------------------
 */
-Route::post(
-    'emplois-temps/{emploiTemps}/creneaux',
-    [CreneauEmploiTempsController::class, 'store']
-)->name('emplois-temps.creneaux.store');
+    Route::post(
+        'emplois-temps/{emploiTemps}/creneaux',
+        [CreneauEmploiTempsController::class, 'store']
+    )->name('emplois-temps.creneaux.store');
 
-Route::delete(
-    'emplois-temps/{emploiTemps}/creneaux/{creneau}',
-    [CreneauEmploiTempsController::class, 'destroy']
-)->name('emplois-temps.creneaux.destroy');
+    Route::delete(
+        'emplois-temps/{emploiTemps}/creneaux/{creneau}',
+        [CreneauEmploiTempsController::class, 'destroy']
+    )->name('emplois-temps.creneaux.destroy');
 
-/*
-    |--------------------------------------------------------------------------
-    | LIVRES
-    |--------------------------------------------------------------------------
-    */
+    // LIVRES ET BIBLIOTHÈQUE
+    Route::middleware(['auth'])->group(function () {
 
-Route::middleware(['admin.only'])->group(function () {
+        Route::resource('livres', LivreController::class);
 
-    // Gestion des livres
-    Route::resource('livres', LivreController::class);
+        Route::get('/biblio', [BibliothequeController::class, 'index'])
+            ->name('biblio.index');
 
-    // Gestion des catégories
-    Route::resource('categories-livres', CategorieLivreController::class)
-        ->parameters(['categories-livres' => 'categories_livre'])
-        ->except(['show']);
+        Route::get('/biblio/emprunt', [BibliothequeController::class, 'emprunt'])
+            ->name('biblio.emprunt');
 
-    // Tableau de bord bibliothèque
-    Route::get('/biblio', [BibliothequeController::class, 'index'])
-        ->name('biblio.index');
+        Route::post('/biblio/emprunt', [BibliothequeController::class, 'storeEmprunt'])
+            ->name('biblio.emprunt.store');
 
-    // Gestion des emprunts et des retours
-    Route::get('/biblio/emprunt', [BibliothequeController::class, 'emprunt'])
-        ->name('biblio.emprunt');
+        Route::post('/biblio/emprunt/{emprunt}/retour', [BibliothequeController::class, 'retour'])
+            ->name('biblio.emprunt.retour');
+    });
 
-    Route::post('/biblio/emprunt', [BibliothequeController::class, 'storeEmprunt'])
-        ->name('biblio.emprunt.store');
+    // CATÉGORIES : ADMINISTRATEUR UNIQUEMENT
+    Route::middleware(['admin.only'])->group(function () {
 
-    Route::post('/biblio/emprunt/{emprunt}/retour', [BibliothequeController::class, 'retour'])
-        ->name('biblio.emprunt.retour');
-});
+        Route::resource('categories-livres', CategorieLivreController::class)
+            ->parameters(['categories-livres' => 'categories_livre'])
+            ->except(['show']);
+    });
 
-/*
+    /*
     |--------------------------------------------------------------------------
     | MODULE PARENTS
     |--------------------------------------------------------------------------
     */
 
-Route::middleware(['admin.only'])->group(function () {
-    Route::resource('parents', ParentEleveController::class);
-});
+    Route::resource('parents', ParentEleveController::class)
+        ->middleware('auth');
 
-/*
+    /*
     |--------------------------------------------------------------------------
     | PERIODE
     |--------------------------------------------------------------------------
     */
-Route::resource('periodes', PeriodeController::class);
+    Route::resource('periodes', PeriodeController::class);
 
 /*
     |--------------------------------------------------------------------------
@@ -396,197 +386,197 @@ Route::resource('periodes', PeriodeController::class);
     |--------------------------------------------------------------------------
     */
 
-Route::prefix('bulletin')
+    Route::prefix('bulletin')
 
-    ->name('bulletin.')
+        ->name('bulletin.')
 
-    ->group(function () {
+        ->group(function () {
 
-        Route::get(
+            Route::get(
 
-            '/saisie',
+                '/saisie',
 
-            [
-                BulletinController::class,
+                [
+                    BulletinController::class,
 
-                'saisie',
-            ]
+                    'saisie',
+                ]
 
-        )
+            )
 
-            ->name(
-                'saisie'
-            );
+                ->name(
+                    'saisie'
+                );
 
-        Route::get(
+            Route::get(
 
-            '/eleve/{id}',
+                '/eleve/{id}',
 
-            [
-                BulletinController::class,
+                [
+                    BulletinController::class,
 
-                'getEleve',
-            ]
+                    'getEleve',
+                ]
 
-        )
+            )
 
-            ->name(
-                'eleve'
-            );
+                ->name(
+                    'eleve'
+                );
 
-        Route::post(
+            Route::post(
 
-            '/store',
+                '/store',
 
-            [
-                BulletinController::class,
+                [
+                    BulletinController::class,
 
-                'store',
-            ]
+                    'store',
+                ]
 
-        )
+            )
 
-            ->name(
-                'store'
-            );
+                ->name(
+                    'store'
+                );
 
-        Route::get(
+            Route::get(
 
-            '/generer',
+                '/generer',
 
-            [
+                [
 
-                BulletinController::class,
+                    BulletinController::class,
 
-                'generer',
+                    'generer',
 
-            ]
+                ]
 
-        )
+            )
 
-            ->name(
-                'generer'
-            );
+                ->name(
+                    'generer'
+                );
 
-        Route::post(
+            Route::post(
 
-            '/verifier',
+                '/verifier',
 
-            [
+                [
 
-                BulletinController::class,
+                    BulletinController::class,
 
-                'verifierPeriodes',
+                    'verifierPeriodes',
 
-            ]
+                ]
 
-        )
+            )
 
-            ->name(
-                'verifier'
-            );
+                ->name(
+                    'verifier'
+                );
 
-        Route::post(
+            Route::post(
 
-            '/afficher',
+                '/afficher',
 
-            [
+                [
 
-                BulletinController::class,
+                    BulletinController::class,
 
-                'afficherBulletin',
+                    'afficherBulletin',
 
-            ]
+                ]
 
-        )
+            )
 
-            ->name(
-                'afficher'
-            );
+                ->name(
+                    'afficher'
+                );
 
-        Route::get(
-            '/affichage',
-            [BulletinController::class, 'afficherBulletinGet']
-        )->name('affichageGet');
+            Route::get(
+                '/affichage',
+                [BulletinController::class, 'afficherBulletinGet']
+            )->name('affichageGet');
 
-        Route::post(
+            Route::post(
 
-            '/save-image',
+                '/save-image',
 
-            [
+                [
 
-                BulletinController::class,
+                    BulletinController::class,
 
-                'saveImage',
+                    'saveImage',
 
-            ]
+                ]
 
-        )
+            )
 
-            ->name(
+                ->name(
 
-                'saveImage'
+                    'saveImage'
 
-            );
+                );
 
-        Route::get(
+            Route::get(
 
-            '/voir/{id}',
+                '/voir/{id}',
 
-            [
+                [
 
-                BulletinController::class,
+                    BulletinController::class,
 
-                'voirImage',
+                    'voirImage',
 
-            ]
+                ]
 
-        )
+            )
 
-            ->name(
+                ->name(
 
-                'voirImage'
-            );
+                    'voirImage'
+                );
 
-        Route::get(
-            '/download/{id}',
-            [BulletinController::class, 'downloadImage']
-        )->name('downloadImage');
+            Route::get(
+                '/download/{id}',
+                [BulletinController::class, 'downloadImage']
+            )->name('downloadImage');
 
-        Route::get(
-            '/print/{id}',
-            [BulletinController::class, 'printImage']
-        )->name('printImage');
+            Route::get(
+                '/print/{id}',
+                [BulletinController::class, 'printImage']
+            )->name('printImage');
 
-        Route::get(
-            '/voir-direct',
-            [BulletinController::class, 'voirDirect']
-        )->name('voirDirect');
+            Route::get(
+                '/voir-direct',
+                [BulletinController::class, 'voirDirect']
+            )->name('voirDirect');
 
-        Route::get(
-            '/download-direct',
-            [BulletinController::class, 'downloadDirect']
-        )->name('downloadDirect');
+            Route::get(
+                '/download-direct',
+                [BulletinController::class, 'downloadDirect']
+            )->name('downloadDirect');
 
-        Route::get(
-            '/print-direct',
-            [BulletinController::class, 'printDirect']
-        )->name('printDirect');
-        Route::get(
-            '/download-pdf/{id}',
-            [BulletinController::class, 'downloadPdf']
-        )->name('downloadPdf');
+            Route::get(
+                '/print-direct',
+                [BulletinController::class, 'printDirect']
+            )->name('printDirect');
+            Route::get(
+                '/download-pdf/{id}',
+                [BulletinController::class, 'downloadPdf']
+            )->name('downloadPdf');
 
-        Route::get(
-            '/download-direct-png',
-            [BulletinController::class, 'downloadDirectPng']
-        )->name('downloadDirectPng');
+            Route::get(
+                '/download-direct-png',
+                [BulletinController::class, 'downloadDirectPng']
+            )->name('downloadDirectPng');
 
-        Route::get(
-            '/download-direct-pdf',
-            [BulletinController::class, 'downloadDirectPdf']
-        )->name('downloadDirectPdf');
-    });
+            Route::get(
+                '/download-direct-pdf',
+                [BulletinController::class, 'downloadDirectPdf']
+            )->name('downloadDirectPdf');
+        });
 
 /*
     |--------------------------------------------------------------------------
@@ -594,158 +584,167 @@ Route::prefix('bulletin')
     |--------------------------------------------------------------------------
     */
 
-Route::middleware(['admin.only'])
-    ->prefix('config')
-    ->name('config.')
-    ->group(function () {
+    Route::middleware(['auth', 'non.eleve'])
+        ->prefix('config')
+        ->name('config.')
+        ->group(function () {
 
-        /*
+            /*
         |--------------------------------------------------------------------------
     |       GESTION DES RÔLES
         |--------------------------------------------------------------------------
         */
 
-        Route::middleware(['admin.only'])->group(function () {
-            Route::get('/roles', [RoleController::class, 'index'])
-                ->name('roles.index');
+            Route::middleware(['admin.only'])->group(function () {
+                Route::get('/roles', [RoleController::class, 'index'])
+                    ->name('roles.index');
 
-            Route::get('/roles/create', [RoleController::class, 'create'])
-                ->name('roles.create');
+                Route::get('/roles/create', [RoleController::class, 'create'])
+                    ->name('roles.create');
 
-            Route::post('/roles', [RoleController::class, 'store'])
-                ->name('roles.store');
+                Route::post('/roles', [RoleController::class, 'store'])
+                    ->name('roles.store');
 
-            Route::delete('/roles/{role}', [RoleController::class, 'destroy'])
-                ->name('roles.destroy');
+                Route::delete('/roles/{role}', [RoleController::class, 'destroy'])
+                    ->name('roles.destroy');
 
-            Route::get('/roles/{role}/permissions', [RoleController::class, 'editPermissions'])
-                ->name('roles.permissions.edit');
+                Route::get('/roles/{role}/permissions', [RoleController::class, 'editPermissions'])
+                    ->name('roles.permissions.edit');
 
-            Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])
-                ->name('roles.permissions.update');
-        });
+                Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])
+                    ->name('roles.permissions.update');
+            });
 
-        /*
-        |--------------------------------------------------------------------------
-        | POINTAGE
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get('/pointage', [ConfigController::class, 'pointage'])
-            ->name('pointage');
-
-        /*
+            /*
 |--------------------------------------------------------------------------
 | ANNÉE SCOLAIRE
 |--------------------------------------------------------------------------
 */
 
-        Route::resource(
-            'annees-scolaires',
-            AnneeScolaireController::class
-        )->parameters([
-            'annees-scolaires' => 'anneeScolaire',
-        ]);
+            Route::resource(
+                'annees-scolaires',
+                AnneeScolaireController::class
+            )->parameters([
+                'annees-scolaires' => 'anneeScolaire',
+            ]);
 
-        Route::patch(
-            'annees-scolaires/{anneeScolaire}/activer',
-            [AnneeScolaireController::class, 'activer']
-        )->name('annees-scolaires.activer');
+            Route::patch(
+                'annees-scolaires/{anneeScolaire}/activer',
+                [AnneeScolaireController::class, 'activer']
+            )->name('annees-scolaires.activer');
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | DROITS
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/droit-inscription', [ConfigController::class, 'droitInscription'])
-            ->name('droit.inscription');
+            Route::get('/droit-inscription', [ConfigController::class, 'droitInscription'])
+                ->name('droit.inscription');
 
-        Route::get('/droit-reinscription', [ConfigController::class, 'droitReinscription'])
-            ->name('droit.reinscription');
+            Route::get('/droit-reinscription', [ConfigController::class, 'droitReinscription'])
+                ->name('droit.reinscription');
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | MODE DE PAIEMENT
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/mode-paiement', [ConfigController::class, 'modePaiement'])
-            ->name('mode.paiement');
+            Route::get('/mode-paiement', [ConfigController::class, 'modePaiement'])
+                ->name('mode.paiement');
 
-        Route::put('/mode-paiement', [ConfigController::class, 'updateModePaiement'])
-            ->name('mode.paiement.update');
+            Route::put('/mode-paiement', [ConfigController::class, 'updateModePaiement'])
+                ->name('mode.paiement.update');
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | ÉCOLES
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/ecoles', [ConfigController::class, 'ecoles'])
-            ->name('ecoles');
+            Route::get('/ecoles', [ConfigController::class, 'ecoles'])
+                ->name('ecoles');
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | TEST NIVEAU
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/test-niveau', [ConfigController::class, 'testNiveau'])
-            ->name('test.niveau');
+            Route::get('/test-niveau', [ConfigController::class, 'testNiveau'])
+                ->name('test.niveau');
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | FRAIS DIVERS
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/frais-divers', [ConfigController::class, 'fraisDivers'])
-            ->name('frais.divers');
+            Route::get('/frais-divers', [ConfigController::class, 'fraisDivers'])
+                ->name('frais.divers');
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | PARASCOLAIRES
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/parascolaires', [ConfigController::class, 'parascolaires'])
-            ->name('parascolaires');
+            Route::get('/parascolaires', [ConfigController::class, 'parascolaires'])
+                ->name('parascolaires');
 
-        // INSCRIRE UN ÉLÈVE À UNE ACTIVITÉ
-        Route::post('/parascolaires/inscrire', [ConfigController::class, 'parascolairesInscrire'])
-            ->name('parascolaires.inscrire');
+            // INSCRIRE UN ÉLÈVE À UNE ACTIVITÉ
+            Route::post('/parascolaires/inscrire', [ConfigController::class, 'parascolairesInscrire'])
+                ->name('parascolaires.inscrire');
 
-        Route::post('/parascolaires', [ConfigController::class, 'parascolairesStore'])
-            ->name('parascolaires.store');
+            Route::post('/parascolaires', [ConfigController::class, 'parascolairesStore'])
+                ->name('parascolaires.store');
 
-        Route::get('/parascolaires/{activite}/edit', [ConfigController::class, 'parascolairesEdit'])
-            ->name('parascolaires.edit');
+            Route::get('/parascolaires/{activite}/edit', [ConfigController::class, 'parascolairesEdit'])
+                ->name('parascolaires.edit');
 
-        Route::put('/parascolaires/{activite}', [ConfigController::class, 'parascolairesUpdate'])
-            ->name('parascolaires.update');
+            Route::put('/parascolaires/{activite}', [ConfigController::class, 'parascolairesUpdate'])
+                ->name('parascolaires.update');
 
-        Route::patch('/parascolaires/{activite}/toggle', [ConfigController::class, 'parascolairesToggle'])
-            ->name('parascolaires.toggle');
+            Route::patch('/parascolaires/{activite}/toggle', [ConfigController::class, 'parascolairesToggle'])
+                ->name('parascolaires.toggle');
 
-        Route::delete('/parascolaires/{activite}', [ConfigController::class, 'parascolairesDestroy'])
-            ->name('parascolaires.destroy');
+            Route::delete('/parascolaires/{activite}', [ConfigController::class, 'parascolairesDestroy'])
+                ->name('parascolaires.destroy');
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | CLASSEMENT DES MATIÈRES
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/rang-matiere', [RangMatiereController::class, 'index'])
-            ->name('rang_matiere');
+            Route::get('/rang-matiere', [RangMatiereController::class, 'index'])
+                ->name('rang_matiere');
 
-        Route::post('/rang-matiere/deplacer', [RangMatiereController::class, 'deplacer'])
-            ->name('rang_matiere.deplacer');
+            Route::post('/rang-matiere/deplacer', [RangMatiereController::class, 'deplacer'])
+                ->name('rang_matiere.deplacer');
 
-        Route::post('/rang-matiere/enregistrer', [RangMatiereController::class, 'enregistrer'])
-            ->name('rang_matiere.enregistrer');
-    });
+            Route::post('/rang-matiere/enregistrer', [RangMatiereController::class, 'enregistrer'])
+                ->name('rang_matiere.enregistrer');
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | POINTAGE
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('config')
+        ->name('config.')
+        ->group(function () {
+
+            Route::get('/pointage', [ConfigController::class, 'pointage'])
+                ->name('pointage');
+
+            Route::put('/pointage', [ConfigController::class, 'updatePointage'])
+                ->name('pointage.update');
+
+        });
 
 });
 /*
@@ -781,8 +780,6 @@ Route::middleware(['auth', 'eleve'])
             ->name('bulletins.download');
     });
 
-
-
 // ======================================================
 // ESPACE ELEVE - BIBLIOTHEQUE (CONSULTATION)
 // ======================================================
@@ -800,7 +797,6 @@ Route::middleware(['auth', 'eleve'])
         Route::get('/bibliotheque/{livre}/lecture', 'lecteur')
             ->whereNumber('livre')
             ->name('bibliotheque.lecture');
-
 
         Route::get('/bibliotheque/emprunts', 'emprunts')
             ->name('bibliotheque.emprunts');
@@ -852,18 +848,27 @@ Route::middleware(['auth', 'parent'])
         // Consulter les demandes d'inscription
         Route::get('/demandes', 'mesDemandes')
             ->name('demandes');
+
+        // Annuler une demande d'inscription
+        Route::patch('/{inscription}/annuler', 'annuler')
+            ->name('annuler');
     });
 
-// ======================================================
-// ADMINISTRATION - ANNONCES ET COMMUNICATIONS
-// ======================================================
+// CONSULTATION DES ANNONCES : utilisateurs autorisés
+Route::middleware('auth')
+    ->prefix('admin')
+    ->group(function () {
+        Route::get('/annonces', [AnnonceController::class, 'index'])
+            ->name('annonces.index');
+    });
 
+// GESTION DES ANNONCES : administrateur uniquement
 Route::middleware(['auth', 'admin.only'])
     ->prefix('admin')
     ->group(function () {
 
         Route::resource('annonces', AnnonceController::class)
-            ->except(['show']);
+            ->except(['index', 'show']);
 
         Route::post('/annonces/{annonce}/publier',
             [AnnonceController::class, 'publier'])
@@ -889,35 +894,46 @@ Route::middleware(['auth', 'parent'])
         Route::get('/{annonce}', 'show')
             ->name('show');
     });
-// ======================================================
-// MESSAGERIE PARENT
-// ======================================================
 
+// MESSAGERIE PARENT
 Route::middleware(['auth', 'parent'])
     ->prefix('espace-parent/messagerie')
     ->name('parent.messagerie.')
     ->controller(EspaceParentMessagerieController::class)
     ->group(function () {
-
         Route::get('/', 'index')->name('index');
 
         Route::post('/envoyer', 'envoyer')->name('envoyer');
+
+        Route::put('/messages/{message}/modifier', 'modifier')
+            ->name('messages.modifier');
+
+        Route::post('/messages/{message}/masquer', 'masquer')
+            ->name('messages.masquer');
+
+        Route::delete('/messages/{message}/supprimer-pour-tous', 'supprimerPourTous')
+            ->name('messages.supprimer');
     });
 
-// ======================================================
 // MESSAGERIE ADMINISTRATEUR
-// ======================================================
-
-Route::middleware(['auth', 'admin.only'])
+Route::middleware(['auth'])
     ->prefix('admin/messagerie')
     ->name('admin.messagerie.')
     ->controller(AdminMessagerieController::class)
     ->group(function () {
-
         Route::get('/', 'index')->name('index');
 
         Route::get('/{conversation}', 'show')->name('show');
 
         Route::post('/{conversation}/repondre', 'repondre')
             ->name('repondre');
+
+        Route::put('/{conversation}/messages/{message}/modifier', 'modifier')
+            ->name('messages.modifier');
+
+        Route::post('/{conversation}/messages/{message}/masquer', 'masquer')
+            ->name('messages.masquer');
+
+        Route::delete('/{conversation}/messages/{message}/supprimer-pour-tous', 'supprimerPourTous')
+            ->name('messages.supprimer');
     });

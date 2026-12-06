@@ -1,524 +1,41 @@
 @extends('layouts.app')
 
 @section('content')
-
     <div class="enseignant-create-page">
 
-        <style>
-            /* =====================================================
-                   ENSEIGNANTS - CREATION
-                ===================================================== */
-
-            .enseignant-create-page {
-                --create-bg: #f3f6fc;
-                --create-surface: #ffffff;
-                --create-surface-soft: #f8faff;
-                --create-text: #26364d;
-                --create-heading: #172b4d;
-                --create-muted: #78869b;
-                --create-border: #e4eaf2;
-                --create-primary: #2874d0;
-                --create-primary-dark: #1759a9;
-                --create-primary-soft: #eaf2ff;
-                --create-shadow: 0 8px 28px rgba(30, 50, 80, .07);
-
-                min-height: 100vh;
-                padding: 26px;
-                background: var(--create-bg);
-                color: var(--create-text);
-            }
-
-            .enseignant-create-page *,
-            .enseignant-create-page *::before,
-            .enseignant-create-page *::after {
-                box-sizing: border-box;
-            }
-
-            /* =====================================================
-                   MODE SOMBRE
-                ===================================================== */
-
-            html[data-app-theme="dark"] .enseignant-create-page {
-                --create-bg: #111827;
-                --create-surface: #1e293b;
-                --create-surface-soft: #263449;
-                --create-text: #dce5f1;
-                --create-heading: #f1f5f9;
-                --create-muted: #a0aec0;
-                --create-border: #35445b;
-                --create-primary: #5799ef;
-                --create-primary-dark: #83b5f8;
-                --create-primary-soft: #263e5f;
-                --create-shadow: 0 8px 28px rgba(0, 0, 0, .20);
-            }
-
-            /* =====================================================
-                   ULTRA PRO
-                ===================================================== */
-
-            html[data-app-theme="ultra-pro"] .enseignant-create-page {
-                --create-bg: #eef2f8;
-                --create-surface: #ffffff;
-                --create-surface-soft: #f5f7fb;
-                --create-text: #29364b;
-                --create-heading: #101d35;
-                --create-muted: #748198;
-                --create-border: #dce4ef;
-                --create-primary: #315fa9;
-                --create-primary-dark: #21477f;
-                --create-primary-soft: #e8effb;
-                --create-shadow: 0 12px 32px rgba(21, 42, 75, .10);
-            }
-
-            /* =====================================================
-                   EMERALD
-                ===================================================== */
-
-            html[data-app-theme="emerald"] .enseignant-create-page {
-                --create-bg: #edf7f3;
-                --create-surface: #ffffff;
-                --create-surface-soft: #f3faf7;
-                --create-text: #23463d;
-                --create-heading: #153c31;
-                --create-muted: #718d82;
-                --create-border: #d5e9df;
-                --create-primary: #15966e;
-                --create-primary-dark: #087653;
-                --create-primary-soft: #e0f5ec;
-                --create-shadow: 0 8px 28px rgba(20, 100, 75, .08);
-            }
-
-            /* =====================================================
-                   WARM
-                ===================================================== */
-
-            html[data-app-theme="warm"] .enseignant-create-page {
-                --create-bg: #f8f3ed;
-                --create-surface: #fffdf9;
-                --create-surface-soft: #faf5ed;
-                --create-text: #554438;
-                --create-heading: #392b20;
-                --create-muted: #958474;
-                --create-border: #eadfd2;
-                --create-primary: #b77c40;
-                --create-primary-dark: #94602d;
-                --create-primary-soft: #f8ead8;
-                --create-shadow: 0 8px 28px rgba(90, 60, 30, .07);
-            }
-
-            /* =====================================================
-                   HERO
-                ===================================================== */
-
-            .enseignant-create-page .create-hero {
-                position: relative;
-                overflow: hidden;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 20px;
-                padding: 27px 30px;
-                margin-bottom: 25px;
-                border-radius: 20px;
-                color: #ffffff;
-                background: linear-gradient(120deg, #2874d0, #174c91);
-                box-shadow: 0 10px 25px rgba(40, 100, 180, .18);
-            }
-
-            .enseignant-create-page .create-hero::before {
-                content: "";
-                position: absolute;
-                width: 230px;
-                height: 230px;
-                right: 12%;
-                top: -145px;
-                border: 35px solid rgba(255, 255, 255, .10);
-                border-radius: 50%;
-            }
-
-            .enseignant-create-page .create-hero-content {
-                position: relative;
-                z-index: 1;
-            }
-
-            .enseignant-create-page .create-hero h2 {
-                margin: 0 0 8px;
-                color: #ffffff;
-                font-size: 25px;
-                font-weight: 800;
-            }
-
-            .enseignant-create-page .create-hero p {
-                margin: 0;
-                color: rgba(255, 255, 255, .85);
-                font-size: 14px;
-            }
-
-            .enseignant-create-page .create-hero-icon {
-                position: relative;
-                z-index: 1;
-                width: 58px;
-                height: 58px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-                border-radius: 17px;
-                background: rgba(255, 255, 255, .18);
-                font-size: 27px;
-            }
-
-            .enseignant-create-page .create-back-btn {
-                position: relative;
-                z-index: 2;
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                padding: 10px 16px;
-                border: 1px solid rgba(255, 255, 255, .35);
-                border-radius: 10px;
-                color: #ffffff;
-                background: rgba(255, 255, 255, .15);
-                text-decoration: none;
-                font-size: 13px;
-                font-weight: 700;
-                transition: .2s;
-            }
-
-            .enseignant-create-page .create-back-btn:hover {
-                color: #ffffff;
-                background: rgba(255, 255, 255, .28);
-                transform: translateY(-2px);
-            }
-
-            /* =====================================================
-                   CARTE PRINCIPALE
-                ===================================================== */
-
-            .enseignant-create-page .create-card {
-                overflow: hidden;
-                border: 1px solid var(--create-border);
-                border-radius: 18px;
-                background: var(--create-surface);
-                box-shadow: var(--create-shadow);
-            }
-
-            .enseignant-create-page .create-card-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 15px;
-                padding: 19px 24px;
-                border-bottom: 1px solid var(--create-border);
-                background: var(--create-surface-soft);
-            }
-
-            .enseignant-create-page .create-card-heading {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .enseignant-create-page .create-card-icon {
-                width: 41px;
-                height: 41px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 12px;
-                color: var(--create-primary);
-                background: var(--create-primary-soft);
-                font-size: 20px;
-            }
-
-            .enseignant-create-page .create-card-header h5 {
-                margin: 0;
-                color: var(--create-heading);
-                font-size: 16px;
-                font-weight: 800;
-            }
-
-            .enseignant-create-page .create-card-header small {
-                display: block;
-                margin-top: 4px;
-                color: var(--create-muted);
-                font-size: 12px;
-            }
-
-            .enseignant-create-page .create-card-body {
-                padding: 27px;
-            }
-
-            /* =====================================================
-                   BANDEAU D'INFORMATION
-                ===================================================== */
-
-            .enseignant-create-page .create-info {
-                display: flex;
-                align-items: flex-start;
-                gap: 13px;
-                padding: 16px 18px;
-                margin-bottom: 25px;
-                border: 1px solid var(--create-border);
-                border-radius: 12px;
-                background: var(--create-primary-soft);
-            }
-
-            .enseignant-create-page .create-info-icon {
-                flex-shrink: 0;
-                color: var(--create-primary);
-                font-size: 21px;
-            }
-
-            .enseignant-create-page .create-info strong {
-                display: block;
-                margin-bottom: 4px;
-                color: var(--create-heading);
-                font-size: 13px;
-                font-weight: 800;
-            }
-
-            .enseignant-create-page .create-info p {
-                margin: 0;
-                color: var(--create-muted);
-                font-size: 12px;
-                line-height: 1.6;
-            }
-
-            /* =====================================================
-                   FORMULAIRES
-                ===================================================== */
-
-            .enseignant-create-page .create-card-body .form-label {
-                margin-bottom: 7px;
-                color: var(--create-heading);
-                font-size: 13px;
-                font-weight: 700;
-            }
-
-            .enseignant-create-page .create-card-body .form-control,
-            .enseignant-create-page .create-card-body .form-select {
-                min-height: 43px;
-                border: 1px solid var(--create-border);
-                border-radius: 9px;
-                background-color: var(--create-surface);
-                color: var(--create-text);
-                font-size: 13px;
-                box-shadow: none;
-            }
-
-            .enseignant-create-page .create-card-body textarea.form-control {
-                min-height: 100px;
-            }
-
-            .enseignant-create-page .create-card-body .form-control:focus,
-            .enseignant-create-page .create-card-body .form-select:focus {
-                border-color: var(--create-primary);
-                box-shadow: 0 0 0 3px color-mix(in srgb, var(--create-primary) 15%, transparent);
-            }
-
-            .enseignant-create-page .create-card-body .form-control::placeholder {
-                color: var(--create-muted);
-                opacity: .8;
-            }
-
-            .enseignant-create-page .create-card-body .form-text {
-                color: var(--create-muted);
-                font-size: 11px;
-            }
-
-            .enseignant-create-page .create-card-body input[type="file"] {
-                padding: 8px;
-            }
-
-            .enseignant-create-page .create-card-body input[type="file"]::file-selector-button {
-                margin-right: 10px;
-                padding: 6px 12px;
-                border: none;
-                border-radius: 7px;
-                color: var(--create-primary);
-                background: var(--create-primary-soft);
-                font-size: 12px;
-                font-weight: 700;
-            }
-
-            /* =====================================================
-                   ALERTES
-                ===================================================== */
-
-            .enseignant-create-page .create-alert {
-                padding: 16px 19px;
-                margin-bottom: 20px;
-                border-radius: 12px;
-                font-size: 13px;
-            }
-
-            .enseignant-create-page .create-alert ul {
-                padding-left: 20px;
-            }
-
-            .enseignant-create-page .create-alert li {
-                margin-top: 4px;
-            }
-
-            /* =====================================================
-                   PIED DU FORMULAIRE
-                ===================================================== */
-
-            .enseignant-create-page .create-footer {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                flex-wrap: wrap;
-                gap: 12px;
-                padding-top: 22px;
-                margin-top: 25px;
-                border-top: 1px solid var(--create-border);
-            }
-
-            .enseignant-create-page .create-footer-note {
-                color: var(--create-muted);
-                font-size: 12px;
-            }
-
-            .enseignant-create-page .create-footer-actions {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-
-            .enseignant-create-page .create-btn {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                padding: 10px 17px;
-                border-radius: 10px;
-                font-size: 13px;
-                font-weight: 700;
-                text-decoration: none;
-                transition: .2s;
-                cursor: pointer;
-            }
-
-            .enseignant-create-page .create-btn-save {
-                color: #ffffff;
-                border: 1px solid var(--create-primary);
-                background: var(--create-primary);
-                box-shadow: 0 5px 13px rgba(40, 100, 180, .15);
-            }
-
-            .enseignant-create-page .create-btn-save:hover {
-                color: #ffffff;
-                border-color: var(--create-primary-dark);
-                background: var(--create-primary-dark);
-                transform: translateY(-2px);
-            }
-
-            .enseignant-create-page .create-btn-cancel {
-                color: var(--create-text);
-                border: 1px solid var(--create-border);
-                background: var(--create-surface);
-            }
-
-            .enseignant-create-page .create-btn-cancel:hover {
-                color: var(--create-heading);
-                background: var(--create-surface-soft);
-            }
-
-            /* =====================================================
-                   RESPONSIVE
-                ===================================================== */
-
-            @media (max-width: 768px) {
-                .enseignant-create-page {
-                    padding: 15px;
-                }
-
-                .enseignant-create-page .create-hero {
-                    padding: 22px;
-                }
-
-                .enseignant-create-page .create-hero h2 {
-                    font-size: 20px;
-                }
-
-                .enseignant-create-page .create-card-body {
-                    padding: 18px;
-                }
-
-                .enseignant-create-page .create-card-header {
-                    padding: 16px;
-                }
-
-                .enseignant-create-page .create-footer {
-                    align-items: stretch;
-                    flex-direction: column;
-                }
-
-                .enseignant-create-page .create-footer-actions {
-                    width: 100%;
-                }
-
-                .enseignant-create-page .create-footer-actions .create-btn {
-                    flex: 1;
-                }
-            }
-
-            @media (max-width: 480px) {
-                .enseignant-create-page .create-hero-icon {
-                    display: none;
-                }
-
-                .enseignant-create-page .create-hero {
-                    align-items: flex-start;
-                }
-
-                .enseignant-create-page .create-info {
-                    padding: 13px;
-                }
-            }
-        </style>
-
-        {{-- =====================================================
-             BANDEAU PRINCIPAL
-        ====================================================== --}}
-
-        <div class="create-hero">
-
-            <div class="create-hero-content">
-                <h2>
-                    <i class="bi bi-person-plus me-2"></i>
-                    Ajouter un enseignant
-                </h2>
-
-                <p>
-                    Enregistrez un nouvel enseignant dans votre établissement scolaire.
-                </p>
-            </div>
-
-            <div class="d-flex align-items-center gap-3">
-                <a href="{{ route('enseignants.index') }}" class="create-back-btn">
-                    <i class="bi bi-arrow-left"></i>
-                    Retour à la liste
-                </a>
-
-                <div class="create-hero-icon">
-                    <i class="bi bi-person-add"></i>
+        {{-- EN-TÊTE PRINCIPAL --}}
+        <section class="enseignant-create-hero">
+            <div class="enseignant-hero-decoration enseignant-hero-decoration-one"></div>
+            <div class="enseignant-hero-decoration enseignant-hero-decoration-two"></div>
+
+            <div class="enseignant-hero-content">
+                <div class="enseignant-hero-text">
+                    <div class="enseignant-hero-eyebrow">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        ESPACE ENSEIGNANTS
+                    </div>
+
+                    <h1>Ajouter un enseignant</h1>
+                    <p>
+                        Enregistrez un nouvel enseignant et complétez sa fiche
+                        administrative au sein de votre établissement scolaire.
+                    </p>
+                </div>
+
+                <div class="enseignant-hero-actions">
+                    <a href="{{ route('enseignants.index') }}" class="enseignant-btn-hero-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Retour à la liste</span>
+                    </a>
                 </div>
             </div>
+        </section>
 
-        </div>
-
-        {{-- =====================================================
-             ERREURS DE VALIDATION
-        ====================================================== --}}
-
+        {{-- ERREURS DE VALIDATION --}}
         @if ($errors->any())
-            <div class="alert alert-danger create-alert">
-
+            <div class="alert alert-danger alert-dismissible fade show enseignant-alert" role="alert">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <i class="bi bi-exclamation-triangle-fill"></i>
                     <strong>Veuillez corriger les erreurs suivantes :</strong>
                 </div>
 
@@ -528,97 +45,857 @@
                     @endforeach
                 </ul>
 
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
             </div>
         @endif
 
-        {{-- =====================================================
-             CARTE DU FORMULAIRE
-        ====================================================== --}}
+        {{-- INFORMATIONS GÉNÉRALES --}}
+        <div class="enseignant-overview-grid">
 
-        <div class="create-card">
+            <div class="enseignant-overview-card">
+                <div class="enseignant-overview-icon icon-blue">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+                <div>
+                    <div class="enseignant-overview-label">Fiche enseignant</div>
+                    <div class="enseignant-overview-description">
+                        Informations personnelles et administratives
+                    </div>
+                </div>
+            </div>
 
-            <div class="create-card-header">
+            <div class="enseignant-overview-card">
+                <div class="enseignant-overview-icon icon-gold">
+                    <i class="bi bi-camera"></i>
+                </div>
+                <div>
+                    <div class="enseignant-overview-label">Photo et identité</div>
+                    <div class="enseignant-overview-description">
+                        Identification de l'enseignant
+                    </div>
+                </div>
+            </div>
 
-                <div class="create-card-heading">
+            <div class="enseignant-overview-card">
+                <div class="enseignant-overview-icon icon-green">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="enseignant-overview-label">Enregistrement</div>
+                    <div class="enseignant-overview-description">
+                        Création d'une nouvelle fiche
+                    </div>
+                </div>
+            </div>
 
-                    <div class="create-card-icon">
-                        <i class="bi bi-person-vcard"></i>
+        </div>
+
+        {{-- FORMULAIRE --}}
+        <section class="enseignant-panel">
+
+            <div class="enseignant-panel-heading">
+                <div class="enseignant-heading-left">
+                    <div class="enseignant-heading-icon">
+                        <i class="bi bi-person-plus-fill"></i>
                     </div>
 
                     <div>
-                        <h5>Informations de l'enseignant</h5>
-                        <small>Renseignez les informations nécessaires à la création de sa fiche</small>
+                        <h2>Informations de l'enseignant</h2>
+                        <p>
+                            Renseignez les informations nécessaires à la création de sa fiche.
+                        </p>
                     </div>
-
                 </div>
 
-                <span class="badge rounded-pill px-3 py-2"
-                    style="color: var(--create-primary); background: var(--create-primary-soft);">
+                <span class="enseignant-form-label">
                     <i class="bi bi-plus-circle me-1"></i>
                     Nouvelle fiche
                 </span>
-
             </div>
 
-            <div class="create-card-body">
+            <div class="enseignant-panel-body">
 
-                {{-- Informations complémentaires --}}
-
-                <div class="create-info">
-
-                    <div class="create-info-icon">
+                {{-- BANDEAU D'INFORMATION --}}
+                <div class="enseignant-info">
+                    <div class="enseignant-info-icon">
                         <i class="bi bi-info-circle-fill"></i>
                     </div>
 
                     <div>
                         <strong>Création d'une nouvelle fiche enseignant</strong>
                         <p>
-                            Complétez les champs du formulaire avec les informations exactes.
+                            Complétez les champs du formulaire avec des informations exactes.
                             Les champs obligatoires sont indiqués dans le formulaire.
+                            Vérifiez les données avant de valider l'enregistrement.
                         </p>
                     </div>
-
                 </div>
 
-                {{-- Formulaire Laravel --}}
-
+                {{-- FORMULAIRE LARAVEL --}}
                 <form action="{{ route('enseignants.store') }}" method="POST" enctype="multipart/form-data">
 
                     @csrf
 
-                    @include('enseignants._form', ['enseignant' => new \App\Models\Enseignant()])
+                    @include('enseignants._form', [
+                        'enseignant' => new \App\Models\Enseignant(),
+                    ])
 
-                    {{-- Pied du formulaire --}}
+                    {{-- ACTIONS --}}
+                    <div class="enseignant-form-footer">
 
-                    <div class="create-footer">
-
-                        <div class="create-footer-note">
+                        <div class="enseignant-footer-note">
                             <i class="bi bi-shield-check me-1"></i>
-                            Vérifiez les informations avant de créer la fiche.
+                            Les informations seront enregistrées dans la fiche de l'enseignant.
                         </div>
 
-                        <div class="create-footer-actions">
+                        <div class="enseignant-footer-actions">
 
-                            <a href="{{ route('enseignants.index') }}" class="create-btn create-btn-cancel">
+                            <a href="{{ route('enseignants.index') }}" class="enseignant-btn-cancel">
                                 <i class="bi bi-x-circle"></i>
                                 Annuler
                             </a>
 
-                            <button type="submit" class="create-btn create-btn-save">
+                            <button type="submit" class="enseignant-btn-save">
                                 <i class="bi bi-check2-circle"></i>
                                 Enregistrer l'enseignant
                             </button>
 
                         </div>
-
                     </div>
 
                 </form>
 
             </div>
-
-        </div>
+        </section>
 
     </div>
 
+    <style>
+        /* =========================================================
+               ENSEIGNANTS - CRÉATION
+               Style premium inspiré de livres/index
+            ========================================================= */
+
+        .enseignant-create-page {
+            --ec-navy: #0b1933;
+            --ec-navy-light: #142b50;
+            --ec-blue: #2563eb;
+            --ec-blue-light: #eaf1ff;
+            --ec-gold: #f2cc70;
+            --ec-text: #17243b;
+            --ec-muted: #718096;
+            --ec-border: #e6ebf2;
+            --ec-card: #ffffff;
+            --ec-soft: #f6f8fc;
+
+            color: var(--ec-text);
+            padding: 24px;
+            max-width: 100%;
+        }
+
+        .enseignant-create-page *,
+        .enseignant-create-page *::before,
+        .enseignant-create-page *::after {
+            box-sizing: border-box;
+        }
+
+        /* =========================================================
+               HERO
+            ========================================================= */
+
+        .enseignant-create-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 34px 38px;
+            margin-bottom: 25px;
+            border-radius: 22px;
+            background: linear-gradient(115deg,
+                    #0b1933 0%,
+                    #142e56 58%,
+                    #1d4b85 100%);
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(11, 25, 51, .16);
+        }
+
+        .enseignant-hero-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .enseignant-hero-decoration {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .enseignant-hero-decoration-one {
+            width: 280px;
+            height: 280px;
+            right: 12%;
+            top: -170px;
+            box-shadow:
+                0 0 0 35px rgba(255, 255, 255, .025),
+                0 0 0 70px rgba(255, 255, 255, .02);
+        }
+
+        .enseignant-hero-decoration-two {
+            width: 170px;
+            height: 170px;
+            right: -45px;
+            bottom: -105px;
+            background: rgba(242, 204, 112, .07);
+        }
+
+        .enseignant-hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--ec-gold);
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            margin-bottom: 12px;
+        }
+
+        .enseignant-hero-eyebrow i {
+            font-size: 1rem;
+        }
+
+        .enseignant-hero-text h1 {
+            color: #fff;
+            font-size: clamp(1.65rem, 3vw, 2.15rem);
+            font-weight: 800;
+            letter-spacing: -.6px;
+            margin: 0 0 9px;
+        }
+
+        .enseignant-hero-text p {
+            color: rgba(255, 255, 255, .75);
+            margin: 0;
+            font-size: .94rem;
+            max-width: 650px;
+        }
+
+        .enseignant-hero-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 11px;
+        }
+
+        .enseignant-btn-hero-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 18px;
+            border-radius: 11px;
+            text-decoration: none;
+            font-size: .88rem;
+            font-weight: 750;
+            color: #fff;
+            background: rgba(255, 255, 255, .09);
+            border: 1px solid rgba(255, 255, 255, .23);
+            transition: all .2s ease;
+        }
+
+        .enseignant-btn-hero-secondary:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .17);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================================
+               ALERTES
+            ========================================================= */
+
+        .enseignant-alert {
+            border: 0;
+            border-radius: 13px;
+            padding: 16px 19px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+            font-size: .84rem;
+        }
+
+        .enseignant-alert ul {
+            padding-left: 22px;
+        }
+
+        .enseignant-alert li {
+            margin-top: 4px;
+        }
+
+        /* =========================================================
+               CARTES D'APERÇU
+            ========================================================= */
+
+        .enseignant-overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 23px;
+        }
+
+        .enseignant-overview-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 19px 21px;
+            min-height: 92px;
+            background: var(--ec-card);
+            border: 1px solid var(--ec-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(20, 40, 75, .035);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .enseignant-overview-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 22px rgba(20, 40, 75, .07);
+        }
+
+        .enseignant-overview-icon {
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-size: 1.3rem;
+        }
+
+        .enseignant-overview-icon.icon-blue {
+            background: #eaf1ff;
+            color: #2563eb;
+        }
+
+        .enseignant-overview-icon.icon-gold {
+            background: #fff6df;
+            color: #b98216;
+        }
+
+        .enseignant-overview-icon.icon-green {
+            background: #e7f8ef;
+            color: #16834b;
+        }
+
+        .enseignant-overview-label {
+            font-weight: 800;
+            font-size: .94rem;
+            color: var(--ec-text);
+            margin-bottom: 4px;
+        }
+
+        .enseignant-overview-description {
+            color: var(--ec-muted);
+            font-size: .78rem;
+        }
+
+        /* =========================================================
+               PANNEAU PRINCIPAL
+            ========================================================= */
+
+        .enseignant-panel {
+            background: var(--ec-card);
+            border: 1px solid var(--ec-border);
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(20, 40, 75, .045);
+            overflow: hidden;
+            margin-bottom: 23px;
+        }
+
+        .enseignant-panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--ec-border);
+        }
+
+        .enseignant-heading-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .enseignant-heading-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 43px;
+            border-radius: 13px;
+            color: var(--ec-blue);
+            background: var(--ec-blue-light);
+            font-size: 1.15rem;
+        }
+
+        .enseignant-panel-heading h2 {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--ec-text);
+            margin: 0 0 4px;
+        }
+
+        .enseignant-panel-heading p {
+            color: var(--ec-muted);
+            font-size: .8rem;
+            margin: 0;
+        }
+
+        .enseignant-form-label {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 13px;
+            color: #2563eb;
+            background: var(--ec-blue-light);
+            border-radius: 30px;
+            font-size: .75rem;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .enseignant-panel-body {
+            padding: 23px 25px 25px;
+        }
+
+        /* =========================================================
+               BANDEAU D'INFORMATION
+            ========================================================= */
+
+        .enseignant-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 16px 18px;
+            margin-bottom: 25px;
+            border: 1px solid var(--ec-border);
+            border-left: 4px solid var(--ec-blue);
+            border-radius: 12px;
+            background: var(--ec-blue-light);
+        }
+
+        .enseignant-info-icon {
+            flex-shrink: 0;
+            color: var(--ec-blue);
+            font-size: 1.25rem;
+        }
+
+        .enseignant-info strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--ec-text);
+            font-size: .84rem;
+            font-weight: 800;
+        }
+
+        .enseignant-info p {
+            color: var(--ec-muted);
+            font-size: .78rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* =========================================================
+               CHAMPS DU FORMULAIRE
+               Styles limités au formulaire de cette page
+            ========================================================= */
+
+        .enseignant-create-page form .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--ec-text);
+            font-size: .8rem;
+            font-weight: 750;
+        }
+
+        .enseignant-create-page form .form-control,
+        .enseignant-create-page form .form-select {
+            min-height: 43px;
+            border: 1px solid var(--ec-border);
+            border-radius: 10px;
+            background-color: var(--ec-card);
+            color: var(--ec-text);
+            font-size: .83rem;
+            box-shadow: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .enseignant-create-page form textarea.form-control {
+            min-height: 100px;
+        }
+
+        .enseignant-create-page form .form-control:focus,
+        .enseignant-create-page form .form-select:focus {
+            border-color: var(--ec-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .11);
+        }
+
+        .enseignant-create-page form .form-control::placeholder {
+            color: #9aa6b6;
+        }
+
+        .enseignant-create-page form .form-text {
+            color: var(--ec-muted);
+            font-size: .72rem;
+        }
+
+        .enseignant-create-page form input[type="file"] {
+            padding: 8px;
+        }
+
+        .enseignant-create-page form input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            padding: 7px 12px;
+            border: 0;
+            border-radius: 7px;
+            color: var(--ec-blue);
+            background: var(--ec-blue-light);
+            font-size: .75rem;
+            font-weight: 750;
+        }
+
+        /* =========================================================
+               PIED DU FORMULAIRE
+            ========================================================= */
+
+        .enseignant-form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-top: 22px;
+            margin-top: 25px;
+            border-top: 1px solid var(--ec-border);
+        }
+
+        .enseignant-footer-note {
+            color: var(--ec-muted);
+            font-size: .77rem;
+        }
+
+        .enseignant-footer-note i {
+            color: var(--ec-blue);
+        }
+
+        .enseignant-footer-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .enseignant-btn-cancel,
+        .enseignant-btn-save {
+            min-height: 43px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 17px;
+            border-radius: 10px;
+            font-size: .83rem;
+            font-weight: 750;
+            text-decoration: none;
+            transition: all .2s ease;
+            cursor: pointer;
+        }
+
+        .enseignant-btn-cancel {
+            color: var(--ec-muted);
+            background: var(--ec-soft);
+            border: 1px solid var(--ec-border);
+        }
+
+        .enseignant-btn-cancel:hover {
+            color: var(--ec-blue);
+            border-color: var(--ec-blue);
+            background: var(--ec-blue-light);
+        }
+
+        .enseignant-btn-save {
+            color: #17243b;
+            background: linear-gradient(135deg, #ffe39a, #f2cc70);
+            border: 1px solid #e8c15f;
+            box-shadow: 0 4px 10px rgba(185, 130, 22, .13);
+        }
+
+        .enseignant-btn-save:hover {
+            color: #17243b;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(185, 130, 22, .2);
+        }
+
+        /* =========================================================
+               THÈME SOMBRE
+            ========================================================= */
+
+        html[data-app-theme="dark"] .enseignant-create-page {
+            --ec-text: #e7edf7;
+            --ec-muted: #a1aec2;
+            --ec-border: #2a3b54;
+            --ec-card: #17263d;
+            --ec-soft: #1d304b;
+            --ec-blue-light: #203b64;
+        }
+
+        html[data-app-theme="dark"] .enseignant-create-hero {
+            background: linear-gradient(115deg, #101d32, #172d4d 60%, #1d416c);
+        }
+
+        html[data-app-theme="dark"] .enseignant-overview-icon.icon-blue,
+        html[data-app-theme="dark"] .enseignant-heading-icon {
+            color: #8eb5ff;
+            background: #203b64;
+        }
+
+        html[data-app-theme="dark"] .enseignant-overview-icon.icon-gold {
+            color: #f2cc70;
+            background: #493c24;
+        }
+
+        html[data-app-theme="dark"] .enseignant-overview-icon.icon-green {
+            color: #73d6a0;
+            background: #1d4537;
+        }
+
+        html[data-app-theme="dark"] .enseignant-form-label {
+            color: #a8c8ff;
+            background: #203b64;
+        }
+
+        html[data-app-theme="dark"] .enseignant-info {
+            background: #203b64;
+            border-color: #304b70;
+            border-left-color: #5799ef;
+        }
+
+        html[data-app-theme="dark"] .enseignant-create-page form .form-control,
+        html[data-app-theme="dark"] .enseignant-create-page form .form-select {
+            color: var(--ec-text);
+            background-color: #122138;
+            border-color: var(--ec-border);
+        }
+
+        html[data-app-theme="dark"] .enseignant-create-page form .form-control::placeholder {
+            color: #8393aa;
+        }
+
+        html[data-app-theme="dark"] .enseignant-create-page form .form-select option {
+            color: #e7edf7;
+            background: #17263d;
+        }
+
+        html[data-app-theme="dark"] .enseignant-create-page form input[type="file"]::file-selector-button {
+            color: #a8c8ff;
+            background: #203b64;
+        }
+
+        html[data-app-theme="dark"] .enseignant-btn-cancel {
+            color: #bdc9dc;
+            background: #20324c;
+            border-color: var(--ec-border);
+        }
+
+        /* =========================================================
+               THÈME ULTRA PRO
+            ========================================================= */
+
+        html[data-app-theme="ultra-pro"] .enseignant-create-hero {
+            background: linear-gradient(115deg, #07162d 0%, #102d55 65%, #24558f 100%);
+        }
+
+        html[data-app-theme="ultra-pro"] .enseignant-panel,
+        html[data-app-theme="ultra-pro"] .enseignant-overview-card {
+            box-shadow: 0 7px 24px rgba(8, 26, 54, .075);
+        }
+
+        /* =========================================================
+               THÈME ÉMERAUDE
+            ========================================================= */
+
+        html[data-app-theme="emerald"] .enseignant-create-page {
+            --ec-blue: #0d936c;
+            --ec-blue-light: #e4f7ef;
+        }
+
+        html[data-app-theme="emerald"] .enseignant-create-hero {
+            background: linear-gradient(115deg, #073c32 0%, #0b6650 60%, #15936d 100%);
+        }
+
+        html[data-app-theme="emerald"] .enseignant-heading-icon,
+        html[data-app-theme="emerald"] .enseignant-form-label {
+            color: #0d936c;
+            background: #e4f7ef;
+        }
+
+        html[data-app-theme="emerald"] .enseignant-info {
+            border-left-color: #0d936c;
+        }
+
+        html[data-app-theme="emerald"] .enseignant-create-page form .form-control:focus,
+        html[data-app-theme="emerald"] .enseignant-create-page form .form-select:focus {
+            border-color: #0d936c;
+            box-shadow: 0 0 0 3px rgba(13, 147, 108, .12);
+        }
+
+        /* =========================================================
+               THÈME CRÈME / PRESTIGE
+            ========================================================= */
+
+        html[data-app-theme="warm"] .enseignant-create-page {
+            --ec-text: #443626;
+            --ec-muted: #8a7965;
+            --ec-border: #e9ddc9;
+            --ec-card: #fffdf8;
+            --ec-soft: #f8f1e5;
+            --ec-blue: #946a2c;
+            --ec-blue-light: #f7edda;
+        }
+
+        html[data-app-theme="warm"] .enseignant-create-hero {
+            background: linear-gradient(115deg, #392b20 0%, #665037 58%, #947344 100%);
+        }
+
+        html[data-app-theme="warm"] .enseignant-heading-icon,
+        html[data-app-theme="warm"] .enseignant-form-label {
+            color: #946a2c;
+            background: #f7edda;
+        }
+
+        html[data-app-theme="warm"] .enseignant-info {
+            border-left-color: #a77b3b;
+        }
+
+        html[data-app-theme="warm"] .enseignant-create-page form .form-control:focus,
+        html[data-app-theme="warm"] .enseignant-create-page form .form-select:focus {
+            border-color: #a77b3b;
+            box-shadow: 0 0 0 3px rgba(167, 123, 59, .12);
+        }
+
+        /* =========================================================
+               RESPONSIVE
+            ========================================================= */
+
+        @media (max-width: 1100px) {
+            .enseignant-overview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .enseignant-overview-card:last-child {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .enseignant-create-page {
+                padding: 14px;
+            }
+
+            .enseignant-create-hero {
+                padding: 27px 23px;
+                border-radius: 17px;
+            }
+
+            .enseignant-hero-content {
+                align-items: flex-start;
+            }
+
+            .enseignant-hero-actions {
+                width: 100%;
+            }
+
+            .enseignant-hero-actions a {
+                width: 100%;
+            }
+
+            .enseignant-overview-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .enseignant-overview-card:last-child {
+                grid-column: auto;
+            }
+
+            .enseignant-overview-card {
+                min-height: 78px;
+                padding: 14px 17px;
+            }
+
+            .enseignant-panel-heading {
+                padding: 18px;
+            }
+
+            .enseignant-panel-body {
+                padding: 18px;
+            }
+
+            .enseignant-form-footer {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .enseignant-footer-actions {
+                width: 100%;
+            }
+
+            .enseignant-footer-actions a,
+            .enseignant-footer-actions button {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .enseignant-create-page {
+                padding: 10px;
+            }
+
+            .enseignant-create-hero {
+                padding: 23px 18px;
+            }
+
+            .enseignant-hero-text h1 {
+                font-size: 1.55rem;
+            }
+
+            .enseignant-hero-text p {
+                font-size: .82rem;
+            }
+
+            .enseignant-panel-heading {
+                align-items: flex-start;
+            }
+
+            .enseignant-form-label {
+                display: none;
+            }
+
+            .enseignant-info {
+                padding: 13px;
+            }
+
+            .enseignant-footer-actions {
+                flex-direction: column;
+            }
+
+            .enseignant-footer-actions a,
+            .enseignant-footer-actions button {
+                width: 100%;
+                flex: auto;
+            }
+        }
+    </style>
 @endsection

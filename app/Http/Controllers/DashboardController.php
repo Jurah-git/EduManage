@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\ActiviteParascolaire;
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\Eleve;
@@ -212,8 +213,19 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $dateDebutAnnee = $anneeScolaireActive?->date_debut?->format('Y-m-d');
-        $dateFinAnnee   = $anneeScolaireActive?->date_fin?->format('Y-m-d');
+        $dateDebutAnnee         = $anneeScolaireActive?->date_debut?->format('Y-m-d');
+        $dateFinAnnee           = $anneeScolaireActive?->date_fin?->format('Y-m-d');
+        $activitesParascolaires = ActiviteParascolaire::query()
+            ->where('actif', true)
+            ->orderBy('nom')
+            ->get([
+                'id',
+                'nom',
+                'categorie',
+                'description',
+                'image',
+                'actif',
+            ]);
 
         /*
         |--------------------------------------------------------------------------
@@ -239,7 +251,8 @@ class DashboardController extends Controller
             'totalEncaisse',
             'encaissementMois',
             'nombrePaiementsMois',
-            'encaissementsParMois'
+            'encaissementsParMois',
+            'activitesParascolaires'
         ));
     }
 }

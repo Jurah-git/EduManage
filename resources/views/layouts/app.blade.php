@@ -146,7 +146,7 @@
 
     <!-- RESTAURATION IMMÉDIATE DE L'ÉTAT DU SIDEBAR -->
     <script>
-        (function () {
+        (function() {
             try {
                 if (localStorage.getItem('edumanage_sidebar_collapsed') === 'true') {
                     document.documentElement.classList.add('sidebar-collapsed');
@@ -169,9 +169,12 @@
         }
 
         html[data-app-theme="dark"] body,
-        html[data-app-theme="dark"] .content,
-        html[data-app-theme="dark"] .content > .p-4 {
+        html[data-app-theme="dark"] .content {
             background: #090e1a !important;
+            color: #e2e8f0 !important;
+        }
+
+        html[data-app-theme="dark"] .content-main {
             color: #e2e8f0 !important;
         }
 
@@ -195,8 +198,8 @@
 
         html.sidebar-collapsed body .sidebar-title,
         html.sidebar-collapsed body .sidebar-menu .menu-section-title,
-        html.sidebar-collapsed body .sidebar-menu > a span,
-        html.sidebar-collapsed body .sidebar-menu > a .menu-arrow {
+        html.sidebar-collapsed body .sidebar-menu>a span,
+        html.sidebar-collapsed body .sidebar-menu>a .menu-arrow {
             display: none !important;
         }
 
@@ -209,8 +212,8 @@
             padding: 17px 9px;
         }
 
-        html.sidebar-collapsed body .sidebar-menu > a,
-        html.sidebar-collapsed body .sidebar-menu > a.sidebar-link {
+        html.sidebar-collapsed body .sidebar-menu>a,
+        html.sidebar-collapsed body .sidebar-menu>a.sidebar-link {
             justify-content: center;
             width: 100%;
             min-height: 46px;
@@ -219,8 +222,8 @@
             gap: 0;
         }
 
-        html.sidebar-collapsed body .sidebar-menu > a > i:first-child,
-        html.sidebar-collapsed body .sidebar-menu > a.sidebar-link > i:first-child {
+        html.sidebar-collapsed body .sidebar-menu>a>i:first-child,
+        html.sidebar-collapsed body .sidebar-menu>a.sidebar-link>i:first-child {
             width: auto;
             min-width: auto;
             margin: 0;
@@ -232,9 +235,18 @@
         }
 
         @media (max-width: 480px) {
-            html.sidebar-collapsed body .sidebar { width: 70px !important; }
-            html.sidebar-collapsed body .content { margin-left: 70px !important; }
-            html.sidebar-collapsed body .sidebar-menu { padding-left: 7px; padding-right: 7px; }
+            html.sidebar-collapsed body .sidebar {
+                width: 70px !important;
+            }
+
+            html.sidebar-collapsed body .content {
+                margin-left: 70px !important;
+            }
+
+            html.sidebar-collapsed body .sidebar-menu {
+                padding-left: 7px;
+                padding-right: 7px;
+            }
         }
     </style>
 
@@ -800,6 +812,32 @@
             backdrop-filter: blur(12px);
         }
 
+        .topbar.has-school-background {
+            background-image:
+                linear-gradient(90deg,
+                    rgba(7, 20, 42, 0.78),
+                    rgba(7, 20, 42, 0.48)),
+                var(--topbar-bg-image);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .topbar.has-school-background .school-name,
+        .topbar.has-school-background .school-meta {
+            color: #fff !important;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+        }
+
+
+        /* Lisibilité des informations de l'école */
+        .topbar.has-school-background .school-name,
+        .topbar.has-school-background .school-meta {
+            color: #ffffff !important;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+        }
+
         .topbar h4 {
             margin: 0;
             color: #0b1933;
@@ -1106,6 +1144,60 @@
         }
 
 
+
+        /* =====================================================
+   IMAGE DE FOND DE LA ZONE PRINCIPALE
+===================================================== */
+
+        .content-main {
+            position: relative;
+            isolation: isolate;
+            min-height: calc(100vh - 75px);
+            background-color: #f1f5fb;
+
+            background-image:
+                linear-gradient(var(--content-bg-overlay, rgba(241, 245, 251, .82)),
+                    var(--content-bg-overlay, rgba(241, 245, 251, .82))),
+                var(--content-bg-image, none);
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* Mode sombre */
+        html[data-app-theme="dark"] .content-main {
+            --content-bg-overlay: rgba(9, 14, 26, .82);
+            background-color: #090e1a !important;
+        }
+
+        /* Ultra Pro */
+        html[data-app-theme="ultra-pro"] .content-main {
+            --content-bg-overlay: rgba(11, 25, 51, .82);
+            background-color: #0b1933;
+        }
+
+        /* Émeraude */
+        html[data-app-theme="emerald"] .content-main {
+            --content-bg-overlay: rgba(236, 253, 245, .84);
+            background-color: #ecfdf5;
+        }
+
+        /* Crème Prestige */
+        html[data-app-theme="warm"] .content-main {
+            --content-bg-overlay: rgba(255, 247, 237, .84);
+            background-color: #fff7ed;
+        }
+
+        @media (max-width: 768px) {
+            .content-main {
+                background-attachment: scroll;
+                background-position: center;
+            }
+        }
+
+
         /* ==========================================
    SIDEBAR RÉTRACTABLE - EDUMANAGE
 ========================================== */
@@ -1290,7 +1382,7 @@
             }
         }
     </style>
-<style id="edumanage-themes-dark-sidebar">
+    <style id="edumanage-themes-dark-sidebar">
         /* Verrouillage de la sidebar toujours sombre */
         html body .sidebar {
             background: linear-gradient(165deg, #0b1933 0%, #061329 100%) !important;
@@ -1432,6 +1524,30 @@
             color: #f1f5f9 !important;
         }
 
+        /* =====================================================
+        CONSERVATION DE LA PHOTO DE FOND DU TOPBAR
+        POUR TOUS LES THEMES EDUMANAGE
+        ===================================================== */
+
+        html[data-app-theme] .topbar.has-school-background {
+            background-image:
+                linear-gradient(90deg,
+                    rgba(7, 20, 42, 0.78),
+                    rgba(7, 20, 42, 0.48)),
+                var(--topbar-bg-image) !important;
+
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+        }
+
+        /* Texte lisible sur la photo */
+        html[data-app-theme] .topbar.has-school-background .school-name,
+        html[data-app-theme] .topbar.has-school-background .school-meta {
+            color: #ffffff !important;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+        }
+
         html[data-app-theme="dark"] .theme-select-wrap select option {
             background: #0f172a;
             color: #f8fafc;
@@ -1523,6 +1639,272 @@
             background: linear-gradient(100deg, #b45309, #92400e) !important;
             box-shadow: inset 3px 0 0 #fde68a !important;
         }
+
+
+        /* =====================================================
+   EDUMANAGE — TOPBAR PREMIUM SANS REDONDANCE
+===================================================== */
+
+        /* Structure générale */
+        .topbar {
+            min-height: 88px;
+            padding: 13px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        /* Conserver la photo de fond avec un voile élégant */
+        .topbar.has-school-background {
+            background-image:
+                linear-gradient(100deg,
+                    rgba(5, 17, 37, 0.88),
+                    rgba(8, 27, 52, 0.70)),
+                var(--topbar-bg-image) !important;
+
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+        }
+
+        /* Nouveau contexte à gauche */
+        .topbar-context {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .topbar-context-icon {
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #ffd45b;
+            background: rgba(255, 255, 255, 0.12);
+
+            border: 1px solid rgba(255, 212, 91, 0.45);
+            border-radius: 14px;
+
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.18);
+        }
+
+        .topbar-context-icon i {
+            font-size: 19px;
+        }
+
+        .topbar-context-text {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .topbar-context-label {
+            color: #ffd45b;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .topbar-context-text strong {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .topbar-context-text small {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 10px;
+        }
+
+        /* Commandes à droite */
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 11px;
+            flex: 0 0 auto;
+        }
+
+        /* Apparence */
+        .topbar .theme-btn {
+            min-height: 43px;
+            padding: 0 14px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+
+            border: 1px solid rgba(255, 255, 255, 0.24) !important;
+            border-radius: 12px;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .topbar .theme-btn i {
+            color: #ffd45b;
+            font-size: 16px;
+        }
+
+        /* Notifications */
+        .topbar .notification-bell {
+            width: 43px;
+            height: 43px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+
+            border: 1px solid rgba(255, 255, 255, 0.24) !important;
+            border-radius: 12px;
+
+            font-size: 16px;
+        }
+
+        .topbar .notification-bell:hover,
+        .topbar .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.22) !important;
+            border-color: #ffd45b !important;
+        }
+
+        /* Profil */
+        .topbar .user-box {
+            min-height: 47px;
+            padding: 5px 12px 5px 6px;
+
+            display: flex;
+            align-items: center;
+            gap: 9px;
+
+            background: rgba(9, 25, 49, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            border-radius: 14px;
+        }
+
+        .topbar .avatar {
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
+
+            object-fit: cover;
+            border: 2px solid #ffd45b;
+            border-radius: 11px;
+        }
+
+        .topbar .username {
+            max-width: 175px;
+            color: #ffffff !important;
+
+            font-size: 10px;
+            font-weight: 700;
+
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        /* Déconnexion */
+        .topbar .logout-btn {
+            min-height: 43px;
+            padding: 0 13px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #ffffff !important;
+            background: rgba(160, 35, 48, 0.25) !important;
+
+            border: 1px solid rgba(255, 140, 150, 0.45) !important;
+            border-radius: 12px;
+
+            font-size: 10px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .topbar .logout-btn:hover {
+            background: #c93646 !important;
+            border-color: #ff8995 !important;
+        }
+
+        /* Tablette */
+        @media (max-width: 1000px) {
+            .topbar {
+                padding: 12px 16px;
+                gap: 12px;
+            }
+
+            .topbar-context-text small {
+                display: none;
+            }
+
+            .topbar .username {
+                max-width: 120px;
+            }
+
+            .topbar-right {
+                gap: 7px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 700px) {
+            .topbar {
+                min-height: auto;
+                flex-wrap: wrap;
+                padding: 12px;
+            }
+
+            .topbar-context {
+                width: 100%;
+                flex: 1 1 100%;
+            }
+
+            .topbar-right {
+                width: 100%;
+                justify-content: flex-end;
+                flex-wrap: wrap;
+            }
+
+            .topbar .username {
+                max-width: 115px;
+            }
+
+            .topbar .logout-btn {
+                padding: 0 9px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .topbar-context-text strong {
+                font-size: 14px;
+            }
+
+            .topbar .theme-btn span {
+                display: none;
+            }
+
+            .topbar .theme-btn {
+                width: 43px;
+                padding: 0;
+            }
+        }
     </style>
 
 </head>
@@ -1574,13 +1956,18 @@
                 </button>
             </div>
 
-            <div class="menu-section-title">ESPACE PRINCIPAL</div>
 
-            <a href="{{ auth()->user()->hasRole('eleve') ? route('eleve.dashboard') : (auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard')) }}"
-                class="sidebar-link">
-                <i class="bi bi-grid"></i>
-                <span>Tableau de bord</span>
-            </a>
+            {{-- MENU PRINCIPAL : MASQUÉ POUR LES ÉLÈVES --}}
+            @unless (auth()->user()->hasRole('eleve'))
+                <div class="menu-section-title">ESPACE PRINCIPAL</div>
+
+                <a href="{{ auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard') }}"
+                    class="sidebar-link {{ request()->routeIs('dashboard', 'parent.dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-grid"></i>
+                    <span>Tableau de bord</span>
+                </a>
+            @endunless
+
             {{-- MENU RESERVE A L'ESPACE PARENT --}}
             @if (auth()->user()->parentEleve)
                 <div class="menu-section-title">
@@ -1658,7 +2045,7 @@
                     <i class="bi bi-file-earmark-text"></i>
                     <span>Mes bulletins</span>
                 </a>
-{1}
+
 
                 <a href="{{ route('eleve.bibliotheque') }}"
                     class="sidebar-link {{ request()->routeIs('eleve.bibliotheque') ? 'active' : '' }}">
@@ -1674,315 +2061,330 @@
             @endif
 
             @unless (auth()->user()->hasRole('eleve'))
-            @if (auth()->user()->aPermission('eleves.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="eleve">
-                    <i class="bi bi-people"></i>
-                    <span>Élèves</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="eleve" class="submenu">
-                    <a href="{{ route('eleves.create') }}">Ajouter un élève</a>
-                    <a href="{{ route('eleves.index') }}">Liste des élèves</a>
-                </div>
-            @endif
+                @if (auth()->user()->aPermission('eleves.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="eleve">
+                        <i class="bi bi-people"></i>
+                        <span>Élèves</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="eleve" class="submenu">
 
-            @if (auth()->user()->aPermission('inscriptions.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="inscriptions">
-                    <i class="bi bi-file-earmark-text"></i>
-                    <span>Inscriptions</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="inscriptions" class="submenu">
+                        <a href="{{ route('eleves.index') }}">Liste des élèves</a>
+                    </div>
+                @endif
 
-                    <a href="{{ route('inscriptions.index') }}">
-                        <i class="bi bi-list-ul"></i>
-                        Liste des inscriptions
+                @if (auth()->user()->aPermission('inscriptions.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="inscriptions">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Inscriptions</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="inscriptions" class="submenu">
+
+                        <a href="{{ route('inscriptions.index') }}">
+                            <i class="bi bi-list-ul"></i>
+                            Liste des inscriptions
+                        </a>
+
+                    </div>
+                @endif
+
+                @if (auth()->user()->aPermission('classes.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="classe">
+                        <i class="bi bi-mortarboard"></i>
+                        <span>Classes et niveaux</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="classe" class="submenu">
+
+                        <a href="{{ route('classes.index') }}">Liste des classes</a>
+                    </div>
+                @endif
+
+                @if (auth()->user()->aPermission('matieres.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="matiere">
+                        <i class="bi bi-book"></i>
+                        <span>Matières et programmes</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="matiere" class="submenu">
+
+                        <a href="{{ route('matieres.index') }}">Liste des matières</a>
+                        <a href="{{ route('coefficients.index') }}">Coefficients</a>
+                    </div>
+                @endif
+
+                @if (auth()->user()->aPermission('enseignants.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="enseignant">
+                        <i class="bi bi-person"></i>
+                        <span>Enseignants</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="enseignant" class="submenu">
+
+                        <a href="{{ route('enseignants.index') }}">Liste des enseignants</a>
+                    </div>
+                @endif
+
+                @if (auth()->user()->aPermission('emploi_temps.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="emploi">
+                        <i class="bi bi-calendar-week"></i>
+                        <span>Emploi du temps</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="emploi" class="submenu">
+
+                        <a href="{{ route('emplois-temps.index') }}">Liste</a>
+                    </div>
+                @endif
+
+                @if (auth()->user()->aPermission('notes.voir') || auth()->user()->aPermission('bulletins.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="bulletin">
+                        <i class="bi bi-journal-check"></i>
+                        <span>Notes et bulletins</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="bulletin" class="submenu">
+                        <a href="{{ route('bulletin.saisie') }}">Saisie des notes</a>
+                        <a href="{{ route('bulletin.generer') }}">Générer les bulletins</a>
+                    </div>
+                @endif
+
+                @if (auth()->user()->aPermission('pointage.voir'))
+                    <a href="{{ route('config.pointage') }}" class="sidebar-link">
+                        <i class="bi bi-calendar-check"></i>
+                        <span>Pointage</span>
+                    </a>
+                @endif
+
+
+                @if (auth()->user()->aPermission('frais.dashboard') ||
+                        auth()->user()->aPermission('frais.types_voir') ||
+                        auth()->user()->aPermission('frais.tarifs_voir') ||
+                        auth()->user()->aPermission('frais.tarifs_gerer') ||
+                        auth()->user()->aPermission('frais.situations_voir') ||
+                        auth()->user()->aPermission('frais.encaisser') ||
+                        auth()->user()->aPermission('frais.paiements_voir') ||
+                        auth()->user()->aPermission('frais.recus_voir') ||
+                        auth()->user()->aPermission('frais.rapports_voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="finances">
+                        <i class="bi bi-wallet2"></i>
+                        <span>Frais et écolages</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
                     </a>
 
-                </div>
-            @endif
+                    <div id="finances" class="submenu">
 
-            @if (auth()->user()->aPermission('classes.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="classe">
-                    <i class="bi bi-mortarboard"></i>
-                    <span>Classes et niveaux</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="classe" class="submenu">
-                    <a href="{{ route('classes.create') }}">Ajouter une classe</a>
-                    <a href="{{ route('classes.index') }}">Liste des classes</a>
-                </div>
-            @endif
+                        @if (auth()->user()->aPermission('frais.dashboard'))
+                            <a href="{{ route('frais.dashboard') }}">
+                                <i class="bi bi-speedometer2"></i>
+                                Tableau de bord financier
+                            </a>
+                        @endif
 
-            @if (auth()->user()->aPermission('matieres.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="matiere">
-                    <i class="bi bi-book"></i>
-                    <span>Matières et programmes</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="matiere" class="submenu">
-                    <a href="{{ route('matieres.create') }}">Ajouter une matière</a>
-                    <a href="{{ route('matieres.index') }}">Liste des matières</a>
-                    <a href="{{ route('coefficients.index') }}">Coefficients</a>
-                </div>
-            @endif
+                        @if (auth()->user()->aPermission('frais.types_voir'))
+                            <a href="{{ route('frais.types.index') }}">
+                                <i class="bi bi-tags"></i>
+                                Types de frais
+                            </a>
+                        @endif
 
-            @if (auth()->user()->aPermission('enseignants.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="enseignant">
-                    <i class="bi bi-person"></i>
-                    <span>Enseignants</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="enseignant" class="submenu">
-                    <a href="{{ route('enseignants.create') }}">Ajouter un enseignant</a>
-                    <a href="{{ route('enseignants.index') }}">Liste des enseignants</a>
-                </div>
-            @endif
+                        @if (auth()->user()->aPermission('frais.tarifs_voir'))
+                            <a href="{{ route('frais.tarifs.index') }}">
+                                <i class="bi bi-cash-stack"></i>
+                                Tarifs scolaires
+                            </a>
+                        @endif
 
-            @if (auth()->user()->aPermission('emploi_temps.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="emploi">
-                    <i class="bi bi-calendar-week"></i>
-                    <span>Emploi du temps</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="emploi" class="submenu">
-                    <a href="{{ route('emplois-temps.create') }}">Ajouter</a>
-                    <a href="{{ route('emplois-temps.index') }}">Liste</a>
-                </div>
-            @endif
+                        @if (auth()->user()->aPermission('frais.tarifs_gerer'))
+                            <a href="{{ route('frais.generation.index') }}">
+                                <i class="bi bi-calendar2-check"></i>
+                                Génération des frais mensuels
+                            </a>
+                        @endif
 
-            @if (auth()->user()->aPermission('notes.voir') || auth()->user()->aPermission('bulletins.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="bulletin">
-                    <i class="bi bi-journal-check"></i>
-                    <span>Notes et bulletins</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="bulletin" class="submenu">
-                    <a href="{{ route('bulletin.saisie') }}">Saisie des notes</a>
-                    <a href="{{ route('bulletin.generer') }}">Générer les bulletins</a>
-                </div>
-            @endif
+                        @if (auth()->user()->aPermission('frais.situations_voir'))
+                            <a href="{{ route('frais.situations.index') }}">
+                                <i class="bi bi-person-lines-fill"></i>
+                                Situations financières
+                            </a>
+                        @endif
 
-            @if (auth()->user()->aPermission('presences.voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="presence">
-                    <i class="bi bi-calendar-check"></i>
-                    <span>Présences et discipline</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="presence" class="submenu">
-                    <a href="{{ route('config.pointage') }}">Pointage</a>
-                </div>
-            @endif
+                        @if (auth()->user()->aPermission('frais.encaisser'))
+                            <a href="{{ route('frais.paiements.create') }}">
+                                <i class="bi bi-cash-coin"></i>
+                                Nouvel encaissement
+                            </a>
+                        @endif
 
+                        @if (auth()->user()->aPermission('frais.paiements_voir'))
+                            <a href="{{ route('frais.paiements.index') }}">
+                                <i class="bi bi-receipt"></i>
+                                Liste des paiements
+                            </a>
+                        @endif
 
-            @if (auth()->user()->aPermission('frais.dashboard') ||
-                    auth()->user()->aPermission('frais.types_voir') ||
-                    auth()->user()->aPermission('frais.tarifs_voir') ||
-                    auth()->user()->aPermission('frais.tarifs_gerer') ||
-                    auth()->user()->aPermission('frais.situations_voir') ||
-                    auth()->user()->aPermission('frais.encaisser') ||
-                    auth()->user()->aPermission('frais.paiements_voir') ||
-                    auth()->user()->aPermission('frais.recus_voir') ||
-                    auth()->user()->aPermission('frais.rapports_voir'))
-                <a href="#" class="sidebar-link menu-toggle" data-target="finances">
-                    <i class="bi bi-wallet2"></i>
-                    <span>Frais et écolages</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
+                        @if (auth()->user()->aPermission('frais.recus_voir'))
+                            <a href="{{ route('frais.recus.index') }}">
+                                <i class="bi bi-file-earmark-text"></i>
+                                Reçus de paiement
+                            </a>
+                        @endif
 
-                <div id="finances" class="submenu">
+                        @if (auth()->user()->aPermission('frais.rapports_voir'))
+                            <a href="{{ route('frais.rapports.index') }}">
+                                <i class="bi bi-bar-chart-line"></i>
+                                Rapports financiers
+                            </a>
+                        @endif
+                        <!-- <a href="{{ route('config.mode.paiement') }}">Modes de paiement</a> -->
 
-                    @if (auth()->user()->aPermission('frais.dashboard'))
-                        <a href="{{ route('frais.dashboard') }}">
-                            <i class="bi bi-speedometer2"></i>
-                            Tableau de bord financier
-                        </a>
-                    @endif
+                    </div>
+                @endif
 
-                    @if (auth()->user()->aPermission('frais.types_voir'))
-                        <a href="{{ route('frais.types.index') }}">
-                            <i class="bi bi-tags"></i>
-                            Types de frais
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('frais.tarifs_voir'))
-                        <a href="{{ route('frais.tarifs.index') }}">
-                            <i class="bi bi-cash-stack"></i>
-                            Tarifs scolaires
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('frais.tarifs_gerer'))
-                        <a href="{{ route('frais.generation.index') }}">
-                            <i class="bi bi-calendar2-check"></i>
-                            Génération des frais mensuels
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('frais.situations_voir'))
-                        <a href="{{ route('frais.situations.index') }}">
-                            <i class="bi bi-person-lines-fill"></i>
-                            Situations financières
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('frais.encaisser'))
-                        <a href="{{ route('frais.paiements.create') }}">
-                            <i class="bi bi-cash-coin"></i>
-                            Nouvel encaissement
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('frais.paiements_voir'))
-                        <a href="{{ route('frais.paiements.index') }}">
-                            <i class="bi bi-receipt"></i>
-                            Liste des paiements
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('frais.recus_voir'))
-                        <a href="{{ route('frais.recus.index') }}">
-                            <i class="bi bi-file-earmark-text"></i>
-                            Reçus de paiement
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('frais.rapports_voir'))
-                        <a href="{{ route('frais.rapports.index') }}">
-                            <i class="bi bi-bar-chart-line"></i>
-                            Rapports financiers
-                        </a>
-                    @endif
-                    <!-- <a href="{{ route('config.mode.paiement') }}">Modes de paiement</a> -->
-
-                </div>
-            @endif
-
-            @if (auth()->check() &&
-                    (auth()->id() === 1 ||
-                        auth()->user()->aPermission('parents.voir') ||
-                        auth()->user()->aPermission('annonces.voir')))
-                <a href="#" class="sidebar-link menu-toggle" data-target="communication">
-                    <i class="bi bi-megaphone"></i>
-                    <span>Annonces et communication</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-
-                <div id="communication" class="submenu">
-
-                    @if (auth()->user()->aPermission('parents.voir'))
-                        <a href="{{ route('parents.index') }}">
-                            <i class="bi bi-people"></i>
-                            Parents
-                        </a>
-                    @endif
-
-                    @if (auth()->user()->aPermission('annonces.voir'))
-                        <a href="{{ route('annonces.index') }}">
-                            <i class="bi bi-megaphone"></i>
-                            Annonce
-                        </a>
-                    @endif
-
-                    @if (auth()->id() === 1)
-                        <a href="{{ route('admin.messagerie.index') }}">
-                            <i class="bi bi-chat-dots"></i>
-                            Messagerie des parents
-                        </a>
-                    @endif
-
-                </div>
-            @endif
-            @if (auth()->check() && auth()->id() === 1)
-                <a href="#" class="sidebar-link menu-toggle" data-target="livre">
-                    <i class="bi bi-journal-bookmark"></i>
-                    <span>Livres et bibliothèque</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-
-                <div id="livre" class="submenu">
-                    <a href="{{ route('livres.create') }}">Ajouter un livre</a>
-                    <a href="{{ route('livres.index') }}">Liste des livres</a>
-                    <a href="{{ route('biblio.index') }}">Bibliothèque</a>
-                    <a href="{{ route('biblio.emprunt') }}">Emprunts</a>
-                </div>
-            @endif
-
-            @if (auth()->check() && auth()->id() === 1)
-
-                <div class="menu-section-title menu-section-admin">
-                    <i class="bi bi-shield-check"></i>
-                    ADMINISTRATION
-                </div>
-
-                <a href="#" class="sidebar-link menu-toggle" data-target="config">
-                    <i class="bi bi-people"></i>
-                    <span>Utilisateurs</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="config" class="submenu">
-                    <a href="{{ route('config.users.create') }}">Ajouter un utilisateur</a>
-                    <a href="{{ route('config.users.list') }}">Liste des utilisateurs</a>
-                </div>
-
-                <a href="#" class="sidebar-link menu-toggle" data-target="permissions">
-                    <i class="bi bi-shield-lock"></i>
-                    <span>Rôles et permissions</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="permissions" class="submenu">
-                    @if (auth()->check() && (int) auth()->id() === 1)
-                        <a href="{{ route('config.roles.index') }}">
-                            <i class="bi bi-shield-check"></i>
-                            Gestion des rôles
-                        </a>
-
-                        <a href="{{ route('config.users.list') }}">
-                            <i class="bi bi-people"></i>
-                            Gestion des utilisateurs
-                        </a>
-                    @endif
-                </div>
-
-                <a href="#" class="sidebar-link menu-toggle" data-target="rapports">
-                    <i class="bi bi-bar-chart-line"></i>
-                    <span>Rapports et statistiques</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="rapports" class="submenu">
-                    <a href="{{ route('dashboard') }}">Tableau de bord</a>
-                </div>
-
-                <a href="#" class="sidebar-link menu-toggle" data-target="parametres">
-                    <i class="bi bi-gear"></i>
-                    <span>Paramètres</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="parametres" class="submenu">
-                    <a href="{{ route('config.ecole-identite') }}">
-                        <i class="bi bi-building"></i> Identité de l'école
+                @if (auth()->check() &&
+                        (auth()->id() === 1 ||
+                            auth()->user()->aPermission('parents.voir') ||
+                            auth()->user()->aPermission('annonces.voir')))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="communication">
+                        <i class="bi bi-megaphone"></i>
+                        <span>Annonces et communication</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
                     </a>
-                    <a href="{{ route('config.annees-scolaires.create') }}">Ajouter une année scolaire</a>
-                    <a href="{{ route('config.annees-scolaires.index') }}">Années scolaires</a>
-                    <a href="{{ route('config.test.niveau') }}">Tests de niveau</a>
-                    <a href="{{ route('config.parascolaires') }}">Activités parascolaires</a>
-                    <a href="{{ route('config.rang_matiere') }}">Rang par matière</a>
 
-                </div>
+                    <div id="communication" class="submenu">
 
-                <a href="#" class="sidebar-link menu-toggle" data-target="securite">
-                    <i class="bi bi-database"></i>
-                    <span>Sauvegardes et sécurité</span>
-                    <i class="bi bi-chevron-right menu-arrow"></i>
-                </a>
-                <div id="securite" class="submenu">
-                    <a href="{{ route('config.users.list') }}">Gestion des accès</a>
-                </div>
+                        @if (auth()->user()->aPermission('parents.voir'))
+                            <a href="{{ route('parents.index') }}">
+                                <i class="bi bi-people"></i>
+                                Parents
+                            </a>
+                        @endif
+
+                        @if (auth()->user()->aPermission('annonces.voir'))
+                            <a href="{{ route('annonces.index') }}">
+                                <i class="bi bi-megaphone"></i>
+                                Annonce
+                            </a>
+                        @endif
+
+                        @if (auth()->user()->aPermission('messagerie_parents.voir'))
+                            <a href="{{ route('admin.messagerie.index') }}"
+                                class="{{ request()->routeIs('admin.messagerie.*') ? 'active' : '' }}">
+                                <i class="bi bi-chat-dots"></i>
+                                Messagerie des parents
+                            </a>
+                        @endif
+
+                    </div>
+                @endif
+
+                @if (auth()->check() && auth()->user()->aPermission('bibliotheque.voir'))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="livre">
+                        <i class="bi bi-journal-bookmark"></i>
+                        <span>Livres et bibliothèque</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+
+                    <div id="livre" class="submenu">
+                        @if (auth()->user()->aPermission('bibliotheque.creer'))
+                            <a href="{{ route('livres.create') }}">Ajouter un livre</a>
+                        @endif
+
+                        <a href="{{ route('livres.index') }}">Liste des livres</a>
+                        <a href="{{ route('biblio.index') }}">Bibliothèque</a>
+                        <a href="{{ route('biblio.emprunt') }}">Emprunts</a>
+                    </div>
+                @endif
+
+                @if (auth()->check() && auth()->id() === 1)
+                    <div class="menu-section-title menu-section-admin">
+                        <i class="bi bi-shield-check"></i>
+                        ADMINISTRATION
+                    </div>
+
+                    <a href="#" class="sidebar-link menu-toggle" data-target="config">
+                        <i class="bi bi-people"></i>
+                        <span>Utilisateurs</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="config" class="submenu">
+                        <a href="{{ route('config.users.create') }}">Ajouter un utilisateur</a>
+                        <a href="{{ route('config.users.list') }}">Liste des utilisateurs</a>
+                    </div>
+
+                    <a href="#" class="sidebar-link menu-toggle" data-target="permissions">
+                        <i class="bi bi-shield-lock"></i>
+                        <span>Rôles et permissions</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="permissions" class="submenu">
+                        @if (auth()->check() && (int) auth()->id() === 1)
+                            <a href="{{ route('config.roles.index') }}">
+                                <i class="bi bi-shield-check"></i>
+                                Gestion des rôles
+                            </a>
+
+                            <a href="{{ route('config.users.list') }}">
+                                <i class="bi bi-people"></i>
+                                Gestion des utilisateurs
+                            </a>
+                        @endif
+                    </div>
+
+                    <a href="#" class="sidebar-link menu-toggle" data-target="rapports">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Rapports et statistiques</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="rapports" class="submenu">
+                        <a href="{{ route('dashboard') }}">Tableau de bord</a>
+                    </div>
 
 
 
-            @endif
+                    <a href="#" class="sidebar-link menu-toggle" data-target="securite">
+                        <i class="bi bi-database"></i>
+                        <span>Sauvegardes et sécurité</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="securite" class="submenu">
+                        <a href="{{ route('config.users.list') }}">Gestion des accès</a>
+                    </div>
+                @endif
+
+                @if (auth()->user()->aPermission('annees_scolaires.voir') ||
+                        auth()->user()->aPermission('parascolaires.voir') ||
+                        auth()->user()->aPermission('rang_matiere.voir') ||
+                        auth()->id() === 1)
+                    <a href="#" class="sidebar-link menu-toggle" data-target="parametres">
+                        <i class="bi bi-gear"></i>
+                        <span>Paramètres</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+
+                    <div id="parametres" class="submenu">
+
+                        @if (auth()->id() === 1)
+                            <a href="{{ route('config.ecole-identite') }}">
+                                <i class="bi bi-building"></i> Identité de l'école
+                            </a>
+                        @endif
+
+                        @if (auth()->id() === 1 || auth()->user()->aPermission('annees_scolaires.voir'))
+                            <a href="{{ route('config.annees-scolaires.index') }}">Années scolaires</a>
+                        @endif
+
+                        @if (auth()->id() === 1 || auth()->user()->aPermission('parascolaires.voir'))
+                            <a href="{{ route('config.parascolaires') }}">Activités parascolaires</a>
+                        @endif
+
+                        @if (auth()->id() === 1 || auth()->user()->aPermission('rang_matiere.voir'))
+                            <a href="{{ route('config.rang_matiere') }}">Rang par matière</a>
+                        @endif
+
+                    </div>
+                @endif
             @endunless
 
         </div>
@@ -1994,11 +2396,22 @@
     <div class="content">
 
         <!-- TOPBAR -->
-        <div class="topbar">
+        <div class="topbar
+         @if (!empty($ecole?->image_fond_contenu)) has-school-background @endif"
+            @if (!empty($ecole?->image_fond_contenu)) style="--topbar-bg-image: url('{{ asset('storage/' . $ecole->image_fond_contenu) }}');" @endif>
+
 
             <div>
-                <div class="school-name">
-                    🏫 {{ $ecole?->nom_ecole ?: 'EduManage School' }}
+                <div class="topbar-context-text">
+                    <span class="topbar-context-label">
+                        PILOTAGE SCOLAIRE
+                    </span>
+
+                    <strong>Administration &amp; suivi</strong>
+
+                    <small>
+                        Votre espace de gestion au quotidien
+                    </small>
                 </div>
 
                 <div class="school-meta">
@@ -2128,8 +2541,8 @@
 
 
                             {{-- ==========================================
-     RÉPONSES AUX DEMANDES D'ACTIVITÉS - PARENTS
-========================================== --}}
+                                RÉPONSES AUX DEMANDES D'ACTIVITÉS - PARENTS
+                            ========================================== --}}
 
                             @if ($notificationParentActivityResponses->isNotEmpty())
                                 <div class="notification-section-title">
@@ -2236,10 +2649,12 @@
 
         </div>
 
+
         <!-- CONTENT -->
         <div class="p-4">
             @yield('content')
         </div>
+
 
     </div>
 
@@ -2302,7 +2717,7 @@
             window.addEventListener('pageshow', initMenus);
         })();
     </script>
-    
+
 
     <script id="edumanage-theme-dropdown-script">
         (function() {
@@ -2391,15 +2806,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                            <li>
-                                                                                                <button type="button"
-                                                                                                    class="dropdown-item"
-                                                                                                    data-theme="${theme.id}">
-                                                                                                    <i class="bi ${theme.icon}"></i>
-                                                                                                    <span>${theme.label}</span>
-                                                                                                </button>
-                                                                                            </li>
-                                                                                        `).join('')}
+                                                                                                                                                                    <li>
+                                                                                                                                                                        <button type="button"
+                                                                                                                                                                            class="dropdown-item"
+                                                                                                                                                                            data-theme="${theme.id}">
+                                                                                                                                                                            <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                            <span>${theme.label}</span>
+                                                                                                                                                                        </button>
+                                                                                                                                                                    </li>
+                                                                                                                                                                `).join('')}
             </ul>
         `;
 
@@ -2510,8 +2925,8 @@
 
     <script>
         /* ==========================================
-               SIDEBAR RÉTRACTABLE - EDUMANAGE
-            ========================================== */
+                                                                                       SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                    ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';

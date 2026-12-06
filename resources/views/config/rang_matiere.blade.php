@@ -6,8 +6,8 @@
 
         <style>
             /* =====================================================
-               VARIABLES ET STRUCTURE
-            ===================================================== */
+                       VARIABLES ET STRUCTURE
+                    ===================================================== */
 
             .rang-page {
                 --rang-card: #ffffff;
@@ -24,8 +24,8 @@
             }
 
             /* =====================================================
-               BANDEAU PRINCIPAL
-            ===================================================== */
+                       BANDEAU PRINCIPAL
+                    ===================================================== */
 
             .rang-hero {
                 position: relative;
@@ -117,8 +117,8 @@
             }
 
             /* =====================================================
-               ALERTES
-            ===================================================== */
+                       ALERTES
+                    ===================================================== */
 
             .rang-alert {
                 padding: 13px 16px;
@@ -130,8 +130,8 @@
             }
 
             /* =====================================================
-               CARTES PRINCIPALES
-            ===================================================== */
+                       CARTES PRINCIPALES
+                    ===================================================== */
 
             .rang-card {
                 height: calc(100vh - 260px);
@@ -197,8 +197,8 @@
             }
 
             /* =====================================================
-               BADGES
-            ===================================================== */
+                       BADGES
+                    ===================================================== */
 
             .rang-count {
                 display: inline-flex;
@@ -215,8 +215,8 @@
             }
 
             /* =====================================================
-               LISTE DES CLASSES
-            ===================================================== */
+                       LISTE DES CLASSES
+                    ===================================================== */
 
             .rang-class-list {
                 display: flex;
@@ -282,8 +282,8 @@
             }
 
             /* =====================================================
-               DESCRIPTION
-            ===================================================== */
+                       DESCRIPTION
+                    ===================================================== */
 
             .rang-instruction {
                 display: flex;
@@ -310,8 +310,8 @@
             }
 
             /* =====================================================
-               LISTE DES MATIÈRES
-            ===================================================== */
+                       LISTE DES MATIÈRES
+                    ===================================================== */
 
             .rang-list {
                 display: flex;
@@ -374,8 +374,8 @@
             }
 
             /* =====================================================
-               BOUTONS DE DÉPLACEMENT
-            ===================================================== */
+                       BOUTONS DE DÉPLACEMENT
+                    ===================================================== */
 
             .rang-actions {
                 display: flex;
@@ -412,8 +412,8 @@
             }
 
             /* =====================================================
-               BARRE D'ENREGISTREMENT
-            ===================================================== */
+                       BARRE D'ENREGISTREMENT
+                    ===================================================== */
 
             .rang-save-area {
                 display: flex;
@@ -505,8 +505,8 @@
             }
 
             /* =====================================================
-               ÉTAT VIDE
-            ===================================================== */
+                       ÉTAT VIDE
+                    ===================================================== */
 
             .rang-empty {
                 padding: 60px 20px;
@@ -540,8 +540,8 @@
             }
 
             /* =====================================================
-               MODE SOMBRE
-            ===================================================== */
+                       MODE SOMBRE
+                    ===================================================== */
 
             html[data-app-theme="dark"] .rang-page,
             html[data-app-theme="ultra-pro"] .rang-page {
@@ -599,8 +599,8 @@
             }
 
             /* =====================================================
-               THÈME EMERALD
-            ===================================================== */
+                       THÈME EMERALD
+                    ===================================================== */
 
             html[data-app-theme="emerald"] .rang-page {
                 --rang-primary: #16865d;
@@ -627,8 +627,8 @@
             }
 
             /* =====================================================
-               THÈME WARM
-            ===================================================== */
+                       THÈME WARM
+                    ===================================================== */
 
             html[data-app-theme="warm"] .rang-page {
                 --rang-primary: #b66b37;
@@ -655,8 +655,8 @@
             }
 
             /* =====================================================
-               RESPONSIVE
-            ===================================================== */
+                       RESPONSIVE
+                    ===================================================== */
 
             @media (max-width: 768px) {
 
@@ -1002,23 +1002,19 @@
 
                                                 {{-- BOUTONS DE DÉPLACEMENT --}}
 
-                                                <div class="rang-actions">
+                                                @if (auth()->user()->aPermission('rang_matiere.modifier'))
+                                                    <div class="rang-actions">
+                                                        <button type="button" class="rang-move-btn btn-monter"
+                                                            title="Déplacer vers le haut">
+                                                            <i class="bi bi-chevron-up"></i>
+                                                        </button>
 
-                                                    <button type="button" class="rang-move-btn btn-monter"
-                                                        title="Déplacer vers le haut">
-
-                                                        <i class="bi bi-chevron-up"></i>
-
-                                                    </button>
-
-                                                    <button type="button" class="rang-move-btn btn-descendre"
-                                                        title="Déplacer vers le bas">
-
-                                                        <i class="bi bi-chevron-down"></i>
-
-                                                    </button>
-
-                                                </div>
+                                                        <button type="button" class="rang-move-btn btn-descendre"
+                                                            title="Déplacer vers le bas">
+                                                            <i class="bi bi-chevron-down"></i>
+                                                        </button>
+                                                    </div>
+                                                @endif
 
                                             </div>
                                         @endforeach
@@ -1055,14 +1051,15 @@
 
                                         </div>
 
+                                        @if (auth()->user()->aPermission('rang_matiere.modifier'))
+                                            <button type="submit" class="btn-rang-save" id="btnEnregistrer" disabled>
 
-                                        <button type="submit" class="btn-rang-save" id="btnEnregistrer" disabled>
+                                                <i class="bi bi-save2"></i>
 
-                                            <i class="bi bi-save2"></i>
+                                                Enregistrer l'ordre
 
-                                            Enregistrer l'ordre
-
-                                        </button>
+                                            </button>
+                                        @endif
 
                                     </div>
 

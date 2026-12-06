@@ -24,16 +24,6 @@
             </a>
         </div>
 
-        {{-- NAVIGATION --}}
-        <div class="classe-edit-breadcrumb">
-            <i class="bi bi-house-door"></i>
-            <span>Accueil</span>
-            <i class="bi bi-chevron-right"></i>
-            <span>Classes</span>
-            <i class="bi bi-chevron-right"></i>
-            <strong>Modification</strong>
-        </div>
-
         {{-- ERREURS --}}
         @if ($errors->any())
             <div class="classe-edit-alert">
@@ -257,18 +247,6 @@
 
                             </div>
 
-                            <div class="classe-edit-info-item">
-
-                                <div class="classe-edit-info-icon purple">
-                                    <i class="bi bi-fingerprint"></i>
-                                </div>
-
-                                <div>
-                                    <small>Identifiant</small>
-                                    <strong>#{{ $classe->id }}</strong>
-                                </div>
-
-                            </div>
 
                             <div class="classe-edit-info-item">
 
@@ -320,8 +298,8 @@
 
     <style>
         /* =====================================================
-       CLASSES - MODIFICATION
-    ===================================================== */
+               CLASSES - MODIFICATION
+            ===================================================== */
 
         .classe-edit-page {
             --ce-card: #ffffff;
@@ -332,9 +310,14 @@
             --ce-input: #fbfcfe;
             --ce-primary: #2868aa;
             --ce-shadow: 0 5px 22px rgba(31, 55, 85, .055);
+            --ce-gold: #dca83e;
 
             padding: 22px 25px 35px;
             color: var(--ce-text);
+        }
+
+        .classe-edit-page * {
+            box-sizing: border-box;
         }
 
         /* HERO */
@@ -347,8 +330,24 @@
             justify-content: space-between;
             align-items: center;
             gap: 20px;
-            color: white;
+            color: #fff;
             box-shadow: 0 9px 25px rgba(26, 74, 125, .17);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .classe-edit-hero::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            right: 10%;
+            top: -145px;
+            border: 1px solid rgba(255, 255, 255, .13);
+            border-radius: 50%;
+            box-shadow: 0 0 0 25px rgba(255, 255, 255, .035),
+                0 0 0 50px rgba(255, 255, 255, .025);
+            pointer-events: none;
         }
 
         .classe-edit-hero-content {
@@ -356,6 +355,8 @@
             align-items: center;
             gap: 18px;
             min-width: 0;
+            position: relative;
+            z-index: 1;
         }
 
         .classe-edit-hero-icon {
@@ -375,57 +376,41 @@
             font-size: 10px;
             letter-spacing: 2px;
             font-weight: 800;
-            opacity: .75;
+            opacity: .85;
         }
 
         .classe-edit-hero h2 {
             font-size: 24px;
             font-weight: 800;
             margin: 4px 0;
-            color: white;
+            color: #fff;
         }
 
         .classe-edit-hero p {
             margin: 0;
-            color: rgba(255, 255, 255, .78);
+            color: rgba(255, 255, 255, .82);
             font-size: 13px;
         }
 
         .classe-edit-back {
+            position: relative;
+            z-index: 1;
             padding: 11px 16px;
-            border: 1px solid rgba(255, 255, 255, .35);
+            border: 1px solid rgba(255, 255, 255, .55);
             border-radius: 10px;
-            color: white;
+            color: #fff !important;
+            background: rgba(255, 255, 255, .10);
             text-decoration: none;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             transition: .25s;
             white-space: nowrap;
         }
 
         .classe-edit-back:hover {
-            background: white;
-            color: #1d568d;
-        }
-
-        /* BREADCRUMB */
-
-        .classe-edit-breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            margin: 21px 0;
-            font-size: 12px;
-            color: var(--ce-muted);
-            flex-wrap: wrap;
-        }
-
-        .classe-edit-breadcrumb i {
-            font-size: 10px;
-        }
-
-        .classe-edit-breadcrumb strong {
-            color: var(--ce-primary);
+            background: #fff;
+            color: #1d568d !important;
+            transform: translateY(-2px);
         }
 
         /* GRID */
@@ -435,6 +420,7 @@
             grid-template-columns: minmax(0, 1.55fr) minmax(290px, .85fr);
             gap: 23px;
             align-items: start;
+            margin-top: 23px;
         }
 
         /* CARDS */
@@ -446,6 +432,7 @@
             border-radius: 17px;
             box-shadow: var(--ce-shadow);
             overflow: hidden;
+            color: var(--ce-text);
         }
 
         /* CARD HEADER */
@@ -488,10 +475,10 @@
             margin-left: auto;
             padding: 7px 10px;
             background: #fff5df;
-            color: #b7811f;
+            color: #9a6b16;
             border-radius: 20px;
             font-size: 10px;
-            font-weight: 700;
+            font-weight: 800;
             white-space: nowrap;
         }
 
@@ -732,7 +719,7 @@
         .classe-edit-tip p {
             margin: 5px 0 0;
             font-size: 11px;
-            color: #96866a;
+            color: #806f51;
             line-height: 1.6;
         }
 
@@ -765,17 +752,18 @@
         .classe-edit-cancel {
             background: var(--ce-soft);
             border: 1px solid var(--ce-border);
-            color: var(--ce-muted);
+            color: var(--ce-muted) !important;
         }
 
         .classe-edit-cancel:hover {
             background: #e5e9ef;
-            color: #35445a;
+            color: #35445a !important;
+            transform: translateY(-2px);
         }
 
         .classe-edit-submit {
             border: none;
-            color: white;
+            color: #fff !important;
             background: linear-gradient(110deg, #bd8421, #e0a83f);
             box-shadow: 0 5px 13px rgba(190, 137, 36, .2);
         }
@@ -783,6 +771,7 @@
         .classe-edit-submit:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 18px rgba(190, 137, 36, .28);
+            filter: brightness(1.06);
         }
 
         /* APERÇU */
@@ -853,7 +842,7 @@
         .classe-edit-illustration-circle {
             width: 82px;
             height: 82px;
-            background: white;
+            background: #fff;
             color: #3179b5;
             border-radius: 25px;
             display: flex;
@@ -1017,7 +1006,7 @@
             border: 1px solid #f6d2cf;
             border-radius: 11px;
             padding: 15px 18px;
-            margin-bottom: 20px;
+            margin-top: 20px;
             font-size: 12px;
         }
 
@@ -1027,18 +1016,23 @@
         }
 
         /* =====================================================
-       MODE SOMBRE
-    ===================================================== */
+               MODE SOMBRE
+            ===================================================== */
 
         html[data-app-theme="dark"] .classe-edit-page {
             --ce-card: #1c2738;
             --ce-text: #e5edf8;
-            --ce-muted: #9aaac0;
+            --ce-muted: #a8b7ca;
             --ce-border: #344257;
             --ce-soft: #253247;
             --ce-input: #172235;
             --ce-primary: #79b8f2;
             --ce-shadow: 0 5px 22px rgba(0, 0, 0, .16);
+        }
+
+        html[data-app-theme="dark"] .classe-edit-hero {
+            background: linear-gradient(115deg, #101a2c, #1b3555 65%, #24505d);
+            border: 1px solid rgba(143, 196, 250, .15);
         }
 
         html[data-app-theme="dark"] .classe-edit-heading-icon,
@@ -1064,6 +1058,7 @@
 
         html[data-app-theme="dark"] .classe-edit-input {
             color: #edf4ff;
+            color-scheme: dark;
         }
 
         html[data-app-theme="dark"] .classe-edit-input::placeholder {
@@ -1129,12 +1124,23 @@
 
         html[data-app-theme="dark"] .classe-edit-cancel:hover {
             background: #34445b;
-            color: white;
+            color: #fff !important;
+        }
+
+        html[data-app-theme="dark"] .classe-edit-alert {
+            background: #482b30;
+            border-color: #714047;
+            color: #ffb8b8;
+        }
+
+        html[data-app-theme="dark"] .classe-edit-preview-note {
+            background: #202e42;
+            border-color: #3a4b62;
         }
 
         /* =====================================================
-       ULTRA PRO
-    ===================================================== */
+               ULTRA PRO
+            ===================================================== */
 
         html[data-app-theme="ultra-pro"] .classe-edit-page {
             --ce-card: #ffffff;
@@ -1149,6 +1155,7 @@
 
         html[data-app-theme="ultra-pro"] .classe-edit-hero {
             background: linear-gradient(115deg, #101f3d, #254b7d 65%, #3a7198);
+            border-bottom: 3px solid #d8ae58;
         }
 
         html[data-app-theme="ultra-pro"] .classe-edit-form-card,
@@ -1158,9 +1165,13 @@
             box-shadow: 0 8px 28px rgba(25, 50, 85, .09);
         }
 
+        html[data-app-theme="ultra-pro"] .classe-edit-submit {
+            background: linear-gradient(110deg, #173b70, #326da9);
+        }
+
         /* =====================================================
-       EMERALD
-    ===================================================== */
+               EMERALD
+            ===================================================== */
 
         html[data-app-theme="emerald"] .classe-edit-page {
             --ce-primary: #16866b;
@@ -1190,11 +1201,18 @@
         }
 
         /* =====================================================
-       WARM
-    ===================================================== */
+               WARM / CRÈME PRESTIGE
+            ===================================================== */
 
         html[data-app-theme="warm"] .classe-edit-page {
+            --ce-card: #fffdf9;
+            --ce-text: #493a30;
+            --ce-muted: #927e6d;
+            --ce-border: #eadfd2;
+            --ce-soft: #f8f0e7;
+            --ce-input: #fffaf4;
             --ce-primary: #b66c3e;
+            --ce-shadow: 0 7px 25px rgba(105, 70, 45, .08);
         }
 
         html[data-app-theme="warm"] .classe-edit-hero {
@@ -1220,9 +1238,14 @@
             color: #b66c3e;
         }
 
+        html[data-app-theme="warm"] .classe-edit-tip {
+            background: #fbf0e4;
+            border-color: #efddc8;
+        }
+
         /* =====================================================
-       RESPONSIVE
-    ===================================================== */
+               RESPONSIVE
+            ===================================================== */
 
         @media (max-width: 900px) {
             .classe-edit-grid {
@@ -1237,7 +1260,6 @@
         }
 
         @media (max-width: 600px) {
-
             .classe-edit-page {
                 padding: 13px;
             }

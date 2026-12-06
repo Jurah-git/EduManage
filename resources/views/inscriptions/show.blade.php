@@ -5,18 +5,30 @@
 
         <style>
             /* =====================================================
-                   CONFIGURATION GÉNÉRALE
-                ===================================================== */
+               1. VARIABLES GÉNÉRALES
+            ===================================================== */
 
             .inscription-show-page {
-                --show-bg: #f4f7fc;
+                --show-navy: #0b1933;
+                --show-blue: #245db5;
+                --show-gold: #f2cc70;
+
+                --show-text: #26364b;
+                --show-muted: #7b899b;
+                --show-border: #e5ebf3;
                 --show-card: #ffffff;
-                --show-text: #263445;
-                --show-muted: #7b8795;
-                --show-border: #e7edf4;
-                --show-soft: #f7f9fc;
-                --show-primary: #2469a8;
-                --show-shadow: 0 5px 22px rgba(30, 50, 80, .055);
+                --show-soft: #f5f8fc;
+
+                --show-hero-bg: linear-gradient(115deg,
+                        #0b1933 0%,
+                        #142e56 58%,
+                        #1d4b85 100%);
+
+                --show-accent: #245db5;
+                --show-accent-soft: #eaf1ff;
+                --show-accent-border: #dce7fa;
+
+                --show-shadow: 0 8px 28px rgba(20, 40, 75, .055);
 
                 color: var(--show-text);
             }
@@ -27,32 +39,51 @@
             }
 
             /* =====================================================
-                   EN-TÊTE
-                ===================================================== */
+               2. BANDEAU PRINCIPAL
+               Même système que livres/index.blade.php
+            ===================================================== */
 
             .show-header {
                 position: relative;
                 overflow: hidden;
-                background: linear-gradient(120deg, #172f50, #2874b9);
-                color: white;
+                background: var(--show-hero-bg);
+                color: #ffffff;
                 border-radius: 20px;
-                padding: 30px 34px;
+                padding: 32px 35px;
                 margin-bottom: 25px;
-                box-shadow: 0 10px 28px rgba(20, 50, 85, .15);
+                box-shadow: 0 12px 30px rgba(11, 25, 51, .17);
+
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 flex-wrap: wrap;
-                gap: 20px;
+                gap: 22px;
+
+                transition: background .25s ease, box-shadow .25s ease;
+            }
+
+            .show-header::before {
+                content: "";
+                position: absolute;
+                width: 330px;
+                height: 330px;
+                right: -95px;
+                top: -195px;
+                border-radius: 50%;
+                border: 1px solid rgba(255, 255, 255, .17);
+                box-shadow:
+                    0 0 0 35px rgba(255, 255, 255, .035),
+                    0 0 0 75px rgba(255, 255, 255, .025);
+                pointer-events: none;
             }
 
             .show-header::after {
                 content: "";
                 position: absolute;
-                width: 260px;
-                height: 260px;
-                right: -85px;
-                top: -145px;
+                width: 180px;
+                height: 180px;
+                right: 210px;
+                bottom: -135px;
                 border-radius: 50%;
                 background: rgba(255, 255, 255, .07);
                 pointer-events: none;
@@ -61,61 +92,78 @@
             .show-header-content,
             .show-reference {
                 position: relative;
-                z-index: 1;
+                z-index: 2;
+            }
+
+            .show-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                color: var(--show-gold);
+                font-size: 10px;
+                font-weight: 850;
+                letter-spacing: 1.7px;
+                text-transform: uppercase;
+                margin-bottom: 12px;
             }
 
             .show-header h3 {
-                font-weight: 800;
-                font-size: 25px;
-                margin: 0 0 8px;
-                letter-spacing: -.4px;
+                font-weight: 850;
+                font-size: 26px;
+                margin: 0 0 9px;
+                letter-spacing: -.5px;
+                color: #ffffff;
             }
 
             .show-header p {
                 margin: 0;
-                color: rgba(255, 255, 255, .82);
-                font-size: 14px;
+                color: rgba(255, 255, 255, .78);
+                font-size: 13px;
             }
 
             .show-header-icon {
-                width: 43px;
-                height: 43px;
+                width: 45px;
+                height: 45px;
                 display: inline-flex;
                 justify-content: center;
                 align-items: center;
-                border-radius: 12px;
-                background: rgba(255, 255, 255, .15);
-                margin-right: 9px;
+                border-radius: 13px;
+                background: rgba(255, 255, 255, .12);
+                border: 1px solid rgba(255, 255, 255, .2);
+                color: var(--show-gold);
+                margin-right: 10px;
                 font-size: 20px;
                 vertical-align: middle;
             }
 
             .show-reference {
-                background: rgba(255, 255, 255, .13);
+                background: rgba(255, 255, 255, .09);
                 border: 1px solid rgba(255, 255, 255, .22);
-                border-radius: 14px;
-                padding: 14px 20px;
+                border-radius: 15px;
+                padding: 15px 23px;
                 text-align: center;
-                backdrop-filter: blur(5px);
+                backdrop-filter: blur(8px);
+                min-width: 190px;
             }
 
             .show-reference small {
                 display: block;
-                color: rgba(255, 255, 255, .8);
-                font-size: 10px;
-                font-weight: 750;
-                letter-spacing: 1.1px;
-                margin-bottom: 5px;
+                color: rgba(255, 255, 255, .72);
+                font-size: 9px;
+                font-weight: 850;
+                letter-spacing: 1.4px;
+                margin-bottom: 6px;
             }
 
             .show-reference strong {
-                font-size: 21px;
+                color: var(--show-gold);
+                font-size: 22px;
                 letter-spacing: 1px;
             }
 
             /* =====================================================
-                   CARTES
-                ===================================================== */
+               3. CARTES
+            ===================================================== */
 
             .show-card {
                 background: var(--show-card);
@@ -124,7 +172,12 @@
                 box-shadow: var(--show-shadow);
                 margin-bottom: 22px;
                 overflow: hidden;
-                transition: border-color .2s, box-shadow .2s;
+                transition: .2s ease;
+            }
+
+            .show-card:hover {
+                box-shadow: 0 11px 32px rgba(20, 40, 75, .085);
+                border-color: var(--show-accent-border);
             }
 
             .show-card-header {
@@ -133,32 +186,34 @@
                 display: flex;
                 align-items: center;
                 gap: 13px;
+                background: var(--show-soft);
             }
 
             .show-section-icon {
-                width: 40px;
-                height: 40px;
+                width: 42px;
+                height: 42px;
                 flex-shrink: 0;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 12px;
-                background: #eaf3ff;
-                color: #2469a8;
+                border-radius: 13px;
+                background: var(--show-accent-soft);
+                color: var(--show-accent);
+                border: 1px solid var(--show-accent-border);
                 font-size: 18px;
             }
 
             .show-card-header h5 {
                 margin: 0;
-                font-size: 15px;
-                font-weight: 800;
+                font-size: 14px;
+                font-weight: 850;
                 color: var(--show-text);
             }
 
             .show-card-header p {
                 margin: 5px 0 0;
                 color: var(--show-muted);
-                font-size: 12px;
+                font-size: 11px;
             }
 
             .show-card-body {
@@ -166,17 +221,32 @@
             }
 
             /* =====================================================
-                   PROFIL ÉLÈVE
-                ===================================================== */
+               4. PROFIL ÉLÈVE
+            ===================================================== */
 
             .student-profile {
                 display: flex;
                 align-items: center;
                 gap: 21px;
-                padding: 21px;
+                padding: 22px;
                 background: var(--show-soft);
                 border: 1px solid var(--show-border);
                 border-radius: 15px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .student-profile::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 15%;
+                bottom: 15%;
+                width: 4px;
+                background: linear-gradient(180deg,
+                        var(--show-accent),
+                        var(--show-gold));
+                border-radius: 0 5px 5px 0;
             }
 
             .student-photo,
@@ -190,12 +260,12 @@
             .student-photo {
                 object-fit: cover;
                 border: 4px solid var(--show-card);
-                box-shadow: 0 3px 12px rgba(0, 0, 0, .12);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, .13);
             }
 
             .student-initial {
-                background: #dcecff;
-                color: #2469a8;
+                background: var(--show-accent-soft);
+                color: var(--show-accent);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -207,27 +277,31 @@
             .student-profile h4 {
                 font-weight: 850;
                 font-size: 20px;
-                margin: 0 0 9px;
+                margin: 0 0 10px;
                 color: var(--show-text);
             }
 
             .student-profile p {
-                margin: 0 0 6px;
+                margin: 0 0 7px;
                 color: var(--show-muted);
-                font-size: 13px;
+                font-size: 12px;
             }
 
             .student-profile p strong {
                 color: var(--show-text);
-                font-weight: 750;
+                font-weight: 800;
+            }
+
+            .student-profile p i {
+                color: var(--show-accent);
             }
 
             /* =====================================================
-                   INFORMATIONS
-                ===================================================== */
+               5. INFORMATIONS
+            ===================================================== */
 
             .info-item {
-                padding: 17px;
+                padding: 18px;
                 border: 1px solid var(--show-border);
                 border-radius: 13px;
                 height: 100%;
@@ -236,41 +310,43 @@
             }
 
             .info-item:hover {
-                border-color: #c5d9ee;
+                border-color: var(--show-accent-border);
                 transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(30, 70, 130, .05);
             }
 
             .info-label {
                 display: block;
                 color: var(--show-muted);
-                font-size: 10px;
-                font-weight: 800;
-                margin-bottom: 9px;
+                font-size: 9px;
+                font-weight: 850;
+                margin-bottom: 10px;
                 text-transform: uppercase;
-                letter-spacing: .65px;
+                letter-spacing: .8px;
             }
 
             .info-value {
                 display: block;
                 color: var(--show-text);
-                font-size: 14px;
-                font-weight: 750;
+                font-size: 13px;
+                font-weight: 800;
                 overflow-wrap: anywhere;
             }
 
             /* =====================================================
-                   BADGES
-                ===================================================== */
+               6. BADGES
+            ===================================================== */
 
             .status-badge,
             .type-badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
+                gap: 7px;
                 padding: 8px 13px;
                 border-radius: 30px;
-                font-size: 11px;
-                font-weight: 800;
+                font-size: 10px;
+                font-weight: 850;
+                white-space: nowrap;
             }
 
             .status-attente {
@@ -290,71 +366,93 @@
 
             .type-badge {
                 border-radius: 9px;
-                background: #eaf3ff;
-                color: #2469a8;
+                background: var(--show-accent-soft);
+                color: var(--show-accent);
+                border: 1px solid var(--show-accent-border);
             }
 
             /* =====================================================
-                   FINANCES
-                ===================================================== */
+               7. FINANCES
+            ===================================================== */
 
             .financial-box {
-                padding: 24px;
+                padding: 25px;
                 border-radius: 15px;
-                background: linear-gradient(120deg, #edf6ff, #f7fbff);
-                border: 1px solid #dceafa;
+                background: var(--show-accent-soft);
+                border: 1px solid var(--show-accent-border);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 flex-wrap: wrap;
                 gap: 15px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .financial-box::after {
+                content: "";
+                position: absolute;
+                width: 160px;
+                height: 160px;
+                right: 70px;
+                top: -110px;
+                border-radius: 50%;
+                border: 1px solid var(--show-accent-border);
+                box-shadow: 0 0 0 25px rgba(100, 130, 180, .025);
             }
 
             .financial-label {
                 display: block;
-                color: #718096;
-                font-size: 13px;
-                font-weight: 700;
-                margin-bottom: 7px;
+                color: var(--show-muted);
+                font-size: 11px;
+                font-weight: 800;
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: .6px;
             }
 
             .financial-box strong {
-                color: #205d96;
+                color: var(--show-accent);
                 font-size: 29px;
-                font-weight: 850;
+                font-weight: 900;
+                letter-spacing: -.5px;
             }
 
             .financial-icon {
-                width: 55px;
-                height: 55px;
+                width: 57px;
+                height: 57px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background: rgba(36, 105, 168, .1);
-                color: #2469a8;
-                border-radius: 15px;
+                background: rgba(100, 130, 180, .1);
+                color: var(--show-accent);
+                border: 1px solid var(--show-accent-border);
+                border-radius: 16px;
                 font-size: 25px;
+                position: relative;
+                z-index: 1;
             }
 
             /* =====================================================
-                   OBSERVATIONS
-                ===================================================== */
+               8. OBSERVATIONS
+            ===================================================== */
 
             .observation-box {
                 background: var(--show-soft);
                 border: 1px solid var(--show-border);
-                border-radius: 13px;
+                border-left: 4px solid var(--show-accent);
+                border-radius: 12px;
                 padding: 19px;
                 color: var(--show-text);
-                font-size: 14px;
+                font-size: 13px;
                 line-height: 1.8;
                 white-space: pre-line;
                 overflow-wrap: anywhere;
             }
 
             /* =====================================================
-                   BOUTONS
-                ===================================================== */
+               9. BOUTONS
+            ===================================================== */
 
             .show-actions {
                 display: flex;
@@ -362,14 +460,19 @@
                 gap: 10px;
                 flex-wrap: wrap;
                 margin-top: 8px;
+                padding: 17px;
+                background: var(--show-card);
+                border: 1px solid var(--show-border);
+                border-radius: 15px;
+                box-shadow: var(--show-shadow);
             }
 
             .show-btn {
                 border: 0;
-                border-radius: 11px;
+                border-radius: 10px;
                 padding: 12px 18px;
-                font-size: 13px;
-                font-weight: 750;
+                font-size: 12px;
+                font-weight: 800;
                 text-decoration: none;
                 display: inline-flex;
                 align-items: center;
@@ -384,14 +487,16 @@
             }
 
             .show-btn-primary {
-                background: #2469a8;
-                color: white;
-                box-shadow: 0 4px 12px rgba(36, 105, 168, .18);
+                background: linear-gradient(120deg,
+                        var(--show-accent),
+                        var(--show-accent));
+                color: #ffffff;
+                box-shadow: 0 5px 13px rgba(36, 93, 181, .18);
             }
 
             .show-btn-primary:hover {
-                background: #18558e;
-                color: white;
+                filter: brightness(.9);
+                color: #ffffff;
             }
 
             .show-btn-secondary {
@@ -406,42 +511,26 @@
             }
 
             /* =====================================================
-                   THÈME SOMBRE
-                ===================================================== */
+               10. THÈME SOMBRE
+            ===================================================== */
 
             html[data-app-theme="dark"] .inscription-show-page {
-                --show-bg: #111827;
+                --show-hero-bg: linear-gradient(115deg,
+                        #101d32 0%,
+                        #172d4d 60%,
+                        #1d416c 100%);
+
                 --show-card: #1e293b;
                 --show-text: #e5edf7;
                 --show-muted: #9aaabe;
                 --show-border: #334155;
                 --show-soft: #263449;
-                --show-primary: #60a5fa;
-                --show-shadow: 0 5px 22px rgba(0, 0, 0, .15);
-            }
 
-            html[data-app-theme="dark"] .show-section-icon {
-                background: #263f5d;
-                color: #93c5fd;
-            }
+                --show-accent: #93c5fd;
+                --show-accent-soft: #263f5d;
+                --show-accent-border: #385575;
 
-            html[data-app-theme="dark"] .student-initial {
-                background: #263f5d;
-                color: #93c5fd;
-                border-color: #334155;
-            }
-
-            html[data-app-theme="dark"] .student-photo {
-                border-color: #334155;
-            }
-
-            html[data-app-theme="dark"] .info-item:hover {
-                border-color: #52749b;
-            }
-
-            html[data-app-theme="dark"] .type-badge {
-                background: #263f5d;
-                color: #93c5fd;
+                --show-shadow: 0 6px 22px rgba(0, 0, 0, .16);
             }
 
             html[data-app-theme="dark"] .status-attente {
@@ -459,69 +548,148 @@
                 color: #fda4af;
             }
 
-            html[data-app-theme="dark"] .financial-box {
-                background: linear-gradient(120deg, #203b58, #263449);
-                border-color: #385575;
-            }
-
-            html[data-app-theme="dark"] .financial-label {
-                color: #a8bad0;
-            }
-
-            html[data-app-theme="dark"] .financial-box strong {
-                color: #93c5fd;
-            }
-
             html[data-app-theme="dark"] .financial-icon {
                 background: rgba(147, 197, 253, .12);
-                color: #93c5fd;
             }
 
             /* =====================================================
-                   AUTRES THÈMES SOMBRES / PERSONNALISÉS
-                ===================================================== */
+               11. THÈME ULTRA PRO
+            ===================================================== */
 
             html[data-app-theme="ultra-pro"] .inscription-show-page {
-                --show-bg: #111827;
+                --show-hero-bg: linear-gradient(115deg,
+                        #07162d 0%,
+                        #102d55 58%,
+                        #24558f 100%);
+
                 --show-card: #1e293b;
                 --show-text: #e5edf7;
                 --show-muted: #9aaabe;
                 --show-border: #334155;
                 --show-soft: #263449;
-                --show-shadow: 0 5px 22px rgba(0, 0, 0, .15);
+
+                --show-accent: #93c5fd;
+                --show-accent-soft: #263f5d;
+                --show-accent-border: #385575;
+
+                --show-shadow: 0 6px 22px rgba(0, 0, 0, .18);
             }
 
-            html[data-app-theme="ultra-pro"] .show-section-icon,
-            html[data-app-theme="ultra-pro"] .type-badge {
-                background: #263f5d;
-                color: #93c5fd;
+            html[data-app-theme="ultra-pro"] .status-attente {
+                background: #493b1c;
+                color: #facc75;
             }
+
+            html[data-app-theme="ultra-pro"] .status-validee {
+                background: #173e35;
+                color: #86efac;
+            }
+
+            html[data-app-theme="ultra-pro"] .status-annulee {
+                background: #49272e;
+                color: #fda4af;
+            }
+
+            html[data-app-theme="ultra-pro"] .financial-icon {
+                background: rgba(147, 197, 253, .12);
+            }
+
+            /* =====================================================
+               12. THÈME ÉMERAUDE
+            ===================================================== */
 
             html[data-app-theme="emerald"] .inscription-show-page {
-                --show-primary: #16865d;
+                --show-hero-bg: linear-gradient(115deg,
+                        #073c32 0%,
+                        #0b6650 58%,
+                        #15936d 100%);
+
+                --show-accent: #16865d;
+                --show-accent-soft: #e2f5eb;
+                --show-accent-border: #ccebd9;
             }
 
-            html[data-app-theme="emerald"] .show-section-icon {
+            html[data-app-theme="emerald"] .student-initial {
                 background: #e2f5eb;
                 color: #16865d;
             }
 
-            html[data-app-theme="warm"] .inscription-show-page {
-                --show-primary: #b66b37;
+            html[data-app-theme="emerald"] .financial-box {
+                background: linear-gradient(120deg, #e8f7ef, #f7fcf9);
+                border-color: #d0ecdc;
             }
 
-            html[data-app-theme="warm"] .show-section-icon {
-                background: #fff0df;
-                color: #b66b37;
+            html[data-app-theme="emerald"] .financial-box strong,
+            html[data-app-theme="emerald"] .financial-icon {
+                color: #16865d;
+            }
+
+            html[data-app-theme="emerald"] .financial-icon {
+                background: rgba(22, 134, 93, .1);
+            }
+
+            html[data-app-theme="emerald"] .show-btn-primary {
+                background: linear-gradient(120deg, #126c4c, #1b9b6b);
+            }
+
+            html[data-app-theme="emerald"] .show-btn-primary:hover {
+                background: linear-gradient(120deg, #0d593d, #16865d);
             }
 
             /* =====================================================
-                   RESPONSIVE
-                ===================================================== */
+               13. THÈME CRÈME PRESTIGE
+            ===================================================== */
+
+            html[data-app-theme="warm"] .inscription-show-page {
+                --show-hero-bg: linear-gradient(115deg,
+                        #392b20 0%,
+                        #665037 58%,
+                        #947344 100%);
+
+                --show-accent: #b66b37;
+                --show-accent-soft: #fff0df;
+                --show-accent-border: #f5dfc7;
+            }
+
+            html[data-app-theme="warm"] .student-initial {
+                background: #fff0df;
+                color: #a85e2c;
+            }
+
+            html[data-app-theme="warm"] .financial-box {
+                background: linear-gradient(120deg, #fff3e5, #fffaf4);
+                border-color: #f1dfc8;
+            }
+
+            html[data-app-theme="warm"] .financial-box strong,
+            html[data-app-theme="warm"] .financial-icon {
+                color: #a85e2c;
+            }
+
+            html[data-app-theme="warm"] .financial-icon {
+                background: rgba(182, 107, 55, .1);
+            }
+
+            html[data-app-theme="warm"] .show-btn-primary {
+                background: linear-gradient(120deg, #9e582b, #c47b45);
+            }
+
+            html[data-app-theme="warm"] .show-btn-primary:hover {
+                background: linear-gradient(120deg, #844722, #a85e2c);
+            }
+
+            /* =====================================================
+               14. RESPONSIVE
+            ===================================================== */
 
             @media(max-width: 768px) {
+                .inscription-show-page {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                }
+
                 .show-header {
-                    padding: 23px;
+                    padding: 24px;
                 }
 
                 .show-header h3 {
@@ -570,8 +738,8 @@
             }
 
             /* =====================================================
-                   IMPRESSION
-                ===================================================== */
+               15. IMPRESSION
+            ===================================================== */
 
             @media print {
                 @page {
@@ -635,12 +803,18 @@
         <div class="show-inscription">
 
             {{-- =====================================================
-                 EN-TÊTE
-            ====================================================== --}}
+             EN-TÊTE
+        ====================================================== --}}
 
             <div class="show-header">
 
                 <div class="show-header-content">
+
+                    <div class="show-eyebrow">
+                        <i class="bi bi-shield-check"></i>
+                        EDUMANAGE · GESTION SCOLAIRE
+                    </div>
+
                     <h3>
                         <span class="show-header-icon">
                             <i class="bi bi-folder2-open"></i>
@@ -651,6 +825,7 @@
                     <p>
                         Consultation détaillée et suivi du dossier de l'élève.
                     </p>
+
                 </div>
 
                 <div class="show-reference">
@@ -663,8 +838,8 @@
             </div>
 
             {{-- =====================================================
-                 IDENTITÉ DE L'ÉLÈVE
-            ====================================================== --}}
+             IDENTITÉ DE L'ÉLÈVE
+        ====================================================== --}}
 
             <div class="show-card">
 
@@ -754,8 +929,8 @@
             </div>
 
             {{-- =====================================================
-                 INFORMATIONS DE L'INSCRIPTION
-            ====================================================== --}}
+             INFORMATIONS DE L'INSCRIPTION
+        ====================================================== --}}
 
             <div class="show-card">
 
@@ -861,8 +1036,8 @@
             </div>
 
             {{-- =====================================================
-                 INFORMATIONS FINANCIÈRES
-            ====================================================== --}}
+             INFORMATIONS FINANCIÈRES
+        ====================================================== --}}
 
             <div class="show-card">
 
@@ -902,8 +1077,8 @@
             </div>
 
             {{-- =====================================================
-                 OBSERVATIONS
-            ====================================================== --}}
+             OBSERVATIONS
+        ====================================================== --}}
 
             <div class="show-card">
 
@@ -928,8 +1103,8 @@
             </div>
 
             {{-- =====================================================
-                 ACTIONS
-            ====================================================== --}}
+             ACTIONS
+        ====================================================== --}}
 
             <div class="show-actions">
 

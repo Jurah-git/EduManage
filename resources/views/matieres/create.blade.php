@@ -4,8 +4,8 @@
 
     <style>
         /* =========================================================
-       MATIERE CREATE - VARIABLES
-    ========================================================= */
+           MATIERE CREATE - VARIABLES
+        ========================================================= */
 
         .matiere-create-page {
             --mc-surface: #ffffff;
@@ -25,8 +25,8 @@
         }
 
         /* =========================================================
-       HERO
-    ========================================================= */
+           HERO
+        ========================================================= */
 
         .matiere-hero {
             position: relative;
@@ -34,15 +34,15 @@
             padding: 30px 34px;
             border-radius: 20px;
             color: white;
-            background: linear-gradient(120deg, #173b70, #2563a6 60%, #0e9b9a);
-            box-shadow: 0 12px 30px rgba(23, 59, 112, .18);
+            background: linear-gradient(120deg, #0b1933, #174b82 60%, #2563a6);
+            box-shadow: 0 12px 30px rgba(11, 25, 51, .18);
             margin-bottom: 25px;
+            border: 1px solid rgba(242, 204, 112, .22);
         }
 
         .matiere-hero::after {
             content: "\f02d";
             font-family: "bootstrap-icons";
-            font-weight: normal;
             position: absolute;
             right: 45px;
             top: 15px;
@@ -64,8 +64,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, .15);
-            border: 1px solid rgba(255, 255, 255, .2);
+            background: rgba(242, 204, 112, .15);
+            border: 1px solid rgba(242, 204, 112, .3);
+            color: #f2cc70;
             font-size: 23px;
         }
 
@@ -80,8 +81,6 @@
             font-size: 25px;
             font-weight: 800;
             margin: 12px 0 8px;
-            position: relative;
-            z-index: 1;
             color: white;
         }
 
@@ -89,35 +88,12 @@
             margin: 0;
             opacity: .85;
             font-size: 13px;
-            position: relative;
-            z-index: 1;
             max-width: 650px;
         }
 
         /* =========================================================
-       BREADCRUMB
-    ========================================================= */
-
-        .matiere-breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: -7px 0 20px;
-            color: var(--mc-muted);
-            font-size: 12px;
-        }
-
-        .matiere-breadcrumb i {
-            font-size: 10px;
-        }
-
-        .matiere-breadcrumb strong {
-            color: var(--mc-primary);
-        }
-
-        /* =========================================================
-       ALERTES
-    ========================================================= */
+           ALERTES
+        ========================================================= */
 
         .matiere-alert {
             border-radius: 11px;
@@ -137,8 +113,8 @@
         }
 
         /* =========================================================
-       CARTE PRINCIPALE
-    ========================================================= */
+           CARTE PRINCIPALE
+        ========================================================= */
 
         .matiere-form-card {
             background: var(--mc-surface);
@@ -149,8 +125,8 @@
         }
 
         /* =========================================================
-       EN-TÊTES DES SECTIONS
-    ========================================================= */
+           EN-TÊTES DES SECTIONS
+        ========================================================= */
 
         .matiere-section-header {
             padding: 20px 25px;
@@ -188,8 +164,8 @@
         }
 
         /* =========================================================
-       CORPS DU FORMULAIRE
-    ========================================================= */
+           CORPS DU FORMULAIRE
+        ========================================================= */
 
         .matiere-form-body {
             padding: 27px;
@@ -232,8 +208,8 @@
         }
 
         /* =========================================================
-       STATISTIQUE CLASSES DISPONIBLES
-    ========================================================= */
+           STATISTIQUE CLASSES DISPONIBLES
+        ========================================================= */
 
         .matiere-stat {
             height: 100%;
@@ -275,8 +251,8 @@
         }
 
         /* =========================================================
-       BARRE DES CLASSES
-    ========================================================= */
+           BARRE DES CLASSES
+        ========================================================= */
 
         .classes-toolbar {
             display: flex;
@@ -313,8 +289,8 @@
         }
 
         /* =========================================================
-       RECHERCHE
-    ========================================================= */
+           RECHERCHE
+        ========================================================= */
 
         .classes-search {
             position: relative;
@@ -355,8 +331,8 @@
         }
 
         /* =========================================================
-       ZONE DE SÉLECTION
-    ========================================================= */
+           ZONE DE SÉLECTION
+        ========================================================= */
 
         .class-selection-box {
             padding: 18px;
@@ -433,8 +409,8 @@
         }
 
         /* =========================================================
-       RÉSUMÉ DE SÉLECTION
-    ========================================================= */
+           RÉSUMÉ DE SÉLECTION
+        ========================================================= */
 
         .selection-summary {
             display: flex;
@@ -465,8 +441,8 @@
         }
 
         /* =========================================================
-       ÉTAT SANS CLASSE
-    ========================================================= */
+           ÉTAT SANS CLASSE
+        ========================================================= */
 
         .matiere-no-classes {
             text-align: center;
@@ -499,8 +475,8 @@
         }
 
         /* =========================================================
-       FOOTER
-    ========================================================= */
+           FOOTER
+        ========================================================= */
 
         .matiere-form-footer {
             padding: 20px 27px;
@@ -524,7 +500,7 @@
         .matiere-btn-primary {
             color: white;
             border: 0;
-            background: linear-gradient(120deg, #2563a6, #168e9b);
+            background: linear-gradient(120deg, #174b82, #2563a6);
             box-shadow: 0 5px 12px rgba(37, 99, 166, .18);
         }
 
@@ -547,8 +523,8 @@
         }
 
         /* =========================================================
-       MODE SOMBRE
-    ========================================================= */
+           MODE SOMBRE
+        ========================================================= */
 
         html[data-app-theme="dark"] .matiere-create-page {
             --mc-surface: #1b2637;
@@ -564,7 +540,6 @@
 
         html[data-app-theme="dark"] .matiere-hero {
             background: linear-gradient(120deg, #14243c, #1d456b 60%, #17616a);
-            border: 1px solid rgba(148, 190, 230, .13);
         }
 
         html[data-app-theme="dark"] .matiere-alert {
@@ -594,8 +569,8 @@
         }
 
         /* =========================================================
-       MODE ULTRA PRO
-    ========================================================= */
+           MODE ULTRA PRO
+        ========================================================= */
 
         html[data-app-theme="ultra-pro"] .matiere-create-page {
             --mc-surface: #111d31;
@@ -611,7 +586,6 @@
 
         html[data-app-theme="ultra-pro"] .matiere-hero {
             background: linear-gradient(120deg, #09182d, #123d66 60%, #087c89);
-            border: 1px solid rgba(91, 190, 255, .18);
         }
 
         html[data-app-theme="ultra-pro"] .matiere-alert {
@@ -641,8 +615,8 @@
         }
 
         /* =========================================================
-       THÈME EMERALD
-    ========================================================= */
+           THÈME EMERALD
+        ========================================================= */
 
         html[data-app-theme="emerald"] .matiere-create-page {
             --mc-primary: #168568;
@@ -654,8 +628,8 @@
         }
 
         /* =========================================================
-       THÈME WARM
-    ========================================================= */
+           THÈME WARM
+        ========================================================= */
 
         html[data-app-theme="warm"] .matiere-create-page {
             --mc-primary: #a66a35;
@@ -667,11 +641,10 @@
         }
 
         /* =========================================================
-       RESPONSIVE
-    ========================================================= */
+           RESPONSIVE
+        ========================================================= */
 
         @media(max-width: 768px) {
-
             .matiere-create-page {
                 padding: 14px;
             }
@@ -715,7 +688,6 @@
         }
 
         @media(max-width: 480px) {
-
             .matiere-hero {
                 padding: 20px;
             }
@@ -754,12 +726,10 @@
         }
     </style>
 
-
     <div class="matiere-create-page">
 
         {{-- EN-TÊTE --}}
         <div class="matiere-hero">
-
             <div class="matiere-hero-content">
 
                 <div class="d-flex align-items-center gap-3">
@@ -780,19 +750,6 @@
                 </p>
 
             </div>
-
-        </div>
-
-        {{-- FIL D'ARIANE --}}
-        <div class="matiere-breadcrumb">
-            <i class="bi bi-house-door"></i>
-            <span>Accueil</span>
-            <i class="bi bi-chevron-right"></i>
-            <a href="{{ route('matieres.index') }}" class="text-decoration-none" style="color:inherit;">
-                Matières
-            </a>
-            <i class="bi bi-chevron-right"></i>
-            <strong>Ajouter</strong>
         </div>
 
         {{-- ERREURS --}}
@@ -916,17 +873,13 @@
                         <div class="classes-toolbar-actions">
 
                             <button type="button" id="selectAll" class="btn btn-sm btn-success">
-
                                 <i class="bi bi-check2-all me-1"></i>
                                 Tout sélectionner
-
                             </button>
 
                             <button type="button" id="deselectAll" class="btn btn-sm btn-outline-danger">
-
                                 <i class="bi bi-x-lg me-1"></i>
                                 Tout désélectionner
-
                             </button>
 
                         </div>
@@ -936,12 +889,10 @@
                     {{-- RECHERCHE --}}
                     @if ($classes->count() > 0)
                         <div class="classes-search">
-
                             <i class="bi bi-search"></i>
 
                             <input type="text" id="searchClasses" placeholder="Rechercher une classe..."
                                 autocomplete="off" aria-label="Rechercher une classe">
-
                         </div>
                     @endif
 
@@ -964,10 +915,8 @@
                                                     {{ in_array($classe->id, old('classes', [])) ? 'checked' : '' }}>
 
                                                 <label class="form-check-label" for="classe{{ $classe->id }}">
-
                                                     <i class="bi bi-mortarboard-fill me-1"></i>
                                                     {{ $classe->nom }}
-
                                                 </label>
 
                                             </div>
@@ -1022,17 +971,13 @@
                 <div class="matiere-form-footer">
 
                     <a href="{{ route('matieres.index') }}" class="btn matiere-btn matiere-btn-light">
-
                         <i class="bi bi-arrow-left me-2"></i>
                         Retour à la liste
-
                     </a>
 
                     <button type="submit" class="btn matiere-btn matiere-btn-primary">
-
                         <i class="bi bi-floppy-fill me-2"></i>
                         Enregistrer la matière
-
                     </button>
 
                 </div>
@@ -1042,7 +987,6 @@
         </form>
 
     </div>
-
 
     {{-- JAVASCRIPT --}}
     <script>
@@ -1120,7 +1064,7 @@
             }
 
             /* =====================================================
-               TOUT DÉSELECTIONNER
+               TOUT DÉSÉLECTIONNER
             ===================================================== */
 
             if (deselectAllButton) {
@@ -1155,7 +1099,9 @@
 
                         column.style.display = match ? '' : 'none';
 
-                        if (match) visible++;
+                        if (match) {
+                            visible++;
+                        }
 
                     });
 

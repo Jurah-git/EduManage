@@ -4,163 +4,249 @@
 
     <style>
         /* =========================================================
-                   INSCRIPTION — ULTRA PRO PREMIUM
-                ========================================================= */
+           INSCRIPTIONS — CREATE — ULTRA PRO PREMIUM
+        ========================================================= */
 
         .ins-create {
+            --ins-primary: #2563eb;
+            --ins-primary-dark: #1d4ed8;
+            --ins-gold: #f2cc70;
+            --ins-bg: #f4f7fc;
+            --ins-card: #ffffff;
+            --ins-border: #e5eaf2;
+            --ins-text: #17243b;
+            --ins-muted: #718096;
+            --ins-soft: #f7f9fd;
+            --ins-input: #ffffff;
+            --ins-input-border: #dce4ef;
+            --ins-shadow: 0 8px 28px rgba(15, 35, 70, .055);
             padding: 24px;
-            color: #1e293b;
             min-height: 100vh;
-            --ins-bg: #ffffff;
-            --ins-border: #e7edf4;
-            --ins-text: #1e293b;
-            --ins-muted: #94a3b8;
-            --ins-input-bg: #ffffff;
-            --ins-input-border: #dce4ed;
-            --ins-soft: #f8fafc;
-            --ins-hover: #f5f9ff;
+            color: var(--ins-text);
+            background: var(--ins-bg);
         }
+
+        .ins-create * {
+            box-sizing: border-box;
+        }
+
+        /* HEADER */
 
         .ins-create-header {
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             gap: 18px;
             flex-wrap: wrap;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
+        }
+
+        .ins-create-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ins-primary);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .ins-create-eyebrow::before {
+            content: '';
+            width: 23px;
+            height: 2px;
+            border-radius: 5px;
+            background: var(--ins-gold);
         }
 
         .ins-create-header h2 {
-            font-size: 26px;
-            font-weight: 800;
+            color: var(--ins-text);
+            font-size: 27px;
+            font-weight: 900;
+            letter-spacing: -.7px;
             margin: 0 0 6px;
-            color: #1e293b;
         }
 
         .ins-create-header p {
-            color: #64748b;
-            font-size: 14px;
+            color: var(--ins-muted);
+            font-size: 13px;
             margin: 0;
         }
 
         .ins-back-btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             padding: 11px 16px;
-            border: 1px solid #e2e8f0;
-            background: #fff;
+            border: 1px solid var(--ins-border);
             border-radius: 11px;
-            color: #475569 !important;
+            background: var(--ins-card);
+            color: var(--ins-text) !important;
             text-decoration: none !important;
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 12px;
+            font-weight: 800;
             transition: .2s;
         }
 
         .ins-back-btn:hover {
-            background: #f8fafc;
-            transform: translateY(-1px);
+            border-color: var(--ins-primary);
+            color: var(--ins-primary) !important;
+            transform: translateY(-2px);
         }
 
-        /* BANNER */
+        /* HERO */
 
         .ins-create-banner {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: 17px;
-            padding: 22px;
+            gap: 19px;
+            padding: 25px 27px;
+            margin-bottom: 21px;
+            overflow: hidden;
             border-radius: 17px;
-            margin-bottom: 23px;
             color: white;
-            background: linear-gradient(120deg, #1e40af, #2563eb, #3b82f6);
-            box-shadow: 0 8px 22px rgba(37, 99, 235, .15);
+            background: linear-gradient(115deg, #0b1933 0%, #173d78 55%, #2563eb 100%);
+            box-shadow: 0 12px 28px rgba(19, 55, 110, .16);
+        }
+
+        .ins-create-banner::before,
+        .ins-create-banner::after {
+            content: '';
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .ins-create-banner::before {
+            width: 220px;
+            height: 220px;
+            right: 7%;
+            top: -135px;
+        }
+
+        .ins-create-banner::after {
+            width: 150px;
+            height: 150px;
+            right: 17%;
+            bottom: -115px;
         }
 
         .ins-create-banner-icon {
-            width: 57px;
-            height: 57px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .15);
+            position: relative;
+            z-index: 1;
+            width: 59px;
+            height: 59px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 27px;
             flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .12);
+            font-size: 27px;
+        }
+
+        .ins-create-banner-content {
+            position: relative;
+            z-index: 1;
         }
 
         .ins-create-banner h4 {
             font-size: 17px;
-            font-weight: 800;
-            margin: 0 0 5px;
+            font-weight: 900;
+            margin: 0 0 6px;
         }
 
         .ins-create-banner p {
-            font-size: 13px;
-            opacity: .85;
+            color: rgba(255, 255, 255, .78);
+            font-size: 12px;
+            line-height: 1.6;
             margin: 0;
+            max-width: 650px;
         }
 
         /* ANNÉE SCOLAIRE */
 
         .ins-year-card {
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             gap: 15px;
             flex-wrap: wrap;
-            background: #fff;
-            border: 1px solid #e6edf5;
-            border-radius: 15px;
-            padding: 18px 21px;
-            margin-bottom: 22px;
+            padding: 17px 20px;
+            margin-bottom: 21px;
+            border: 1px solid var(--ins-border);
+            border-radius: 14px;
+            background: var(--ins-card);
+            box-shadow: var(--ins-shadow);
         }
 
         .ins-year-label {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 13px;
         }
 
         .ins-year-icon {
-            width: 43px;
-            height: 43px;
-            background: #eff6ff;
-            color: #2563eb;
-            border-radius: 12px;
+            width: 45px;
+            height: 45px;
             display: flex;
             align-items: center;
             justify-content: center;
+            border-radius: 13px;
+            background: #edf4ff;
+            color: #2563eb;
             font-size: 20px;
         }
 
         .ins-year-label small {
             display: block;
-            font-size: 11px;
-            color: #94a3b8;
-            font-weight: 700;
+            color: var(--ins-muted);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .8px;
             margin-bottom: 4px;
         }
 
         .ins-year-label strong {
-            color: #1e293b;
-            font-size: 15px;
+            color: var(--ins-text);
+            font-size: 14px;
+            font-weight: 900;
         }
 
         .ins-year-status {
-            background: #ecfdf5;
-            color: #059669;
-            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
             padding: 7px 12px;
-            font-size: 11px;
-            font-weight: 800;
+            border-radius: 30px;
+            background: #eafaf2;
+            color: #07834d;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        /* ALERTES */
+
+        .ins-validation-alert {
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .ins-validation-alert ul {
+            padding-left: 20px;
         }
 
         /* LAYOUT */
 
         .ins-create-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 300px;
+            grid-template-columns: minmax(0, 1fr) 310px;
             gap: 22px;
             align-items: start;
         }
@@ -168,63 +254,66 @@
         .ins-create-main {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 19px;
+            min-width: 0;
         }
 
         /* CARTES */
 
-        .ins-create-card {
-            background: #fff;
-            border: 1px solid #e7edf4;
-            border-radius: 16px;
+        .ins-create-card,
+        .ins-summary-card {
+            background: var(--ins-card);
+            border: 1px solid var(--ins-border);
+            border-radius: 15px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, .03);
+            box-shadow: var(--ins-shadow);
         }
 
         .ins-create-card-header {
             display: flex;
             align-items: center;
             gap: 13px;
-            padding: 19px 22px;
-            border-bottom: 1px solid #edf1f6;
+            padding: 18px 21px;
+            border-bottom: 1px solid var(--ins-border);
+            background: var(--ins-soft);
         }
 
         .ins-create-section-icon {
             width: 43px;
             height: 43px;
-            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
             flex-shrink: 0;
+            border-radius: 12px;
+            font-size: 19px;
         }
 
         .ins-section-blue {
-            background: #eff6ff;
             color: #2563eb;
+            background: #eaf2ff;
         }
 
         .ins-section-purple {
-            background: #f5f3ff;
             color: #7c3aed;
+            background: #f2edff;
         }
 
         .ins-section-orange {
-            background: #fff7ed;
             color: #ea580c;
+            background: #fff2e7;
         }
 
         .ins-create-card-header h5 {
-            font-size: 15px;
-            font-weight: 800;
-            color: #1e293b;
+            color: var(--ins-text);
+            font-size: 14px;
+            font-weight: 900;
             margin: 0 0 4px;
         }
 
         .ins-create-card-header p {
-            font-size: 12px;
-            color: #94a3b8;
+            color: var(--ins-muted);
+            font-size: 11px;
             margin: 0;
         }
 
@@ -232,7 +321,7 @@
             padding: 22px;
         }
 
-        /* CHAMPS */
+        /* FORMULAIRE */
 
         .ins-create-grid {
             display: grid;
@@ -240,16 +329,20 @@
             gap: 18px;
         }
 
+        .ins-create-field {
+            min-width: 0;
+        }
+
         .ins-create-field.full {
-            grid-column: 1/-1;
+            grid-column: 1 / -1;
         }
 
         .ins-create-field label {
             display: block;
+            color: var(--ins-text);
+            font-size: 11px;
+            font-weight: 900;
             margin-bottom: 8px;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 800;
         }
 
         .ins-required {
@@ -260,12 +353,13 @@
         .ins-create-select,
         .ins-create-textarea {
             width: 100%;
-            border: 1px solid #dce4ed;
-            background: #fff;
-            color: #334155;
+            border: 1px solid var(--ins-input-border);
             border-radius: 10px;
+            background: var(--ins-input);
+            color: var(--ins-text);
             outline: none;
-            font-size: 13px;
+            font-family: inherit;
+            font-size: 12px;
             transition: .2s;
         }
 
@@ -276,16 +370,21 @@
         }
 
         .ins-create-textarea {
+            min-height: 115px;
             padding: 13px;
             resize: vertical;
-            min-height: 110px;
         }
 
         .ins-create-input:focus,
         .ins-create-select:focus,
         .ins-create-textarea:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .09);
+            border-color: var(--ins-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+        }
+
+        .ins-create-input[readonly] {
+            background: var(--ins-soft);
+            cursor: not-allowed;
         }
 
         .ins-create-input.is-invalid,
@@ -295,38 +394,42 @@
         }
 
         .ins-field-help {
-            font-size: 11px;
-            color: #94a3b8;
+            color: var(--ins-muted);
+            font-size: 10px;
             margin-top: 6px;
         }
 
         .ins-field-error {
-            font-size: 11px;
             color: #dc2626;
+            font-size: 11px;
+            font-weight: 700;
             margin-top: 6px;
         }
 
         /* NOTE */
 
         .ins-student-note {
-            background: #f8fafc;
-            border: 1px dashed #dbe4ee;
-            padding: 12px 14px;
-            border-radius: 10px;
-            margin-top: 14px;
             display: flex;
-            gap: 10px;
             align-items: flex-start;
-            font-size: 12px;
-            color: #64748b;
-            line-height: 1.6;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px dashed var(--ins-border);
+            border-radius: 10px;
+            background: var(--ins-soft);
+            color: var(--ins-muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .ins-student-note strong {
+            color: var(--ins-text);
         }
 
         /* TYPE AUTOMATIQUE */
 
         .ins-type-options {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr;
             gap: 12px;
         }
 
@@ -334,185 +437,35 @@
             position: relative;
         }
 
-        .ins-type-option input {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-
         .ins-type-option label {
             display: block;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 16px;
-            cursor: pointer;
-            transition: .2s;
             height: 100%;
+            padding: 15px;
             margin: 0;
-        }
-
-        .ins-type-option label:hover {
-            border-color: #93c5fd;
-            background: #f8fbff;
-        }
-
-        .ins-type-option input:checked+label {
-            border-color: #3b82f6;
-            background: #eff6ff;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, .07);
+            border: 1px solid var(--ins-border);
+            border-radius: 12px;
+            background: var(--ins-soft);
+            cursor: default;
         }
 
         .ins-type-option strong {
             display: block;
-            color: #334155;
+            color: var(--ins-text);
             font-size: 13px;
             margin-bottom: 5px;
         }
 
         .ins-type-option span {
+            color: var(--ins-muted);
             font-size: 11px;
-            color: #94a3b8;
             font-weight: 500;
         }
 
-        /* RÉCAPITULATIF */
-
-        .ins-create-summary {
-            position: sticky;
-            top: 20px;
-        }
-
-        .ins-summary-card {
-            background: #fff;
-            border: 1px solid #e7edf4;
-            border-radius: 16px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, .035);
-            overflow: hidden;
-        }
-
-        .ins-summary-header {
-            padding: 19px;
-            border-bottom: 1px solid #edf1f6;
-        }
-
-        .ins-summary-header h5 {
-            margin: 0;
-            color: #1e293b;
-            font-size: 15px;
-            font-weight: 800;
-        }
-
-        .ins-summary-header p {
-            margin: 5px 0 0;
-            color: #94a3b8;
-            font-size: 12px;
-        }
-
-        .ins-summary-body {
-            padding: 19px;
-        }
-
-        .ins-summary-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 16px;
-            font-size: 12px;
-        }
-
-        .ins-summary-row span {
-            color: #94a3b8;
-        }
-
-        .ins-summary-row strong {
-            color: #475569;
-            text-align: right;
-        }
-
-        .ins-summary-divider {
-            border: 0;
-            border-top: 1px dashed #e2e8f0;
-            margin: 17px 0;
-        }
-
-        .ins-summary-total {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            background: #f8fafc;
-            border-radius: 11px;
-            padding: 14px;
-        }
-
-        .ins-summary-total span {
-            color: #64748b;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .ins-summary-total strong {
-            font-size: 18px;
-            font-weight: 900;
-            color: #1e293b;
-        }
-
-        /* BOUTONS */
-
-        .ins-create-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .ins-submit-btn {
-            width: 100%;
-            min-height: 46px;
-            border: none;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: .2s;
-            box-shadow: 0 5px 13px rgba(37, 99, 235, .17);
-        }
-
-        .ins-submit-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 7px 18px rgba(37, 99, 235, .22);
-        }
-
-        .ins-submit-btn:disabled {
-            opacity: .5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .ins-cancel-btn {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 44px;
-            border: 1px solid #e2e8f0;
-            border-radius: 11px;
-            color: #64748b !important;
-            background: white;
-            text-decoration: none !important;
-            font-size: 13px;
-            font-weight: 700;
-            transition: .2s;
-        }
-
-        .ins-cancel-btn:hover {
-            background: #f8fafc;
-        }
-
-        .ins-validation-alert {
+        #type_inscription_auto {
+            padding: 15px;
+            border: 1px solid var(--ins-border);
             border-radius: 12px;
-            margin-bottom: 20px;
+            background: var(--ins-soft);
         }
 
         /* ÉLÈVE SÉLECTIONNÉ */
@@ -520,27 +473,29 @@
         .ins-selected-student {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding: 18px;
-            background: #f5f9ff;
-            border: 1px solid #dce9f8;
-            border-radius: 14px;
+            gap: 15px;
             flex-wrap: wrap;
+            padding: 17px;
+            border: 1px solid #dbe8fb;
+            border-radius: 13px;
+            background: #f4f8ff;
         }
 
         .ins-selected-avatar {
-            width: 65px;
-            height: 65px;
-            border-radius: 50%;
-            background: #dcecff;
-            color: #2469a8;
+            width: 61px;
+            height: 61px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 25px;
-            font-weight: 800;
-            overflow: hidden;
             flex-shrink: 0;
+            overflow: hidden;
+            border: 3px solid white;
+            border-radius: 50%;
+            background: #dcecff;
+            color: #2469a8;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, .1);
+            font-size: 23px;
+            font-weight: 900;
         }
 
         .ins-selected-avatar img {
@@ -551,141 +506,245 @@
 
         .ins-selected-info {
             flex: 1;
-            min-width: 150px;
+            min-width: 140px;
         }
 
         .ins-selected-info strong {
             display: block;
-            font-size: 16px;
-            color: #263445;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 900;
             margin-bottom: 5px;
         }
 
         .ins-selected-info span {
-            color: #718096;
-            font-size: 13px;
+            color: #64748b;
+            font-size: 11px;
         }
 
         .ins-change-student {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 15px;
             border: 0;
             border-radius: 10px;
-            padding: 11px 17px;
-            background: #2469a8;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: white;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 900;
             cursor: pointer;
             transition: .2s;
         }
 
         .ins-change-student:hover {
-            background: #18558e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 13px rgba(37, 99, 235, .2);
+        }
+
+        /* RÉCAPITULATIF */
+
+        .ins-create-summary {
+            position: sticky;
+            top: 20px;
+        }
+
+        .ins-summary-header {
+            padding: 19px;
+            border-bottom: 1px solid var(--ins-border);
+            background: var(--ins-soft);
+        }
+
+        .ins-summary-header h5 {
+            color: var(--ins-text);
+            font-size: 14px;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .ins-summary-header p {
+            color: var(--ins-muted);
+            font-size: 11px;
+            margin: 5px 0 0;
+        }
+
+        .ins-summary-body {
+            padding: 19px;
+        }
+
+        .ins-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 11px;
+        }
+
+        .ins-summary-row span {
+            color: var(--ins-muted);
+        }
+
+        .ins-summary-row strong {
+            color: var(--ins-text);
+            text-align: right;
+            font-weight: 900;
+            max-width: 60%;
+        }
+
+        .ins-summary-divider {
+            border: 0;
+            border-top: 1px dashed var(--ins-border);
+            margin: 17px 0;
+        }
+
+        .ins-summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            border: 1px solid var(--ins-border);
+            border-radius: 11px;
+            background: var(--ins-soft);
+        }
+
+        .ins-summary-total span {
+            color: var(--ins-muted);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .ins-summary-total strong {
+            color: var(--ins-text);
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        /* ACTIONS */
+
+        .ins-create-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 19px;
+        }
+
+        .ins-submit-btn {
+            width: 100%;
+            min-height: 46px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 14px rgba(37, 99, 235, .18);
+            transition: .2s;
+        }
+
+        .ins-submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, .25);
+        }
+
+        .ins-submit-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .ins-cancel-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 43px;
+            border: 1px solid var(--ins-border);
+            border-radius: 10px;
+            background: var(--ins-card);
+            color: var(--ins-muted) !important;
+            text-decoration: none !important;
+            font-size: 11px;
+            font-weight: 900;
+            transition: .2s;
+        }
+
+        .ins-cancel-btn:hover {
+            border-color: var(--ins-primary);
+            color: var(--ins-primary) !important;
         }
 
         /* MODALE */
 
         .ins-eleve-modal {
-            border: 0;
-            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 15px 50px rgba(0, 0, 0, .18);
+            border: 1px solid var(--ins-border);
+            border-radius: 17px;
+            background: var(--ins-card);
+            box-shadow: 0 20px 65px rgba(0, 0, 0, .2);
         }
 
         .ins-modal-header {
-            background: linear-gradient(120deg, #172f50, #2874b9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 21px 24px;
+            border: 0;
             color: white;
-            padding: 22px 25px;
+            background: linear-gradient(115deg, #0b1933, #17447f, #2563eb);
         }
 
         .ins-modal-header h5 {
-            font-weight: 800;
-            margin-bottom: 5px;
+            font-size: 15px;
+            font-weight: 900;
+            margin: 0 0 5px;
         }
 
         .ins-modal-header p {
+            color: rgba(255, 255, 255, .75);
+            font-size: 11px;
             margin: 0;
-            opacity: .8;
-            font-size: 13px;
         }
 
         .ins-eleve-modal .modal-body {
-            padding: 22px;
+            padding: 21px;
+            background: var(--ins-card);
         }
 
         .ins-modal-search {
             display: flex;
             align-items: center;
             gap: 12px;
-            border: 1px solid #dce3ec;
+            padding: 0 14px;
+            margin-bottom: 18px;
+            border: 1px solid var(--ins-input-border);
             border-radius: 11px;
-            padding: 0 15px;
-            margin-bottom: 20px;
-            background: #f8fafc;
+            background: var(--ins-soft);
+            transition: .2s;
+        }
+
+        .ins-modal-search:focus-within {
+            border-color: var(--ins-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
         }
 
         .ins-modal-search span {
-            font-size: 18px;
+            color: var(--ins-muted);
+            font-size: 17px;
         }
 
         .ins-modal-search input {
             width: 100%;
-            height: 47px;
+            height: 46px;
             border: 0;
             outline: none;
             background: transparent;
-            color: #263445;
+            color: var(--ins-text);
+            font-size: 12px;
         }
 
         .ins-eleve-table {
-            min-width: 850px;
-        }
-
-        .ins-eleve-table thead th {
-            background: #f1f5f9;
-            color: #536477;
-            font-size: 12px;
-            text-transform: uppercase;
-            white-space: nowrap;
-            padding: 14px 12px;
-        }
-
-        .ins-eleve-table tbody td {
-            padding: 12px;
-            border-bottom: 1px solid #edf0f4;
-            font-size: 13px;
-        }
-
-        .ins-eleve-row:hover {
-            background: #f5f9ff;
-        }
-
-        .ins-modal-avatar {
-            width: 43px;
-            height: 43px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid white;
-            box-shadow: 0 2px 7px rgba(0, 0, 0, .10);
-        }
-
-        .ins-modal-initial {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #dcecff;
-            color: #2469a8;
-            font-weight: 800;
-            font-size: 17px;
-        }
-
-        .ins-eleve-modal .modal-footer {
-            background: #f8fafc;
-            border-top: 1px solid #edf0f4;
-            padding: 15px 22px;
-        }
-
-        /* TABLEAU DE SÉLECTION */
-
-        #modalSelectionEleve .ins-eleve-table {
             width: 100%;
             min-width: 850px;
             border-collapse: separate;
@@ -693,144 +752,125 @@
             margin-bottom: 0;
         }
 
-        #modalSelectionEleve .ins-eleve-table thead th {
+        .ins-eleve-table thead th {
             padding: 13px 14px;
-            background: #f3f6fb;
-            color: #64748b;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
+            border: 0;
+            background: var(--ins-soft);
+            color: var(--ins-muted);
+            font-size: 10px;
+            font-weight: 900;
             letter-spacing: .5px;
-            border: none;
+            text-transform: uppercase;
             white-space: nowrap;
         }
 
-        #modalSelectionEleve .ins-eleve-row {
+        .ins-eleve-row {
             cursor: pointer;
-            background: #fff;
+            background: var(--ins-card);
             outline: 2px solid transparent;
             outline-offset: -2px;
-            transition: background .2s ease, outline-color .2s ease,
-                transform .2s ease, box-shadow .2s ease;
+            transition: .2s;
         }
 
-        #modalSelectionEleve .ins-eleve-row td {
-            padding: 13px 14px;
-            color: #334155;
-            font-size: 13px;
-            border-top: 1px solid #edf1f6;
-            border-bottom: 1px solid #edf1f6;
-            transition: background .2s ease;
+        .ins-eleve-row td {
+            padding: 12px 14px;
+            border-top: 1px solid var(--ins-border);
+            border-bottom: 1px solid var(--ins-border);
+            color: var(--ins-text);
+            font-size: 11px;
+            transition: .2s;
         }
 
-        #modalSelectionEleve .ins-eleve-row td:first-child {
-            border-left: 1px solid #edf1f6;
+        .ins-eleve-row td:first-child {
+            border-left: 1px solid var(--ins-border);
             border-radius: 10px 0 0 10px;
         }
 
-        #modalSelectionEleve .ins-eleve-row td:last-child {
-            border-right: 1px solid #edf1f6;
+        .ins-eleve-row td:last-child {
+            border-right: 1px solid var(--ins-border);
             border-radius: 0 10px 10px 0;
         }
 
-        #modalSelectionEleve .ins-eleve-row:hover {
-            background: #edf5ff;
+        .ins-eleve-row strong {
+            color: var(--ins-text);
+            font-weight: 900;
+        }
+
+        .ins-eleve-row:hover {
             outline-color: #4389d8;
+            background: #edf5ff;
             box-shadow: 0 4px 14px rgba(37, 99, 235, .10);
             transform: translateY(-1px);
         }
 
-        #modalSelectionEleve .ins-eleve-row:hover td {
+        .ins-eleve-row:hover td {
             background: #edf5ff;
             color: #174d83;
         }
 
-        #modalSelectionEleve .ins-eleve-row:focus {
-            outline: 2px solid #2874b9;
-            background: #edf5ff;
+        .ins-eleve-row:focus {
+            outline: 2px solid var(--ins-primary);
         }
 
-        #modalSelectionEleve .ins-modal-avatar {
-            width: 44px;
-            height: 44px;
+        .ins-modal-avatar {
+            width: 43px;
+            height: 43px;
+            display: block;
+            border: 2px solid white;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #fff;
             box-shadow: 0 2px 7px rgba(15, 23, 42, .12);
         }
 
-        #modalSelectionEleve .ins-modal-initial {
+        .ins-modal-initial {
             display: flex;
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg, #dbeafe, #bfdbfe);
             color: #1d4ed8;
-            font-size: 17px;
-            font-weight: 800;
+            font-size: 16px;
+            font-weight: 900;
         }
 
-        #modalSelectionEleve .ins-eleve-row strong {
-            color: #1e293b;
-            font-weight: 800;
+        .ins-eleve-modal .modal-footer {
+            padding: 14px 21px;
+            border-top: 1px solid var(--ins-border);
+            background: var(--ins-soft);
         }
 
-        #modalSelectionEleve .ins-modal-search {
-            border: 1px solid #dce5f0;
-            background: #f8fafc;
-            border-radius: 12px;
-            transition: border-color .2s, box-shadow .2s;
-        }
-
-        #modalSelectionEleve .ins-modal-search:focus-within {
-            border-color: #4389d8;
-            box-shadow: 0 0 0 3px rgba(67, 137, 216, .12);
+        .ins-eleve-modal .modal-footer .text-muted {
+            color: var(--ins-muted) !important;
+            font-size: 11px;
         }
 
         /* =========================================================
-                   MODE SOMBRE — ADAPTATION ULTRA PRO
-                   Les autres thèmes ne sont pas modifiés.
-                ========================================================= */
+           THÈME SOMBRE
+        ========================================================= */
 
         html[data-app-theme="dark"] .ins-create {
-            color: #e2e8f0;
-            --ins-bg: #182338;
+            --ins-bg: #101a2c;
+            --ins-card: #182338;
             --ins-border: #2b3a52;
-            --ins-text: #e2e8f0;
+            --ins-text: #e5edf8;
             --ins-muted: #94a3b8;
-            --ins-input-bg: #111c30;
-            --ins-input-border: #334155;
-            --ins-soft: #111c30;
+            --ins-soft: #1b2940;
+            --ins-input: #111c30;
+            --ins-input-border: #34445e;
+            --ins-shadow: 0 6px 20px rgba(0, 0, 0, .15);
         }
 
-        html[data-app-theme="dark"] .ins-create-header h2 {
-            color: #f1f5f9;
-        }
-
-        html[data-app-theme="dark"] .ins-create-header p {
-            color: #94a3b8;
+        html[data-app-theme="dark"] .ins-create-header h2,
+        html[data-app-theme="dark"] .ins-create-card-header h5,
+        html[data-app-theme="dark"] .ins-summary-header h5,
+        html[data-app-theme="dark"] .ins-summary-row strong,
+        html[data-app-theme="dark"] .ins-year-label strong {
+            color: #edf4ff;
         }
 
         html[data-app-theme="dark"] .ins-back-btn {
             background: #1b2940;
             border-color: #34445e;
-            color: #cbd5e1 !important;
-        }
-
-        html[data-app-theme="dark"] .ins-back-btn:hover {
-            background: #253650;
-            border-color: #47617f;
-        }
-
-        /* Banner remains blue, slightly richer contrast */
-        html[data-app-theme="dark"] .ins-create-banner {
-            box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
-        }
-
-        /* Year card */
-        html[data-app-theme="dark"] .ins-year-card {
-            background: #182338;
-            border-color: #2b3a52;
-            box-shadow: 0 5px 16px rgba(0, 0, 0, .12);
+            color: #dce6f4 !important;
         }
 
         html[data-app-theme="dark"] .ins-year-icon {
@@ -838,37 +878,9 @@
             color: #60a5fa;
         }
 
-        html[data-app-theme="dark"] .ins-year-label small {
-            color: #8294ad;
-        }
-
-        html[data-app-theme="dark"] .ins-year-label strong {
-            color: #e5edf8;
-        }
-
         html[data-app-theme="dark"] .ins-year-status {
             background: #15372f;
             color: #4ade80;
-        }
-
-        /* Main cards */
-        html[data-app-theme="dark"] .ins-create-card {
-            background: #182338;
-            border-color: #2b3a52;
-            box-shadow: 0 5px 18px rgba(0, 0, 0, .14);
-        }
-
-        html[data-app-theme="dark"] .ins-create-card-header {
-            border-bottom-color: #2b3a52;
-            background: #1b2940;
-        }
-
-        html[data-app-theme="dark"] .ins-create-card-header h5 {
-            color: #edf4ff;
-        }
-
-        html[data-app-theme="dark"] .ins-create-card-header p {
-            color: #8ea2bc;
         }
 
         html[data-app-theme="dark"] .ins-section-blue {
@@ -886,29 +898,16 @@
             color: #fdba74;
         }
 
-        /* Form fields */
-        html[data-app-theme="dark"] .ins-create-field label {
-            color: #cbd5e1;
-        }
-
         html[data-app-theme="dark"] .ins-create-input,
         html[data-app-theme="dark"] .ins-create-select,
         html[data-app-theme="dark"] .ins-create-textarea {
-            background: #111c30;
-            border-color: #33445e;
             color: #e2e8f0;
         }
 
         html[data-app-theme="dark"] .ins-create-input::placeholder,
-        html[data-app-theme="dark"] .ins-create-textarea::placeholder {
+        html[data-app-theme="dark"] .ins-create-textarea::placeholder,
+        html[data-app-theme="dark"] .ins-modal-search input::placeholder {
             color: #71839c;
-        }
-
-        html[data-app-theme="dark"] .ins-create-input:focus,
-        html[data-app-theme="dark"] .ins-create-select:focus,
-        html[data-app-theme="dark"] .ins-create-textarea:focus {
-            border-color: #60a5fa;
-            box-shadow: 0 0 0 3px rgba(96, 165, 250, .12);
         }
 
         html[data-app-theme="dark"] .ins-create-input[readonly] {
@@ -921,15 +920,6 @@
             color: #e2e8f0;
         }
 
-        html[data-app-theme="dark"] .ins-field-help {
-            color: #8294ad;
-        }
-
-        html[data-app-theme="dark"] .ins-field-error {
-            color: #f87171;
-        }
-
-        /* Notes */
         html[data-app-theme="dark"] .ins-student-note {
             background: #1b2940;
             border-color: #34445e;
@@ -940,7 +930,6 @@
             color: #dce8f8;
         }
 
-        /* Selected student */
         html[data-app-theme="dark"] .ins-selected-student {
             background: #1b2b43;
             border-color: #334b69;
@@ -949,6 +938,7 @@
         html[data-app-theme="dark"] .ins-selected-avatar {
             background: #254264;
             color: #93c5fd;
+            border-color: #34445e;
         }
 
         html[data-app-theme="dark"] .ins-selected-info strong {
@@ -959,21 +949,9 @@
             color: #95a9c3;
         }
 
-        html[data-app-theme="dark"] .ins-change-student {
-            background: #2563a6;
-            color: #fff;
-        }
-
-        html[data-app-theme="dark"] .ins-change-student:hover {
-            background: #347dc2;
-        }
-
-        /* Type automatique */
         html[data-app-theme="dark"] #type_inscription_auto {
             background: #1b2940;
-            border: 1px solid #34445e;
-            border-radius: 12px;
-            padding: 16px;
+            border-color: #34445e;
         }
 
         html[data-app-theme="dark"] #type_inscription_titre {
@@ -984,63 +962,17 @@
             color: #95a9c3;
         }
 
-        /* Summary */
-        html[data-app-theme="dark"] .ins-summary-card {
-            background: #182338;
-            border-color: #2b3a52;
-            box-shadow: 0 5px 18px rgba(0, 0, 0, .14);
-        }
-
-        html[data-app-theme="dark"] .ins-summary-header {
-            background: #1b2940;
-            border-bottom-color: #2b3a52;
-        }
-
-        html[data-app-theme="dark"] .ins-summary-header h5 {
-            color: #edf4ff;
-        }
-
-        html[data-app-theme="dark"] .ins-summary-header p {
-            color: #8ea2bc;
-        }
-
-        html[data-app-theme="dark"] .ins-summary-row span {
-            color: #8ea2bc;
-        }
-
-        html[data-app-theme="dark"] .ins-summary-row strong {
-            color: #dce6f4;
-        }
-
-        html[data-app-theme="dark"] .ins-summary-divider {
-            border-top-color: #34445e;
-        }
-
         html[data-app-theme="dark"] .ins-summary-total {
             background: #111c30;
-            border: 1px solid #2b3a52;
+            border-color: #2b3a52;
         }
 
-        html[data-app-theme="dark"] .ins-summary-total span {
-            color: #94a3b8;
-        }
-
-        html[data-app-theme="dark"] .ins-summary-total strong {
-            color: #f1f5f9;
-        }
-
-        /* Cancel */
         html[data-app-theme="dark"] .ins-cancel-btn {
             background: #1b2940;
             border-color: #34445e;
             color: #aebed2 !important;
         }
 
-        html[data-app-theme="dark"] .ins-cancel-btn:hover {
-            background: #253650;
-        }
-
-        /* Alerts */
         html[data-app-theme="dark"] .ins-validation-alert {
             background: #3b202b;
             border-color: #713343;
@@ -1059,15 +991,9 @@
             color: #fecdd3;
         }
 
-        /* Modal dark */
         html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-modal {
             background: #182338;
-            border: 1px solid #2b3a52;
-            box-shadow: 0 20px 65px rgba(0, 0, 0, .45);
-        }
-
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-modal-header {
-            border-bottom-color: #2b3a52;
+            border-color: #2b3a52;
         }
 
         html[data-app-theme="dark"] #modalSelectionEleve .modal-body {
@@ -1079,20 +1005,8 @@
             border-color: #33445e;
         }
 
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-modal-search span {
-            color: #94a3b8;
-        }
-
         html[data-app-theme="dark"] #modalSelectionEleve .ins-modal-search input {
             color: #e2e8f0;
-        }
-
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-modal-search input::placeholder {
-            color: #71839c;
-        }
-
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-table {
-            color: #cbd5e1;
         }
 
         html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-table thead th {
@@ -1107,41 +1021,21 @@
         html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row td {
             background: #182338;
             color: #cbd5e1;
-            border-top-color: #2b3a52;
-            border-bottom-color: #2b3a52;
-        }
-
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row td:first-child {
-            border-left-color: #2b3a52;
-        }
-
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row td:last-child {
-            border-right-color: #2b3a52;
+            border-color: #2b3a52;
         }
 
         html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row strong {
             color: #e5edf8;
         }
 
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row:hover {
-            background: #233651;
-            outline-color: #60a5fa;
-            box-shadow: 0 4px 14px rgba(59, 130, 246, .15);
-        }
-
+        html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row:hover,
         html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row:hover td {
             background: #233651;
             color: #dbeafe;
         }
 
-        html[data-app-theme="dark"] #modalSelectionEleve .ins-eleve-row:focus {
-            outline-color: #60a5fa;
-            background: #233651;
-        }
-
         html[data-app-theme="dark"] #modalSelectionEleve .ins-modal-avatar {
             border-color: #34445e;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
         }
 
         html[data-app-theme="dark"] #modalSelectionEleve .ins-modal-initial {
@@ -1164,27 +1058,146 @@
             color: #dbeafe;
         }
 
-        html[data-app-theme="dark"] #modalSelectionEleve .modal-footer {
+        /* =========================================================
+           ULTRA PRO
+        ========================================================= */
+
+        html[data-app-theme="ultra-pro"] .ins-create {
+            --ins-bg: #0b1220;
+            --ins-card: #151f32;
+            --ins-border: #293951;
+            --ins-text: #eaf0fa;
+            --ins-muted: #91a2bb;
+            --ins-soft: #1b2940;
+            --ins-input: #101a2b;
+            --ins-input-border: #34465f;
+            --ins-shadow: 0 8px 28px rgba(0, 0, 0, .2);
+        }
+
+        html[data-app-theme="ultra-pro"] .ins-create-header h2,
+        html[data-app-theme="ultra-pro"] .ins-create-card-header h5,
+        html[data-app-theme="ultra-pro"] .ins-summary-header h5,
+        html[data-app-theme="ultra-pro"] .ins-summary-row strong {
+            color: #edf4ff;
+        }
+
+        html[data-app-theme="ultra-pro"] .ins-create-card-header,
+        html[data-app-theme="ultra-pro"] .ins-summary-header {
             background: #1b2940;
-            border-top-color: #2b3a52;
         }
 
-        html[data-app-theme="dark"] #modalSelectionEleve .modal-footer .text-muted {
-            color: #94a3b8 !important;
+        html[data-app-theme="ultra-pro"] .ins-selected-student {
+            background: #1b2b43;
+            border-color: #334b69;
         }
 
-        /* Close button */
-        html[data-app-theme="dark"] #modalSelectionEleve .btn-close {
-            opacity: .85;
+        html[data-app-theme="ultra-pro"] .ins-selected-info strong {
+            color: #e6eef9;
         }
 
-        /* Modal backdrop */
-        html[data-app-theme="dark"] .modal-backdrop.show {
-            opacity: .72;
+        html[data-app-theme="ultra-pro"] .ins-student-note {
+            background: #1b2940;
+            border-color: #34445e;
+            color: #a7b7cc;
         }
 
-        /* Responsive */
-        @media (max-width:1100px) {
+        html[data-app-theme="ultra-pro"] .ins-student-note strong {
+            color: #e5edf8;
+        }
+
+        html[data-app-theme="ultra-pro"] .ins-summary-total {
+            background: #101a2b;
+            border-color: #293951;
+        }
+
+        html[data-app-theme="ultra-pro"] .ins-cancel-btn {
+            background: #1b2940;
+            border-color: #34445e;
+        }
+
+        html[data-app-theme="ultra-pro"] #type_inscription_auto {
+            background: #1b2940;
+            border-color: #34445e;
+        }
+
+        /* =========================================================
+           ÉMERAUDE
+        ========================================================= */
+
+        html[data-app-theme="emerald"] .ins-create {
+            --ins-primary: #059669;
+            --ins-primary-dark: #047857;
+        }
+
+        html[data-app-theme="emerald"] .ins-create-eyebrow {
+            color: #059669;
+        }
+
+        html[data-app-theme="emerald"] .ins-create-banner {
+            background: linear-gradient(115deg, #064e3b, #047857, #10b981);
+        }
+
+        html[data-app-theme="emerald"] .ins-back-btn:hover,
+        html[data-app-theme="emerald"] .ins-create-field input:focus,
+        html[data-app-theme="emerald"] .ins-create-field select:focus,
+        html[data-app-theme="emerald"] .ins-create-field textarea:focus {
+            border-color: #10b981;
+        }
+
+        html[data-app-theme="emerald"] .ins-submit-btn,
+        html[data-app-theme="emerald"] .ins-change-student {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+
+        html[data-app-theme="emerald"] .ins-change-student:hover {
+            background: #047857;
+        }
+
+        html[data-app-theme="emerald"] .ins-modal-header {
+            background: linear-gradient(115deg, #064e3b, #047857, #10b981);
+        }
+
+        /* =========================================================
+           CRÈME PRESTIGE
+        ========================================================= */
+
+        html[data-app-theme="warm"] .ins-create {
+            --ins-bg: #f7f3eb;
+            --ins-card: #fffdf8;
+            --ins-border: #e9dfce;
+            --ins-text: #3d3428;
+            --ins-muted: #8d806e;
+            --ins-soft: #f8f4ec;
+            --ins-input: #fffdf8;
+            --ins-input-border: #e4d9c8;
+            --ins-shadow: 0 8px 25px rgba(87, 65, 36, .055);
+        }
+
+        html[data-app-theme="warm"] .ins-create-eyebrow {
+            color: #9a6b25;
+        }
+
+        html[data-app-theme="warm"] .ins-create-banner {
+            background: linear-gradient(115deg, #332719, #6b4b28, #9a713d);
+        }
+
+        html[data-app-theme="warm"] .ins-year-icon {
+            background: #f5ead6;
+            color: #946522;
+        }
+
+        html[data-app-theme="warm"] .ins-submit-btn,
+        html[data-app-theme="warm"] .ins-change-student {
+            background: linear-gradient(135deg, #a87935, #805923);
+        }
+
+        html[data-app-theme="warm"] .ins-modal-header {
+            background: linear-gradient(115deg, #332719, #6b4b28, #9a713d);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
             .ins-create-layout {
                 grid-template-columns: 1fr;
             }
@@ -1194,17 +1207,17 @@
             }
         }
 
-        @media (max-width:650px) {
+        @media (max-width: 768px) {
             .ins-create {
-                padding: 12px;
+                padding: 15px;
             }
 
             .ins-create-header h2 {
-                font-size: 22px;
+                font-size: 23px;
             }
 
             .ins-create-banner {
-                padding: 17px;
+                padding: 19px;
             }
 
             .ins-create-card-header,
@@ -1220,10 +1233,6 @@
                 grid-column: auto;
             }
 
-            .ins-type-options {
-                grid-template-columns: 1fr;
-            }
-
             .ins-selected-student {
                 align-items: flex-start;
             }
@@ -1235,15 +1244,52 @@
             .ins-eleve-modal .modal-body {
                 padding: 13px;
             }
-        }
 
-        @media (max-width:768px) {
             #modalSelectionEleve .ins-eleve-table {
                 min-width: 850px;
             }
+        }
 
-            #modalSelectionEleve .ins-eleve-row td {
-                padding: 10px;
+        @media (max-width: 520px) {
+            .ins-create {
+                padding: 11px;
+            }
+
+            .ins-create-header h2 {
+                font-size: 21px;
+            }
+
+            .ins-back-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .ins-create-banner {
+                align-items: flex-start;
+                gap: 12px;
+                padding: 16px;
+            }
+
+            .ins-create-banner-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 21px;
+            }
+
+            .ins-create-banner h4 {
+                font-size: 14px;
+            }
+
+            .ins-create-banner p {
+                font-size: 11px;
+            }
+
+            .ins-year-card {
+                padding: 14px;
+            }
+
+            .ins-summary-body {
+                padding: 15px;
             }
         }
     </style>
@@ -1253,19 +1299,24 @@
         {{-- HEADER --}}
         <div class="ins-create-header">
             <div>
+                <div class="ins-create-eyebrow">GESTION SCOLAIRE</div>
                 <h2>🎓 Nouvelle inscription</h2>
                 <p>Création d'un dossier administratif et affectation scolaire d'un élève.</p>
             </div>
 
             <a href="{{ route('inscriptions.index') }}" class="ins-back-btn">
-                ← Retour à la liste
+                <i class="bi bi-arrow-left"></i>
+                Retour à la liste
             </a>
         </div>
 
-        {{-- BANNER --}}
+        {{-- HERO --}}
         <div class="ins-create-banner">
-            <div class="ins-create-banner-icon">🎓</div>
-            <div>
+            <div class="ins-create-banner-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+            <div class="ins-create-banner-content">
                 <h4>Bienvenue dans le formulaire d'inscription</h4>
                 <p>
                     Sélectionnez un élève existant et renseignez les informations
@@ -1277,7 +1328,10 @@
         {{-- ANNÉE SCOLAIRE ACTIVE --}}
         <div class="ins-year-card">
             <div class="ins-year-label">
-                <div class="ins-year-icon">📅</div>
+                <div class="ins-year-icon">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+
                 <div>
                     <small>ANNÉE SCOLAIRE ACTIVE</small>
                     <strong>{{ $anneeScolaire->nom ?? 'Aucune année scolaire active' }}</strong>
@@ -1285,7 +1339,10 @@
             </div>
 
             @if ($anneeScolaire)
-                <span class="ins-year-status">● Année active</span>
+                <span class="ins-year-status">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Année active
+                </span>
             @else
                 <span class="badge bg-danger">Aucune année active</span>
             @endif
@@ -1294,7 +1351,11 @@
         {{-- ERREURS --}}
         @if ($errors->any())
             <div class="alert alert-danger ins-validation-alert">
-                <strong>⚠️ Vérifiez les informations du formulaire.</strong>
+                <strong>
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    Vérifiez les informations du formulaire.
+                </strong>
+
                 <ul class="mb-0 mt-2">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -1312,10 +1373,14 @@
                 {{-- COLONNE PRINCIPALE --}}
                 <div class="ins-create-main">
 
-                    {{-- 1. ÉLÈVE --}}
+                    {{-- 1. IDENTIFICATION DE L'ÉLÈVE --}}
                     <div class="ins-create-card">
+
                         <div class="ins-create-card-header">
-                            <div class="ins-create-section-icon ins-section-blue">👤</div>
+                            <div class="ins-create-section-icon ins-section-blue">
+                                <i class="bi bi-person-vcard-fill"></i>
+                            </div>
+
                             <div>
                                 <h5>Identification de l'élève</h5>
                                 <p>Recherchez et sélectionnez l'élève à inscrire.</p>
@@ -1323,20 +1388,28 @@
                         </div>
 
                         <div class="ins-create-card-body">
+
                             <input type="hidden" name="eleve_id" id="eleve_id" value="{{ old('eleve_id') }}">
 
                             <div id="eleveSelectionne" class="ins-selected-student">
-                                <div class="ins-selected-avatar" id="eleveAvatar">👨‍🎓</div>
+
+                                <div class="ins-selected-avatar" id="eleveAvatar">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
 
                                 <div class="ins-selected-info">
                                     <strong id="eleveNomAffiche">Aucun élève sélectionné</strong>
-                                    <span id="eleveMatriculeAffiche">Veuillez choisir un élève dans la liste.</span>
+                                    <span id="eleveMatriculeAffiche">
+                                        Veuillez choisir un élève dans la liste.
+                                    </span>
                                 </div>
 
                                 <button type="button" class="ins-change-student" data-bs-toggle="modal"
                                     data-bs-target="#modalSelectionEleve">
-                                    👥 Choisir un élève
+                                    <i class="bi bi-people-fill"></i>
+                                    Choisir un élève
                                 </button>
+
                             </div>
 
                             @error('eleve_id')
@@ -1344,37 +1417,52 @@
                             @enderror
 
                             <div class="ins-student-note mt-3">
-                                <span>ℹ️</span>
+                                <i class="bi bi-info-circle-fill"></i>
                                 <div>
                                     Cette opération crée une inscription pour un élève existant.
                                     Elle ne crée pas de nouvelle fiche élève et ne modifie pas son matricule.
                                 </div>
                             </div>
+
                         </div>
                     </div>
 
                     {{-- POPUP DE SÉLECTION DES ÉLÈVES --}}
                     <div class="modal fade" id="modalSelectionEleve" tabindex="-1" aria-hidden="true">
+
                         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+
                             <div class="modal-content ins-eleve-modal">
+
                                 <div class="modal-header ins-modal-header">
+
                                     <div>
-                                        <h5 class="modal-title">🎓 Sélectionner un élève</h5>
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-mortarboard-fill me-1"></i>
+                                            Sélectionner un élève
+                                        </h5>
+
                                         <p>Recherchez l'élève concerné par cette inscription.</p>
                                     </div>
-                                    <button type="button" class="btn-close btn-close-white"
-                                        data-bs-dismiss="modal"></button>
+
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                        aria-label="Fermer"></button>
+
                                 </div>
 
                                 <div class="modal-body">
+
                                     <div class="ins-modal-search">
-                                        <span>🔍</span>
+                                        <i class="bi bi-search"></i>
+
                                         <input type="text" id="rechercheEleveModal"
                                             placeholder="Rechercher par nom, prénom ou matricule...">
                                     </div>
 
                                     <div class="table-responsive">
+
                                         <table class="table align-middle ins-eleve-table">
+
                                             <thead>
                                                 <tr>
                                                     <th>Photo</th>
@@ -1388,6 +1476,7 @@
                                             </thead>
 
                                             <tbody id="listeElevesModal">
+
                                                 @foreach ($eleves as $eleve)
                                                     <tr class="ins-eleve-row" role="button" tabindex="0"
                                                         data-id="{{ $eleve->id }}" data-nom="{{ $eleve->nom }}"
@@ -1408,7 +1497,10 @@
                                                             @endif
                                                         </td>
 
-                                                        <td><strong>{{ $eleve->nom }}</strong></td>
+                                                        <td>
+                                                            <strong>{{ $eleve->nom }}</strong>
+                                                        </td>
+
                                                         <td>{{ $eleve->prenom }}</td>
 
                                                         <td>
@@ -1430,32 +1522,42 @@
                                                                 {{ $eleve->matricule }}
                                                             </span>
                                                         </td>
+
                                                     </tr>
                                                 @endforeach
 
                                                 <tr id="aucunEleveTrouve" style="display:none;">
                                                     <td colspan="7" class="text-center text-muted py-4">
+                                                        <i class="bi bi-search me-1"></i>
                                                         Aucun élève correspondant à votre recherche.
                                                     </td>
                                                 </tr>
+
                                             </tbody>
                                         </table>
+
                                     </div>
                                 </div>
 
                                 <div class="modal-footer">
                                     <span class="text-muted me-auto">
+                                        <i class="bi bi-people me-1"></i>
                                         {{ count($eleves) }} élève(s) disponible(s)
                                     </span>
                                 </div>
+
                             </div>
                         </div>
                     </div>
 
                     {{-- 2. AFFECTATION SCOLAIRE --}}
                     <div class="ins-create-card">
+
                         <div class="ins-create-card-header">
-                            <div class="ins-create-section-icon ins-section-purple">📚</div>
+                            <div class="ins-create-section-icon ins-section-purple">
+                                <i class="bi bi-journal-bookmark-fill"></i>
+                            </div>
+
                             <div>
                                 <h5>Affectation scolaire</h5>
                                 <p>Définissez la classe et les informations de l'inscription.</p>
@@ -1463,20 +1565,28 @@
                         </div>
 
                         <div class="ins-create-card-body">
+
                             <div class="ins-create-grid">
 
                                 {{-- ANNÉE SCOLAIRE --}}
                                 <div class="ins-create-field full">
-                                    <label>Année scolaire <span class="ins-required">*</span></label>
+
+                                    <label>
+                                        Année scolaire
+                                        <span class="ins-required">*</span>
+                                    </label>
 
                                     @if ($anneeScolaire)
                                         <input type="hidden" name="annee_scolaire_id"
                                             value="{{ old('annee_scolaire_id', $anneeScolaire->id) }}">
+
                                         <input type="text" class="ins-create-input" value="{{ $anneeScolaire->nom }}"
                                             readonly>
                                     @else
                                         <input type="hidden" name="annee_scolaire_id" value="">
+
                                         <div class="alert alert-warning mb-0">
+                                            <i class="bi bi-exclamation-triangle me-1"></i>
                                             Vous devez activer une année scolaire avant de créer une inscription.
                                         </div>
                                     @endif
@@ -1484,34 +1594,43 @@
                                     @error('annee_scolaire_id')
                                         <div class="ins-field-error">{{ $message }}</div>
                                     @enderror
+
                                 </div>
 
                                 {{-- CLASSE --}}
                                 <div class="ins-create-field">
+
                                     <label for="classe_id">
-                                        Classe attribuée <span class="ins-required">*</span>
+                                        Classe attribuée
+                                        <span class="ins-required">*</span>
                                     </label>
 
                                     <select name="classe_id" id="classe_id"
                                         class="ins-create-select @error('classe_id') is-invalid @enderror" required>
+
                                         <option value="">-- Choisir une classe --</option>
+
                                         @foreach ($classes as $classe)
                                             <option value="{{ $classe->id }}"
                                                 {{ old('classe_id') == $classe->id ? 'selected' : '' }}>
                                                 {{ $classe->nom }}
                                             </option>
                                         @endforeach
+
                                     </select>
 
                                     @error('classe_id')
                                         <div class="ins-field-error">{{ $message }}</div>
                                     @enderror
+
                                 </div>
 
                                 {{-- DATE --}}
                                 <div class="ins-create-field">
+
                                     <label for="date_inscription">
-                                        Date d'inscription <span class="ins-required">*</span>
+                                        Date d'inscription
+                                        <span class="ins-required">*</span>
                                     </label>
 
                                     <input type="date" name="date_inscription" id="date_inscription"
@@ -1521,33 +1640,51 @@
                                     @error('date_inscription')
                                         <div class="ins-field-error">{{ $message }}</div>
                                     @enderror
+
                                 </div>
 
                                 {{-- TYPE AUTOMATIQUE --}}
                                 <div class="ins-create-field full">
+
                                     <label>Type d'inscription</label>
 
                                     <div class="ins-type-options">
+
                                         <div class="ins-type-option" id="type_inscription_auto">
+
                                             <div class="ins-type-badge">
-                                                <strong id="type_inscription_titre">👤 Sélectionnez un élève</strong>
+
+                                                <strong id="type_inscription_titre">
+                                                    <i class="bi bi-person-fill me-1"></i>
+                                                    Sélectionnez un élève
+                                                </strong>
+
                                                 <span id="type_inscription_description">
                                                     Le type d'inscription sera déterminé automatiquement.
                                                 </span>
+
                                             </div>
+
                                         </div>
+
                                     </div>
 
                                     <input type="hidden" name="type" value="">
+
                                 </div>
+
                             </div>
                         </div>
                     </div>
 
-                    {{-- 3. FRAIS ET OBSERVATIONS --}}
+                    {{-- 3. INFORMATIONS ADMINISTRATIVES --}}
                     <div class="ins-create-card">
+
                         <div class="ins-create-card-header">
-                            <div class="ins-create-section-icon ins-section-orange">💰</div>
+                            <div class="ins-create-section-icon ins-section-orange">
+                                <i class="bi bi-clipboard-data-fill"></i>
+                            </div>
+
                             <div>
                                 <h5>Informations administratives</h5>
                                 <p>Ajoutez les remarques éventuelles concernant cette inscription.</p>
@@ -1555,11 +1692,14 @@
                         </div>
 
                         <div class="ins-create-card-body">
+
                             <div class="ins-create-grid">
 
-                                {{-- OBSERVATIONS --}}
                                 <div class="ins-create-field full">
-                                    <label for="observations">Observations administratives</label>
+
+                                    <label for="observations">
+                                        Observations administratives
+                                    </label>
 
                                     <textarea name="observations" id="observations"
                                         class="ins-create-textarea @error('observations') is-invalid @enderror" rows="4"
@@ -1568,7 +1708,9 @@
                                     @error('observations')
                                         <div class="ins-field-error">{{ $message }}</div>
                                     @enderror
+
                                 </div>
+
                             </div>
                         </div>
                     </div>
@@ -1577,13 +1719,20 @@
 
                 {{-- COLONNE RÉCAPITULATIF --}}
                 <div class="ins-create-summary">
+
                     <div class="ins-summary-card">
+
                         <div class="ins-summary-header">
-                            <h5>📋 Récapitulatif</h5>
+                            <h5>
+                                <i class="bi bi-clipboard-check me-1"></i>
+                                Récapitulatif
+                            </h5>
+
                             <p>Résumé du dossier à enregistrer.</p>
                         </div>
 
                         <div class="ins-summary-body">
+
                             <div class="ins-summary-row">
                                 <span>Année scolaire</span>
                                 <strong>{{ $anneeScolaire->nom ?? 'Non définie' }}</strong>
@@ -1607,7 +1756,7 @@
                             <hr class="ins-summary-divider">
 
                             <div class="ins-student-note">
-                                <span>💰</span>
+                                <i class="bi bi-cash-coin"></i>
                                 <div>
                                     Les frais d'inscription ou de réinscription seront
                                     générés automatiquement après la validation du dossier,
@@ -1617,30 +1766,37 @@
 
                             {{-- ACTIONS --}}
                             <div class="ins-create-actions">
+
                                 <button type="submit" class="ins-submit-btn" {{ !$anneeScolaire ? 'disabled' : '' }}>
-                                    ✓ Enregistrer l'inscription
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                    Enregistrer l'inscription
                                 </button>
 
                                 <a href="{{ route('inscriptions.index') }}" class="ins-cancel-btn">
+                                    <i class="bi bi-x-circle me-1"></i>
                                     Annuler
                                 </a>
+
                             </div>
+
                         </div>
                     </div>
 
                     {{-- INFORMATION --}}
                     <div class="ins-student-note mt-3">
-                        <span>🔐</span>
+                        <i class="bi bi-shield-lock-fill"></i>
                         <div>
                             Le dossier sera enregistré avec le statut
                             <strong>En attente</strong>.
                             Il devra être validé ultérieurement.
                         </div>
                     </div>
+
                 </div>
 
             </div>
         </form>
+
     </div>
 
     <script>
@@ -1669,6 +1825,8 @@
 
             // 3. RÉSUMÉ CLASSE
             function updateClasse() {
+                if (!classeSelect) return;
+
                 const option = classeSelect.options[classeSelect.selectedIndex];
 
                 summaryClasse.textContent =
@@ -1677,62 +1835,89 @@
 
             // 4. RÉSUMÉ DATE
             function updateDate() {
-                if (!dateInput.value) {
+                if (!dateInput || !dateInput.value) {
                     summaryDate.textContent = 'Non définie';
                     return;
                 }
 
                 const parts = dateInput.value.split('-');
+
                 summaryDate.textContent =
-                    parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : dateInput.value;
+                    parts.length === 3 ?
+                    parts[2] + '/' + parts[1] + '/' + parts[0] :
+                    dateInput.value;
             }
 
-            // 6. TYPE D'INSCRIPTION AUTOMATIQUE
+            // 5. TYPE D'INSCRIPTION AUTOMATIQUE
             function actualiserTypeInscription(dejaInscrit) {
+
                 if (dejaInscrit) {
-                    if (typeTitre) typeTitre.textContent = '🔄 Réinscription';
+
+                    if (typeTitre) {
+                        typeTitre.innerHTML =
+                            '<i class="bi bi-arrow-repeat me-1"></i> Réinscription';
+                    }
 
                     if (typeDescription) {
                         typeDescription.textContent =
                             'Cet élève possède déjà un historique dans l’établissement.';
                     }
 
-                    if (summaryType) summaryType.textContent = 'Réinscription';
+                    if (summaryType) {
+                        summaryType.textContent = 'Réinscription';
+                    }
+
                 } else {
-                    if (typeTitre) typeTitre.textContent = '🆕 Nouvelle inscription';
+
+                    if (typeTitre) {
+                        typeTitre.innerHTML =
+                            '<i class="bi bi-person-plus-fill me-1"></i> Nouvelle inscription';
+                    }
 
                     if (typeDescription) {
                         typeDescription.textContent =
                             'Cet élève sera inscrit pour la première fois dans l’établissement.';
                     }
 
-                    if (summaryType) summaryType.textContent = 'Nouvelle inscription';
+                    if (summaryType) {
+                        summaryType.textContent = 'Nouvelle inscription';
+                    }
                 }
             }
 
-            // 7. RECHERCHE POPUP
+            // 6. RECHERCHE DANS LA POPUP
             if (recherche) {
+
                 recherche.addEventListener('input', function() {
+
                     const terme = this.value.toLowerCase().trim();
                     let nombreVisible = 0;
 
                     lignes.forEach(function(ligne) {
+
                         const contenu = ligne.dataset.recherche || '';
                         const correspond = contenu.includes(terme);
 
                         ligne.style.display = correspond ? '' : 'none';
-                        if (correspond) nombreVisible++;
+
+                        if (correspond) {
+                            nombreVisible++;
+                        }
                     });
 
                     if (aucunResultat) {
-                        aucunResultat.style.display = nombreVisible === 0 ? '' : 'none';
+                        aucunResultat.style.display =
+                            nombreVisible === 0 ? '' : 'none';
                     }
                 });
             }
 
-            // 8. SÉLECTION ÉLÈVE ET FERMETURE IMMÉDIATE
+            // 7. FERMETURE POPUP
             function fermerPopupEleve() {
+
                 const modalElement = document.getElementById('modalSelectionEleve');
+
+                if (!modalElement) return;
 
                 modalElement.classList.remove('show');
                 modalElement.style.display = 'none';
@@ -1748,7 +1933,9 @@
                 });
             }
 
+            // 8. SÉLECTION ÉLÈVE
             function selectionnerEleve(ligne) {
+
                 const id = ligne.dataset.id;
                 const nom = ligne.dataset.nom;
                 const prenom = ligne.dataset.prenom;
@@ -1757,17 +1944,23 @@
                 const dejaInscrit = ligne.dataset.dejaInscrit;
 
                 champEleve.value = id;
+
                 nomAffiche.textContent = nom + ' ' + prenom;
                 matriculeAffiche.textContent = 'Matricule : ' + matricule;
 
                 avatar.innerHTML = '';
 
                 if (photo) {
+
                     const image = document.createElement('img');
+
                     image.src = photo;
                     image.alt = 'Photo de ' + prenom;
+
                     avatar.appendChild(image);
+
                 } else {
+
                     avatar.textContent = prenom.charAt(0).toUpperCase();
                 }
 
@@ -1776,24 +1969,29 @@
                 fermerPopupEleve();
             }
 
-            // Clic sur toute la ligne
+            // 9. CLIC SUR TOUTE LA LIGNE
             lignes.forEach(function(ligne) {
+
                 ligne.addEventListener('click', function() {
                     selectionnerEleve(this);
                 });
 
                 // Entrée ou espace au clavier
                 ligne.addEventListener('keydown', function(event) {
+
                     if (event.key === 'Enter' || event.key === ' ') {
+
                         event.preventDefault();
                         selectionnerEleve(this);
                     }
                 });
             });
 
-            // 9. RÉINITIALISER RECHERCHE À L'OUVERTURE
+            // 10. RÉINITIALISER LA RECHERCHE À L'OUVERTURE
             if (modal) {
+
                 modal.addEventListener('show.bs.modal', function() {
+
                     recherche.value = '';
 
                     lignes.forEach(function(ligne) {
@@ -1810,10 +2008,11 @@
                 });
             }
 
-            // 10. RESTAURER L'ÉLÈVE APRÈS ERREUR
+            // 11. RESTAURER L'ÉLÈVE APRÈS ERREUR
             const ancienEleveId = champEleve.value;
 
             if (ancienEleveId) {
+
                 const ligneExistante = Array.from(lignes).find(function(ligne) {
                     return ligne.dataset.id === ancienEleveId;
                 });
@@ -1823,13 +2022,19 @@
                 }
             }
 
-            // 11. ÉVÉNEMENTS RÉCAPITULATIF
-            classeSelect.addEventListener('change', updateClasse);
-            dateInput.addEventListener('change', updateDate);
+            // 12. ÉVÉNEMENTS DU RÉCAPITULATIF
+            if (classeSelect) {
+                classeSelect.addEventListener('change', updateClasse);
+            }
+
+            if (dateInput) {
+                dateInput.addEventListener('change', updateDate);
+            }
 
             // INITIALISATION
             updateClasse();
             updateDate();
+
         });
     </script>
 

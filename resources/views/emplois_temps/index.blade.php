@@ -47,6 +47,12 @@
                 --emploi-danger-soft: #fff0f0;
                 --emploi-shadow: 0 8px 28px rgba(30, 50, 80, .07);
 
+                /* HERO - THEME NORMAL */
+                --emploi-hero-start: #0b1933;
+                --emploi-hero-middle: #174477;
+                --emploi-hero-end: #2874d0;
+                --emploi-hero-accent: #f2cc70;
+
                 min-height: 100vh;
                 padding: 26px;
                 background: var(--emploi-bg);
@@ -83,6 +89,12 @@
                 --emploi-danger: #ff8585;
                 --emploi-danger-soft: #482b32;
                 --emploi-shadow: 0 8px 28px rgba(0, 0, 0, .20);
+
+                /* HERO DARK */
+                --emploi-hero-start: #111827;
+                --emploi-hero-middle: #1e293b;
+                --emploi-hero-end: #334155;
+                --emploi-hero-accent: #93c5fd;
             }
 
             /* =====================================================
@@ -109,6 +121,12 @@
                 --emploi-danger: #cc5151;
                 --emploi-danger-soft: #fff0f0;
                 --emploi-shadow: 0 12px 32px rgba(21, 42, 75, .10);
+
+                /* HERO ULTRA PRO */
+                --emploi-hero-start: #101d35;
+                --emploi-hero-middle: #21477f;
+                --emploi-hero-end: #315fa9;
+                --emploi-hero-accent: #f2cc70;
             }
 
             /* =====================================================
@@ -135,6 +153,12 @@
                 --emploi-danger: #c94f59;
                 --emploi-danger-soft: #fff0f0;
                 --emploi-shadow: 0 8px 28px rgba(20, 100, 75, .08);
+
+                /* HERO EMERALD */
+                --emploi-hero-start: #103c32;
+                --emploi-hero-middle: #087653;
+                --emploi-hero-end: #15966e;
+                --emploi-hero-accent: #b9f3d5;
             }
 
             /* =====================================================
@@ -161,6 +185,12 @@
                 --emploi-danger: #c85c55;
                 --emploi-danger-soft: #fff0ec;
                 --emploi-shadow: 0 8px 28px rgba(90, 60, 30, .07);
+
+                /* HERO WARM */
+                --emploi-hero-start: #49301e;
+                --emploi-hero-middle: #80532e;
+                --emploi-hero-end: #b77c40;
+                --emploi-hero-accent: #ffe0a8;
             }
 
             /* =====================================================
@@ -178,8 +208,14 @@
                 margin-bottom: 23px;
                 border-radius: 20px;
                 color: #fff;
-                background: linear-gradient(120deg, #2874d0, #174c91);
-                box-shadow: 0 10px 25px rgba(40, 100, 180, .18);
+
+                background: linear-gradient(120deg,
+                        var(--emploi-hero-start) 0%,
+                        var(--emploi-hero-middle) 55%,
+                        var(--emploi-hero-end) 100%);
+
+                box-shadow: 0 10px 25px rgba(30, 50, 80, .18);
+                transition: background .3s ease;
             }
 
             .emplois-page .emploi-hero::before {
@@ -189,7 +225,9 @@
                 height: 240px;
                 right: 12%;
                 top: -155px;
-                border: 36px solid rgba(255, 255, 255, .10);
+                border: 36px solid color-mix(in srgb,
+                        var(--emploi-hero-accent) 20%,
+                        transparent);
                 border-radius: 50%;
             }
 
@@ -661,6 +699,11 @@
                 color: var(--emploi-heading);
                 background: var(--emploi-surface-soft);
                 border-color: var(--emploi-muted);
+            }
+
+            .emplois-page .emploi-actions form {
+                margin: 0;
+                display: inline-flex;
             }
 
             /* =====================================================

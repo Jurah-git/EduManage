@@ -12,6 +12,7 @@ class RangMatiereController extends Controller
      */
     public function index(Request $request)
     {
+        abort_unless(auth()->user()?->aPermission('rang_matiere.voir'), 403);
         $classes = Classe::orderBy('nom')->get();
 
         $classeSelectionnee = null;
@@ -32,6 +33,7 @@ class RangMatiereController extends Controller
      */
     public function deplacer(Request $request)
     {
+        abort_unless(auth()->user()?->aPermission('rang_matiere.modifier'), 403);
         $request->validate([
             'classe_id'  => 'required|integer|exists:classes,id',
             'matiere_id' => 'required|integer|exists:matieres,id',
@@ -95,6 +97,7 @@ class RangMatiereController extends Controller
     }
     public function enregistrer(Request $request)
     {
+        abort_unless(auth()->user()?->aPermission('rang_matiere.modifier'), 403);
         $request->validate([
             'classe_id' => 'required|integer|exists:classes,id',
             'ordre'     => 'required|array|min:1',

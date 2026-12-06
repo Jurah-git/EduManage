@@ -6,8 +6,8 @@
 
         <style>
             /* =====================================================
-                   ENSEIGNANTS - MODIFICATION
-                ===================================================== */
+               VARIABLES GÉNÉRALES
+            ===================================================== */
 
             .enseignant-edit-page {
                 --edit-bg: #f3f6fc;
@@ -22,6 +22,12 @@
                 --edit-accent-soft: #fff5dc;
                 --edit-shadow: 0 8px 28px rgba(30, 50, 80, .07);
 
+                /* Couleurs du bandeau par défaut */
+                --edit-hero-start: #0b1933;
+                --edit-hero-middle: #142e56;
+                --edit-hero-end: #1d4b85;
+                --edit-hero-accent: #f2cc70;
+
                 min-height: 100vh;
                 padding: 26px;
                 background: var(--edit-bg);
@@ -35,8 +41,8 @@
             }
 
             /* =====================================================
-                   MODE SOMBRE
-                ===================================================== */
+               MODE SOMBRE
+            ===================================================== */
 
             html[data-app-theme="dark"] .enseignant-edit-page {
                 --edit-bg: #111827;
@@ -50,11 +56,16 @@
                 --edit-accent-dark: #ffd16d;
                 --edit-accent-soft: #493a20;
                 --edit-shadow: 0 8px 28px rgba(0, 0, 0, .20);
+
+                --edit-hero-start: #111827;
+                --edit-hero-middle: #1e293b;
+                --edit-hero-end: #334155;
+                --edit-hero-accent: #93c5fd;
             }
 
             /* =====================================================
-                   ULTRA PRO
-                ===================================================== */
+               ULTRA PRO
+            ===================================================== */
 
             html[data-app-theme="ultra-pro"] .enseignant-edit-page {
                 --edit-bg: #eef2f8;
@@ -68,11 +79,16 @@
                 --edit-accent-dark: #b77b12;
                 --edit-accent-soft: #fff3d5;
                 --edit-shadow: 0 12px 32px rgba(21, 42, 75, .10);
+
+                --edit-hero-start: #101d35;
+                --edit-hero-middle: #21477f;
+                --edit-hero-end: #315fa9;
+                --edit-hero-accent: #f2cc70;
             }
 
             /* =====================================================
-                   EMERALD
-                ===================================================== */
+               EMERALD
+            ===================================================== */
 
             html[data-app-theme="emerald"] .enseignant-edit-page {
                 --edit-bg: #edf7f3;
@@ -86,11 +102,16 @@
                 --edit-accent-dark: #087653;
                 --edit-accent-soft: #e0f5ec;
                 --edit-shadow: 0 8px 28px rgba(20, 100, 75, .08);
+
+                --edit-hero-start: #103c32;
+                --edit-hero-middle: #087653;
+                --edit-hero-end: #15966e;
+                --edit-hero-accent: #b9f3d5;
             }
 
             /* =====================================================
-                   WARM
-                ===================================================== */
+               WARM
+            ===================================================== */
 
             html[data-app-theme="warm"] .enseignant-edit-page {
                 --edit-bg: #f8f3ed;
@@ -104,11 +125,16 @@
                 --edit-accent-dark: #9e6730;
                 --edit-accent-soft: #f8ead8;
                 --edit-shadow: 0 8px 28px rgba(90, 60, 30, .07);
+
+                --edit-hero-start: #49301e;
+                --edit-hero-middle: #80532e;
+                --edit-hero-end: #b77c40;
+                --edit-hero-accent: #ffe0a8;
             }
 
             /* =====================================================
-                   HERO
-                ===================================================== */
+               BANDEAU PRINCIPAL — THÈME DYNAMIQUE
+            ===================================================== */
 
             .enseignant-edit-page .edit-hero {
                 position: relative;
@@ -121,8 +147,14 @@
                 margin-bottom: 25px;
                 border-radius: 20px;
                 color: #ffffff;
-                background: linear-gradient(120deg, #d69a25, #a96c12);
-                box-shadow: 0 10px 25px rgba(180, 120, 20, .18);
+
+                background: linear-gradient(120deg,
+                        var(--edit-hero-start) 0%,
+                        var(--edit-hero-middle) 55%,
+                        var(--edit-hero-end) 100%);
+
+                box-shadow: 0 10px 25px rgba(15, 35, 65, .18);
+                transition: background .3s ease;
             }
 
             .enseignant-edit-page .edit-hero::before {
@@ -134,6 +166,20 @@
                 top: -145px;
                 border: 35px solid rgba(255, 255, 255, .10);
                 border-radius: 50%;
+                pointer-events: none;
+            }
+
+            .enseignant-edit-page .edit-hero::after {
+                content: "";
+                position: absolute;
+                width: 130px;
+                height: 130px;
+                right: 28%;
+                bottom: -95px;
+                border: 22px solid var(--edit-hero-accent);
+                opacity: .10;
+                border-radius: 50%;
+                pointer-events: none;
             }
 
             .enseignant-edit-page .edit-hero-content {
@@ -164,13 +210,15 @@
                 align-items: center;
                 justify-content: center;
                 border-radius: 17px;
-                background: rgba(255, 255, 255, .18);
+                color: var(--edit-hero-accent);
+                background: rgba(255, 255, 255, .15);
+                border: 1px solid rgba(255, 255, 255, .18);
                 font-size: 27px;
             }
 
             /* =====================================================
-                   BOUTONS
-                ===================================================== */
+               BOUTONS
+            ===================================================== */
 
             .enseignant-edit-page .edit-btn {
                 display: inline-flex;
@@ -202,7 +250,7 @@
                 color: #ffffff;
                 border: none;
                 background: var(--edit-accent);
-                box-shadow: 0 5px 13px rgba(180, 120, 20, .18);
+                box-shadow: 0 5px 13px rgba(30, 50, 80, .15);
             }
 
             .enseignant-edit-page .edit-btn-save:hover {
@@ -224,8 +272,8 @@
             }
 
             /* =====================================================
-                   CARTE PRINCIPALE
-                ===================================================== */
+               CARTE PRINCIPALE
+            ===================================================== */
 
             .enseignant-edit-page .edit-card {
                 overflow: hidden;
@@ -282,8 +330,8 @@
             }
 
             /* =====================================================
-                   INFORMATIONS ENSEIGNANT
-                ===================================================== */
+               INFORMATIONS ENSEIGNANT
+            ===================================================== */
 
             .enseignant-edit-page .teacher-summary {
                 display: flex;
@@ -331,8 +379,8 @@
             }
 
             /* =====================================================
-                   FORMULAIRES
-                ===================================================== */
+               FORMULAIRES
+            ===================================================== */
 
             .enseignant-edit-page .edit-card-body .form-label {
                 margin-bottom: 7px;
@@ -388,8 +436,8 @@
             }
 
             /* =====================================================
-                   ALERTES
-                ===================================================== */
+               ALERTES
+            ===================================================== */
 
             .enseignant-edit-page .edit-alert {
                 padding: 16px 19px;
@@ -407,8 +455,8 @@
             }
 
             /* =====================================================
-                   PIED DU FORMULAIRE
-                ===================================================== */
+               PIED DU FORMULAIRE
+            ===================================================== */
 
             .enseignant-edit-page .edit-footer {
                 display: flex;
@@ -433,8 +481,8 @@
             }
 
             /* =====================================================
-                   RESPONSIVE
-                ===================================================== */
+               RESPONSIVE
+            ===================================================== */
 
             @media (max-width: 768px) {
                 .enseignant-edit-page {
@@ -483,12 +531,14 @@
                 .enseignant-edit-page .teacher-summary {
                     align-items: flex-start;
                 }
+
+                .enseignant-edit-page .edit-card-header {
+                    align-items: flex-start;
+                }
             }
         </style>
 
-        {{-- =====================================================
-             BANDEAU PRINCIPAL
-        ====================================================== --}}
+        {{-- BANDEAU PRINCIPAL --}}
 
         <div class="edit-hero">
 
@@ -516,9 +566,7 @@
 
         </div>
 
-        {{-- =====================================================
-             ERREURS DE VALIDATION
-        ====================================================== --}}
+        {{-- ERREURS DE VALIDATION --}}
 
         @if ($errors->any())
             <div class="alert alert-danger edit-alert">
@@ -535,9 +583,7 @@
             </div>
         @endif
 
-        {{-- =====================================================
-             CARTE DE MODIFICATION
-        ====================================================== --}}
+        {{-- CARTE DE MODIFICATION --}}
 
         <div class="edit-card">
 

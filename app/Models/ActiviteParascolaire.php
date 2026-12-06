@@ -13,6 +13,7 @@ class ActiviteParascolaire extends Model
         'nom',
         'categorie',
         'description',
+        'image',
         'tarif_indicatif',
         'periodicite',
         'jours',

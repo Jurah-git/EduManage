@@ -21,6 +21,15 @@ use Spatie\Permission\Models\Role;
 
 class ConfigController extends Controller
 {
+
+    private function verifierPermission(string $permission): void
+    {
+        abort_unless(
+            auth()->user()?->aPermission($permission),
+            403,
+            'Vous n’avez pas la permission d’effectuer cette action.'
+        );
+    }
     /*
     |--------------------------------------------------------------------------
     | FORM AJOUT USER
@@ -109,7 +118,7 @@ class ConfigController extends Controller
 
             'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'telephone'      => 'nullable|string|max:50',
-            'sexe'           => 'nullable|in:Masculin,FÃ©minin',
+            'sexe'           => 'nullable|in:Masculin,Féminin',
             'date_naissance' => 'nullable|date',
             'adresse'        => 'nullable|string|max:1000',
             'fonction'       => 'nullable|string|max:255',
@@ -141,7 +150,7 @@ class ConfigController extends Controller
 
                     if (! $eleve) {
                         throw ValidationException::withMessages([
-                            'eleve_id' => 'Cet Ã©lÃ¨ve possÃ¨de dÃ©jÃ  un compte utilisateur.',
+                            'eleve_id' => 'Cet élève possède déjà un compte utilisateur.',
                         ]);
                     }
                 }
@@ -154,7 +163,7 @@ class ConfigController extends Controller
 
                 $nomUtilisateur = $data['name'];
 
-                // Pour un compte Ã©lÃ¨ve, reprendre le nom de sa fiche scolaire.
+                // Pour un compte élève, reprendre le nom de sa fiche scolaire.
                 if ($eleve) {
                     $nomUtilisateur = trim(
                         ($eleve->nom ?? '') . ' ' . ($eleve->prenom ?? '')
@@ -201,7 +210,7 @@ class ConfigController extends Controller
 
                     if (! $parent) {
                         throw ValidationException::withMessages([
-                            'parent_id' => 'Cette fiche parent possÃ¨de dÃ©jÃ  un compte utilisateur.',
+                            'parent_id' => 'Cette fiche parent possède déjà un compte utilisateur.',
                         ]);
                     }
 
@@ -233,7 +242,7 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.users.list')
-            ->with('success', 'Utilisateur ajoutÃ© avec succÃ¨s.');
+            ->with('success', 'Utilisateur ajouté avec succès.');
     }
 
     /*
@@ -279,7 +288,6 @@ class ConfigController extends Controller
         $user->fonction       = $request->fonction;
         $user->statut         = $request->statut;
 
-
         // MODIFICATION DU MOT DE PASSE PAR L'ADMINISTRATEUR
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
@@ -299,7 +307,7 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.users.edit', $user)
-            ->with('success', 'Modifications enregistrÃ©es avec succÃ¨s.');
+            ->with('success', 'Modifications enregistrées avec succès.');
     }
 
     /*
@@ -340,6 +348,8 @@ class ConfigController extends Controller
 
     public function pointage()
     {
+        abort_unless(auth()->user()?->aPermission('pointage.voir'), 403);
+
         $setting = EcoleSetting::first();
 
         $valeursParDefaut = [
@@ -371,40 +381,49 @@ class ConfigController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function updatePointage(Request $request)
-    {
-        $data = $request->validate([
-            'ouverture_portail'   => 'required|date_format:H:i',
-            'debut_matin'         => 'required|date_format:H:i',
-            'fin_matin'           => 'required|date_format:H:i',
-            'debut_apres_midi'    => 'required|date_format:H:i',
-            'fin_apres_midi'      => 'required|date_format:H:i',
-
-            'jours_cours'         => 'required|array|min:1',
-            'jours_cours.*'       => 'required|in:lun,mar,mer,jeu,ven,sam',
-
-            'tolerance_retard'    => 'required|integer|min:0|max:60',
-            'seuil_absence'       => 'required|integer|min:5|max:240',
-
-            'mode_pointage'       => 'required|in:qr_badge,appel_manuel,biometrie',
-
-            'jours_justification' => 'nullable|integer|min:0|max:30',
-        ]);
-
-        $data['alerter_parents']  = $request->boolean('alerter_parents');
-        $data['inclure_bulletin'] = $request->boolean('inclure_bulletin');
-
-        $data['jours_justification'] ??= 3;
-
-        $setting = EcoleSetting::first() ?? new EcoleSetting();
-
-        $setting->pointage_config = $data;
-        $setting->save();
-
-        return redirect()
-            ->route('config.pointage')
-            ->with('success', 'Configuration du pointage enregistrÃ©e avec succÃ¨s.');
+   
+public function updatePointage(Request $request)
+{
+    if (! auth()->user()?->aPermission('pointage.modifier')) {
+        return back()->with(
+            'error',
+            'Vous n’êtes pas autorisé à modifier la configuration du pointage.'
+        );
     }
+
+    $data = $request->validate([
+        'ouverture_portail'   => 'required|date_format:H:i',
+        'debut_matin'         => 'required|date_format:H:i',
+        'fin_matin'           => 'required|date_format:H:i',
+        'debut_apres_midi'    => 'required|date_format:H:i',
+        'fin_apres_midi'      => 'required|date_format:H:i',
+
+        'jours_cours'         => 'required|array|min:1',
+        'jours_cours.*'       => 'required|in:lun,mar,mer,jeu,ven,sam',
+
+        'tolerance_retard'    => 'required|integer|min:0|max:60',
+        'seuil_absence'       => 'required|integer|min:5|max:240',
+
+        'mode_pointage'       => 'required|in:qr_badge,appel_manuel,biometrie',
+
+        'jours_justification' => 'nullable|integer|min:0|max:30',
+    ]);
+
+    $data['alerter_parents']  = $request->boolean('alerter_parents');
+    $data['inclure_bulletin'] = $request->boolean('inclure_bulletin');
+
+    $data['jours_justification'] ??= 3;
+
+    $setting = EcoleSetting::first() ?? new EcoleSetting();
+
+    $setting->pointage_config = $data;
+    $setting->save();
+
+    return redirect()
+        ->route('config.pointage')
+        ->with('success', 'Configuration du pointage enregistrée avec succès.');
+}
+
 
     /*
     |--------------------------------------------------------------------------
@@ -418,8 +437,8 @@ class ConfigController extends Controller
 
         $modesParDefaut = [
             'especes'      => [
-                'nom'         => 'EspÃ¨ces',
-                'description' => 'Paiement directement Ã  la caisse.',
+                'nom'         => 'Espèces',
+                'description' => 'Paiement directement à la caisse.',
                 'actif'       => true,
                 'details'     => '',
             ],
@@ -448,8 +467,8 @@ class ConfigController extends Controller
                 'details'     => '',
             ],
             'cheque'       => [
-                'nom'         => 'ChÃ¨que',
-                'description' => 'Paiement par chÃ¨que.',
+                'nom'         => 'Chèque',
+                'description' => 'Paiement par chèque.',
                 'actif'       => false,
                 'details'     => '',
             ],
@@ -479,8 +498,8 @@ class ConfigController extends Controller
 
         $modesParDefaut = [
             'especes'      => [
-                'nom'         => 'EspÃ¨ces',
-                'description' => 'Paiement directement Ã  la caisse.',
+                'nom'         => 'Espèces',
+                'description' => 'Paiement directement à la caisse.',
                 'actif'       => true,
                 'details'     => '',
             ],
@@ -509,8 +528,8 @@ class ConfigController extends Controller
                 'details'     => '',
             ],
             'cheque'       => [
-                'nom'         => 'ChÃ¨que',
-                'description' => 'Paiement par chÃ¨que.',
+                'nom'         => 'Chèque',
+                'description' => 'Paiement par chèque.',
                 'actif'       => false,
                 'details'     => '',
             ],
@@ -542,16 +561,18 @@ class ConfigController extends Controller
 
         return redirect()
             ->route('config.mode.paiement')
-            ->with('success', 'Les modes de paiement ont Ã©tÃ© enregistrÃ©s avec succÃ¨s.');
+            ->with('success', 'Les modes de paiement ont été enregistrés avec succès.');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | ACTIVITÃ‰S PARASCOLAIRES
+    | ACTIVITÉS PARASCOLAIRES
     |--------------------------------------------------------------------------
     */
     public function parascolaires()
     {
+
+        $this->verifierPermission('parascolaires.voir');
         $activites = ActiviteParascolaire::latest()->get();
 
         $eleves = Eleve::with('classe')
@@ -567,11 +588,12 @@ class ConfigController extends Controller
     }
 
     /**
-     * INSCRIRE UN Ã‰LÃˆVE Ã€ UNE ACTIVITÃ‰ PARASCOLAIRE
+     * INSCRIRE UN ÉLÈVE À UNE ACTIVITÉ PARASCOLAIRE
      */
 
     public function parascolairesInscrire(Request $request)
     {
+        $this->verifierPermission('parascolaires.inscrire');
         $data = $request->validate([
             'activite_parascolaire_id' => [
                 'required',
@@ -594,7 +616,7 @@ class ConfigController extends Controller
             return back()
                 ->withErrors([
                     'activite_parascolaire_id' =>
-                    'Cette activitÃ© est dÃ©sactivÃ©e. Impossible dâ€™inscrire un Ã©lÃ¨ve.',
+                    'Cette activité est désactivée. Impossible d’inscrire un élève.',
                 ])
                 ->withInput();
         }
@@ -604,7 +626,7 @@ class ConfigController extends Controller
         if (! $anneeScolaire) {
             return back()->with(
                 'error',
-                'Aucune annÃ©e scolaire active nâ€™a Ã©tÃ© trouvÃ©e.'
+                'Aucune année scolaire active n’a été trouvée.'
             );
         }
 
@@ -613,7 +635,7 @@ class ConfigController extends Controller
         if (! $eleve->classe_id) {
             return back()->with(
                 'error',
-                'Cet Ã©lÃ¨ve nâ€™est associÃ© Ã  aucune classe. Impossible de crÃ©er sa crÃ©ance.'
+                'Cet élève n’est associé à aucune classe. Impossible de créer sa créance.'
             );
         }
 
@@ -628,7 +650,7 @@ class ConfigController extends Controller
         if ($inscriptionExiste) {
             return back()->with(
                 'error',
-                'Cet Ã©lÃ¨ve est dÃ©jÃ  inscrit Ã  cette activitÃ© pour cette annÃ©e scolaire.'
+                'Cet élève est déjà inscrit à cette activité pour cette année scolaire.'
             );
         }
 
@@ -638,7 +660,7 @@ class ConfigController extends Controller
             $anneeScolaire,
             $data
         ) {
-            // 1. Enregistrer l'inscription acceptÃ©e.
+            // 1. Enregistrer l'inscription acceptée.
             $inscription = InscriptionActivite::create([
                 'eleve_id'                 => $eleve->id,
                 'activite_parascolaire_id' => $activite->id,
@@ -651,7 +673,7 @@ class ConfigController extends Controller
 
             $montant = (float) $inscription->tarif_applique;
 
-            // 2. Une activitÃ© gratuite ne gÃ©nÃ¨re aucune crÃ©ance.
+            // 2. Une activité gratuite ne génère aucune créance.
             if (
                 $activite->periodicite === 'Gratuit'
                 || $montant <= 0
@@ -659,21 +681,21 @@ class ConfigController extends Controller
                 return;
             }
 
-            // 3. Retrouver ou crÃ©er le type de frais de cette activitÃ©.
+            // 3. Retrouver ou créer le type de frais de cette activité.
             $typeFrais = TypeFrais::firstOrCreate(
                 [
                     'activite_parascolaire_id' => $activite->id,
                 ],
                 [
-                    'nom'         => 'ActivitÃ© parascolaire - ' . $activite->nom,
-                    'description' => 'Frais liÃ©s Ã  lâ€™activitÃ© parascolaire.',
+                    'nom'         => 'Activité parascolaire - ' . $activite->nom,
+                    'description' => 'Frais liés à l’activité parascolaire.',
                     'frequence'   => 'unique',
                     'actif'       => true,
                 ]
             );
 
-            // 4. Retrouver ou crÃ©er le tarif financier
-            // correspondant Ã  l'annÃ©e et Ã  la classe de l'Ã©lÃ¨ve.
+            // 4. Retrouver ou créer le tarif financier
+            // correspondant à l'année et à la classe de l'élève.
             $tarifFrais = TarifFrais::firstOrCreate(
                 [
                     'type_frais_id'     => $typeFrais->id,
@@ -688,8 +710,8 @@ class ConfigController extends Controller
                 ]
             );
 
-            // 5. CrÃ©er la crÃ©ance dans le systÃ¨me financier existant.
-            // Le montant est celui enregistrÃ© au moment de l'inscription.
+            // 5. Créer la créance dans le système financier existant.
+            // Le montant est celui enregistré au moment de l'inscription.
             EleveFrais::firstOrCreate(
                 [
                     'inscription_activite_id' => $inscription->id,
@@ -697,7 +719,7 @@ class ConfigController extends Controller
                 [
                     'eleve_id'       => $eleve->id,
                     'tarif_frais_id' => $tarifFrais->id,
-                    'libelle'        => 'ActivitÃ© parascolaire : ' . $activite->nom,
+                    'libelle'        => 'Activité parascolaire : ' . $activite->nom,
                     'cle_periode'    => 'ACT-' . $inscription->id,
                     'montant_du'     => $montant,
                     'mois'           => null,
@@ -712,36 +734,23 @@ class ConfigController extends Controller
             ->route('config.parascolaires')
             ->with(
                 'success',
-                'Lâ€™Ã©lÃ¨ve a Ã©tÃ© inscrit avec succÃ¨s Ã  lâ€™activitÃ© Â« '
+                'L’élève a été inscrit avec succès à l’activité « '
                 . $activite->nom
-                . ' Â». La crÃ©ance a Ã©tÃ© intÃ©grÃ©e au module financier si lâ€™activitÃ© est payante.'
+                . ' ». La créance a été intégrée au module financier si l’activité est payante.'
             );
     }
 
-    public function parascolairesEdit(ActiviteParascolaire $activite)
+    public function parascolairesStore(Request $request)
     {
-        $activites = ActiviteParascolaire::latest()->get();
+        $this->verifierPermission('parascolaires.creer');
 
-        $eleves = Eleve::with('classe')
-            ->orderBy('nom')
-            ->orderBy('prenom')
-            ->get();
-
-        return view('config.parascolaires', [
-            'activites'         => $activites,
-            'activiteEnEdition' => $activite,
-            'eleves'            => $eleves,
-        ]);
-    }
-
-    public function parascolairesUpdate(Request $request, ActiviteParascolaire $activite)
-    {
         $data = $request->validate([
             'nom'             => 'required|string|max:150',
             'categorie'       => 'required|string|max:100',
             'description'     => 'nullable|string',
             'tarif_indicatif' => 'nullable|numeric|min:0',
             'periodicite'     => 'nullable|string|max:50',
+            'image'           => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'jours'           => 'nullable|array',
             'jours.*'         => 'in:lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche',
             'heure_debut'     => 'nullable|date_format:H:i',
@@ -759,35 +768,105 @@ class ConfigController extends Controller
         ) {
             return back()
                 ->withErrors([
-                    'heure_fin' => 'Lâ€™heure de fin doit Ãªtre aprÃ¨s lâ€™heure de dÃ©but.',
+                    'heure_fin' => 'L’heure de fin doit être après l’heure de début.',
                 ])
                 ->withInput();
+        }
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('activites', 'public');
+        }
+
+        ActiviteParascolaire::create($data);
+
+        return redirect()
+            ->route('config.parascolaires')
+            ->with('success', 'Activité parascolaire créée avec succès.');
+    }
+
+    public function parascolairesEdit(ActiviteParascolaire $activite)
+    {
+        $this->verifierPermission('parascolaires.modifier');
+        $activites = ActiviteParascolaire::latest()->get();
+
+        $eleves = Eleve::with('classe')
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
+
+        return view('config.parascolaires', [
+            'activites'         => $activites,
+            'activiteEnEdition' => $activite,
+            'eleves'            => $eleves,
+        ]);
+    }
+
+    public function parascolairesUpdate(Request $request, ActiviteParascolaire $activite)
+    {
+        $this->verifierPermission('parascolaires.modifier');
+        $data = $request->validate([
+            'nom'             => 'required|string|max:150',
+            'categorie'       => 'required|string|max:100',
+            'description'     => 'nullable|string',
+            'tarif_indicatif' => 'nullable|numeric|min:0',
+            'periodicite'     => 'nullable|string|max:50',
+            'image'           => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'jours'           => 'nullable|array',
+            'jours.*'         => 'in:lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche',
+            'heure_debut'     => 'nullable|date_format:H:i',
+            'heure_fin'       => 'nullable|date_format:H:i',
+            'actif'           => 'nullable|boolean',
+        ]);
+
+        $data['jours'] = $data['jours'] ?? [];
+        $data['actif'] = $request->boolean('actif');
+
+        if (
+            ! empty($data['heure_debut']) &&
+            ! empty($data['heure_fin']) &&
+            $data['heure_fin'] <= $data['heure_debut']
+        ) {
+            return back()
+                ->withErrors([
+                    'heure_fin' => 'L’heure de fin doit être après l’heure de début.',
+                ])
+                ->withInput();
+        }
+
+        if ($request->hasFile('image')) {
+            if ($activite->image) {
+                Storage::disk('public')->delete($activite->image);
+            }
+
+            $data['image'] = $request->file('image')->store('activites', 'public');
         }
 
         $activite->update($data);
 
         return redirect()
             ->route('config.parascolaires')
-            ->with('success', 'ActivitÃ© parascolaire modifiÃ©e avec succÃ¨s.');
+            ->with('success', 'Activité parascolaire modifiée avec succès.');
     }
 
     public function parascolairesToggle(ActiviteParascolaire $activite)
     {
+        $this->verifierPermission('parascolaires.modifier');
         $activite->update([
             'actif' => ! $activite->actif,
         ]);
 
         return redirect()
             ->route('config.parascolaires')
-            ->with('success', 'Statut de lâ€™activitÃ© modifiÃ© avec succÃ¨s.');
+            ->with('success', 'Statut de l’activité modifié avec succès.');
     }
 
     public function parascolairesDestroy(ActiviteParascolaire $activite)
     {
+        $this->verifierPermission('parascolaires.supprimer');
         $activite->delete();
 
         return redirect()
             ->route('config.parascolaires')
-            ->with('success', 'ActivitÃ© parascolaire supprimÃ©e avec succÃ¨s.');
+            ->with('success', 'Activité parascolaire supprimée avec succès.');
     }
 }

@@ -1,78 +1,116 @@
 @extends('layouts.app')
 
 @section('content')
+    <div class="classes-create-page">
 
-    <div class="classe-create-page">
+        {{-- EN-TÊTE PRINCIPAL --}}
+        <section class="classes-create-hero">
+            <div class="classes-hero-decoration classes-hero-decoration-one"></div>
+            <div class="classes-hero-decoration classes-hero-decoration-two"></div>
 
-        {{-- EN-TÊTE --}}
-        <div class="classe-hero">
-            <div class="classe-hero-content">
-                <div class="classe-hero-icon">
-                    <i class="bi bi-mortarboard-fill"></i>
+            <div class="classes-hero-content">
+                <div class="classes-hero-text">
+                    <div class="classes-hero-eyebrow">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        GESTION SCOLAIRE
+                    </div>
+
+                    <h1>Créer une nouvelle classe</h1>
+                    <p>
+                        Configurez une nouvelle classe et préparez
+                        l'organisation de vos élèves.
+                    </p>
                 </div>
 
-                <div>
-                    <span class="classe-eyebrow">GESTION SCOLAIRE</span>
-                    <h2>Créer une nouvelle classe</h2>
-                    <p>Configurez une nouvelle classe pour votre établissement.</p>
+                <div class="classes-hero-actions">
+                    <a href="{{ route('classes.index') }}" class="classes-btn-hero-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Retour aux classes</span>
+                    </a>
                 </div>
             </div>
-
-            <a href="{{ route('classes.index') }}" class="classe-back-btn">
-                <i class="bi bi-arrow-left"></i>
-                Retour aux classes
-            </a>
-        </div>
-
-        {{-- FIL D'ARIANE --}}
-        <div class="classe-breadcrumb">
-            <i class="bi bi-house-door"></i>
-            <span>Accueil</span>
-            <i class="bi bi-chevron-right"></i>
-            <span>Classes</span>
-            <i class="bi bi-chevron-right"></i>
-            <strong>Nouvelle classe</strong>
-        </div>
+        </section>
 
         {{-- MESSAGES D'ERREUR --}}
         @if ($errors->any())
-            <div class="classe-alert">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-                <div>
-                    <strong>Vérifiez les informations saisies.</strong>
-                    <ul class="mb-0 mt-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+            <div class="alert alert-danger alert-dismissible fade show classes-alert" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <strong>Vérifiez les informations saisies.</strong>
+
+                <ul class="mb-0 mt-2">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
             </div>
         @endif
 
-        <div class="classe-create-grid">
+        {{-- CARTES D'INFORMATION --}}
+        <div class="classes-overview-grid">
+
+            <div class="classes-overview-card">
+                <div class="classes-overview-icon icon-blue">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div>
+                    <div class="classes-overview-label">Nouvelle classe</div>
+                    <div class="classes-overview-description">Créer une classe dans l'établissement</div>
+                </div>
+            </div>
+
+            <div class="classes-overview-card">
+                <div class="classes-overview-icon icon-gold">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+                <div>
+                    <div class="classes-overview-label">Identification</div>
+                    <div class="classes-overview-description">Définir le nom de la classe</div>
+                </div>
+            </div>
+
+            <div class="classes-overview-card">
+                <div class="classes-overview-icon icon-green">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="classes-overview-label">Enregistrement</div>
+                    <div class="classes-overview-description">Validation avant création</div>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- CONTENU PRINCIPAL --}}
+        <div class="classes-create-grid">
 
             {{-- FORMULAIRE --}}
-            <div class="classe-form-card">
+            <section class="classes-panel classes-form-panel">
 
-                <div class="classe-card-heading">
-                    <div class="classe-heading-icon">
-                        <i class="bi bi-pencil-square"></i>
+                <div class="classes-panel-heading">
+                    <div class="classes-heading-left">
+                        <div class="classes-heading-icon">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+
+                        <div>
+                            <h2>Informations de la classe</h2>
+                            <p>Renseignez les informations nécessaires.</p>
+                        </div>
                     </div>
 
-                    <div>
-                        <h4>Informations de la classe</h4>
-                        <p>Renseignez les informations nécessaires.</p>
-                    </div>
-
-                    <span class="classe-required">
-                        <span></span> Champ obligatoire
+                    <span class="classes-required-label">
+                        <span></span>
+                        Champ obligatoire
                     </span>
                 </div>
 
-                <div class="classe-form-body">
+                <div class="classes-panel-body">
 
-                    <div class="classe-step">
-                        <span class="classe-step-number">01</span>
+                    <div class="classes-step">
+                        <span class="classes-step-number">01</span>
+
                         <div>
                             <strong>Identification</strong>
                             <p>Définissez le nom de votre classe.</p>
@@ -82,32 +120,33 @@
                     <form method="POST" action="{{ route('classes.store') }}">
                         @csrf
 
-                        <div class="classe-input-group">
+                        <div class="classes-field">
 
                             <label for="nom">
+                                <i class="bi bi-mortarboard"></i>
                                 Nom de la classe
                                 <span class="text-danger">*</span>
                             </label>
 
-                            <div class="classe-input-wrapper">
-                                <div class="classe-input-icon">
-                                    <i class="bi bi-mortarboard"></i>
+                            <div class="classes-input-wrapper">
+                                <div class="classes-input-icon">
+                                    <i class="bi bi-mortarboard-fill"></i>
                                 </div>
 
                                 <input type="text" id="nom" name="nom"
-                                    class="classe-input @error('nom') is-invalid @enderror"
+                                    class="form-control @error('nom') is-invalid @enderror"
                                     placeholder="Exemple : 6ème A, Terminale C..." value="{{ old('nom') }}"
                                     maxlength="100" required autofocus autocomplete="off">
                             </div>
 
                             @error('nom')
-                                <div class="classe-field-error">
+                                <div class="classes-field-error">
                                     <i class="bi bi-exclamation-circle"></i>
                                     {{ $message }}
                                 </div>
                             @enderror
 
-                            <small class="classe-input-help">
+                            <small class="classes-input-help">
                                 <i class="bi bi-info-circle"></i>
                                 Choisissez un nom clair et facilement identifiable.
                             </small>
@@ -115,8 +154,8 @@
                         </div>
 
                         {{-- CONSEIL --}}
-                        <div class="classe-tip">
-                            <div class="classe-tip-icon">
+                        <div class="classes-tip">
+                            <div class="classes-tip-icon">
                                 <i class="bi bi-lightbulb-fill"></i>
                             </div>
 
@@ -130,14 +169,14 @@
                         </div>
 
                         {{-- BOUTONS --}}
-                        <div class="classe-form-footer">
+                        <div class="classes-form-footer">
 
-                            <a href="{{ route('classes.index') }}" class="classe-cancel-btn">
+                            <a href="{{ route('classes.index') }}" class="classes-btn-cancel">
                                 <i class="bi bi-x-lg"></i>
                                 Annuler
                             </a>
 
-                            <button type="submit" class="classe-submit-btn">
+                            <button type="submit" class="classes-btn-submit">
                                 <i class="bi bi-check-circle-fill"></i>
                                 Enregistrer la classe
                             </button>
@@ -147,47 +186,55 @@
                     </form>
 
                 </div>
-            </div>
+            </section>
 
             {{-- COLONNE APERÇU --}}
-            <div class="classe-preview-column">
+            <div class="classes-preview-column">
 
-                <div class="classe-preview-card">
+                {{-- APERÇU --}}
+                <section class="classes-panel classes-preview-panel">
 
-                    <div class="classe-preview-header">
-                        <div>
-                            <span>APERÇU EN DIRECT</span>
-                            <h5>Votre nouvelle classe</h5>
+                    <div class="classes-panel-heading classes-preview-heading">
+                        <div class="classes-heading-left">
+                            <div class="classes-heading-icon">
+                                <i class="bi bi-eye-fill"></i>
+                            </div>
+
+                            <div>
+                                <h2>Aperçu en direct</h2>
+                                <p>Visualisez votre nouvelle classe.</p>
+                            </div>
                         </div>
 
-                        <div class="classe-live-indicator">
-                            <span></span> Live
-                        </div>
+                        <span class="classes-live-badge">
+                            <span></span>
+                            Live
+                        </span>
                     </div>
 
-                    <div class="classe-preview-content">
+                    <div class="classes-preview-body">
 
-                        <div class="classe-preview-illustration">
-                            <div class="classe-preview-circle">
+                        <div class="classes-preview-illustration">
+                            <div class="classes-preview-circle">
                                 <i class="bi bi-building"></i>
                             </div>
 
-                            <div class="classe-preview-decoration decoration-one"></div>
-                            <div class="classe-preview-decoration decoration-two"></div>
+                            <div class="classes-preview-decoration decoration-one"></div>
+                            <div class="classes-preview-decoration decoration-two"></div>
                         </div>
 
-                        <span class="classe-preview-label">NOM DE LA CLASSE</span>
+                        <span class="classes-preview-label">NOM DE LA CLASSE</span>
 
                         <h3 id="previewNom">
                             {{ old('nom') ?: 'Nom de votre classe' }}
                         </h3>
 
-                        <div class="classe-preview-divider"></div>
+                        <div class="classes-preview-divider"></div>
 
-                        <div class="classe-preview-info">
+                        <div class="classes-preview-info">
 
-                            <div class="classe-info-item">
-                                <div class="classe-info-icon blue">
+                            <div class="classes-info-item">
+                                <div class="classes-info-icon blue">
                                     <i class="bi bi-people-fill"></i>
                                 </div>
 
@@ -197,8 +244,8 @@
                                 </div>
                             </div>
 
-                            <div class="classe-info-item">
-                                <div class="classe-info-icon purple">
+                            <div class="classes-info-item">
+                                <div class="classes-info-icon purple">
                                     <i class="bi bi-calendar-check"></i>
                                 </div>
 
@@ -210,18 +257,18 @@
 
                         </div>
 
-                        <div class="classe-preview-note">
+                        <div class="classes-preview-note">
                             <i class="bi bi-info-circle-fill"></i>
                             Cet aperçu est une simulation. Les informations définitives
                             seront enregistrées après validation.
                         </div>
 
                     </div>
-                </div>
+                </section>
 
                 {{-- AIDE --}}
-                <div class="classe-help-card">
-                    <div class="classe-help-icon">
+                <div class="classes-help-card">
+                    <div class="classes-help-icon">
                         <i class="bi bi-shield-check"></i>
                     </div>
 
@@ -237,437 +284,536 @@
             </div>
 
         </div>
-
     </div>
 
     <style>
-        /* =====================================================
-       CLASSES - CRÉATION
-    ===================================================== */
+        /* =========================================================
+               CLASSES - CRÉATION
+               Design premium EduManage inspiré de livres/index
+            ========================================================= */
 
-        .classe-create-page {
-            --cc-bg: #f4f7fc;
+        .classes-create-page {
+            --cc-blue: #2563eb;
+            --cc-blue-light: #eaf1ff;
+            --cc-gold: #f2cc70;
+            --cc-text: #17243b;
+            --cc-muted: #718096;
+            --cc-border: #e6ebf2;
             --cc-card: #ffffff;
-            --cc-text: #263449;
-            --cc-muted: #8996a7;
-            --cc-border: #e8edf4;
-            --cc-soft: #f7f9fc;
-            --cc-input: #fbfcfe;
-            --cc-primary: #2868aa;
-            --cc-shadow: 0 5px 22px rgba(31, 55, 85, .055);
+            --cc-soft: #f6f8fc;
 
-            padding: 22px 25px 35px;
             color: var(--cc-text);
+            padding: 24px;
+            max-width: 100%;
         }
 
         /* HERO */
 
-        .classe-hero {
-            background: linear-gradient(115deg, #173b70, #2466a7 65%, #288b9c);
-            border-radius: 18px;
-            padding: 27px 30px;
+        .classes-create-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 34px 38px;
+            margin-bottom: 25px;
+            border-radius: 22px;
+            background: linear-gradient(115deg, #0b1933 0%, #142e56 58%, #1d4b85 100%);
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(11, 25, 51, .16);
+        }
+
+        .classes-hero-content {
+            position: relative;
+            z-index: 2;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            color: white;
-            box-shadow: 0 9px 25px rgba(26, 74, 125, .17);
+            flex-wrap: wrap;
+            gap: 25px;
         }
 
-        .classe-hero-content {
+        .classes-hero-decoration {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .classes-hero-decoration-one {
+            width: 280px;
+            height: 280px;
+            right: 12%;
+            top: -170px;
+            box-shadow:
+                0 0 0 35px rgba(255, 255, 255, .025),
+                0 0 0 70px rgba(255, 255, 255, .02);
+        }
+
+        .classes-hero-decoration-two {
+            width: 170px;
+            height: 170px;
+            right: -45px;
+            bottom: -105px;
+            background: rgba(242, 204, 112, .07);
+        }
+
+        .classes-hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--cc-gold);
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            margin-bottom: 12px;
+        }
+
+        .classes-hero-eyebrow i {
+            font-size: 1rem;
+        }
+
+        .classes-hero-text h1 {
+            color: #fff;
+            font-size: clamp(1.65rem, 3vw, 2.15rem);
+            font-weight: 800;
+            letter-spacing: -.6px;
+            margin: 0 0 9px;
+        }
+
+        .classes-hero-text p {
+            color: rgba(255, 255, 255, .75);
+            margin: 0;
+            font-size: .94rem;
+            max-width: 600px;
+        }
+
+        .classes-hero-actions {
             display: flex;
             align-items: center;
-            gap: 18px;
-            min-width: 0;
+            flex-wrap: wrap;
+            gap: 11px;
         }
 
-        .classe-hero-icon {
-            width: 62px;
-            height: 62px;
-            flex-shrink: 0;
-            border-radius: 17px;
-            background: rgba(255, 255, 255, .16);
+        .classes-btn-hero-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 18px;
+            border-radius: 11px;
+            text-decoration: none;
+            font-size: .88rem;
+            font-weight: 750;
+            transition: all .2s ease;
+            color: #fff;
+            background: rgba(255, 255, 255, .09);
+            border: 1px solid rgba(255, 255, 255, .23);
+        }
+
+        .classes-btn-hero-secondary:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .17);
+            transform: translateY(-2px);
+        }
+
+        /* ALERTES */
+
+        .classes-alert {
+            border: 0;
+            border-radius: 13px;
+            padding: 15px 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+        }
+
+        /* CARTES D'APERÇU */
+
+        .classes-overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 23px;
+        }
+
+        .classes-overview-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 19px 21px;
+            min-height: 92px;
+            background: var(--cc-card);
+            border: 1px solid var(--cc-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(20, 40, 75, .035);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .classes-overview-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 22px rgba(20, 40, 75, .07);
+        }
+
+        .classes-overview-icon {
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 27px;
-            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 14px;
+            font-size: 1.3rem;
         }
 
-        .classe-eyebrow {
-            font-size: 10px;
-            letter-spacing: 2px;
+        .icon-blue {
+            background: #eaf1ff;
+            color: #2563eb;
+        }
+
+        .icon-gold {
+            background: #fff6df;
+            color: #b98216;
+        }
+
+        .icon-green {
+            background: #e7f8ef;
+            color: #16834b;
+        }
+
+        .classes-overview-label {
             font-weight: 800;
-            opacity: .75;
+            font-size: .94rem;
+            color: var(--cc-text);
+            margin-bottom: 4px;
         }
 
-        .classe-hero h2 {
-            font-size: 24px;
-            font-weight: 800;
-            margin: 4px 0;
-            color: white;
-        }
-
-        .classe-hero p {
-            margin: 0;
-            color: rgba(255, 255, 255, .78);
-            font-size: 13px;
-        }
-
-        .classe-back-btn {
-            padding: 11px 16px;
-            border: 1px solid rgba(255, 255, 255, .35);
-            border-radius: 10px;
-            color: white;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            transition: .25s;
-            white-space: nowrap;
-        }
-
-        .classe-back-btn:hover {
-            background: white;
-            color: #1d568d;
-        }
-
-        /* BREADCRUMB */
-
-        .classe-breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            margin: 21px 0;
-            font-size: 12px;
+        .classes-overview-description {
             color: var(--cc-muted);
-            flex-wrap: wrap;
+            font-size: .78rem;
         }
 
-        .classe-breadcrumb i {
-            font-size: 10px;
-        }
+        /* GRILLE PRINCIPALE */
 
-        .classe-breadcrumb strong {
-            color: var(--cc-primary);
-        }
-
-        /* GRID */
-
-        .classe-create-grid {
+        .classes-create-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.55fr) minmax(290px, .85fr);
+            grid-template-columns: minmax(0, 1.4fr) minmax(290px, .85fr);
             gap: 23px;
             align-items: start;
         }
 
-        /* CARTES */
+        /* PANNEAUX */
 
-        .classe-form-card,
-        .classe-preview-card {
+        .classes-panel {
             background: var(--cc-card);
             border: 1px solid var(--cc-border);
-            border-radius: 17px;
-            box-shadow: var(--cc-shadow);
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(20, 40, 75, .045);
             overflow: hidden;
         }
 
-        /* EN-TÊTE FORMULAIRE */
-
-        .classe-card-heading {
+        .classes-panel-heading {
             display: flex;
             align-items: center;
-            gap: 13px;
-            padding: 23px 25px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 22px 25px;
             border-bottom: 1px solid var(--cc-border);
         }
 
-        .classe-heading-icon {
+        .classes-heading-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .classes-heading-icon {
             width: 43px;
             height: 43px;
-            flex-shrink: 0;
-            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #eaf2fc;
-            color: #2868aa;
-            font-size: 18px;
+            flex: 0 0 43px;
+            border-radius: 13px;
+            color: var(--cc-blue);
+            background: var(--cc-blue-light);
+            font-size: 1.15rem;
         }
 
-        .classe-card-heading h4 {
-            font-size: 16px;
+        .classes-panel-heading h2 {
+            font-size: 1.02rem;
             font-weight: 800;
-            margin: 0 0 4px;
             color: var(--cc-text);
+            margin: 0 0 4px;
         }
 
-        .classe-card-heading p {
+        .classes-panel-heading p {
+            color: var(--cc-muted);
+            font-size: .8rem;
             margin: 0;
-            color: var(--cc-muted);
-            font-size: 12px;
         }
 
-        .classe-required {
-            margin-left: auto;
-            font-size: 10px;
+        .classes-required-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
             color: var(--cc-muted);
+            font-size: .72rem;
+            font-weight: 750;
             white-space: nowrap;
         }
 
-        .classe-required span,
-        .classe-live-indicator span {
-            display: inline-block;
+        .classes-required-label span {
             width: 7px;
             height: 7px;
-            background: #e05252;
+            display: inline-block;
             border-radius: 50%;
-            margin-right: 4px;
+            background: #dc3545;
         }
 
-        /* CORPS FORMULAIRE */
-
-        .classe-form-body {
+        .classes-panel-body {
             padding: 27px;
         }
 
-        .classe-step {
+        /* ÉTAPE */
+
+        .classes-step {
             display: flex;
             align-items: center;
             gap: 13px;
             margin-bottom: 29px;
         }
 
-        .classe-step-number {
-            width: 38px;
-            height: 38px;
-            flex-shrink: 0;
-            border-radius: 11px;
-            background: #edf4ff;
-            color: #2868aa;
+        .classes-step-number {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            border-radius: 12px;
+            background: #eaf1ff;
+            color: #2563eb;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
-            font-size: 12px;
+            font-weight: 850;
+            font-size: .8rem;
         }
 
-        .classe-step strong {
-            font-size: 13px;
+        .classes-step strong {
+            font-size: .86rem;
             display: block;
             color: var(--cc-text);
         }
 
-        .classe-step p {
-            font-size: 11px;
+        .classes-step p {
+            font-size: .75rem;
             color: var(--cc-muted);
             margin: 3px 0 0;
         }
 
-        /* INPUT */
+        /* CHAMP */
 
-        .classe-input-group {
+        .classes-field {
             margin-bottom: 23px;
         }
 
-        .classe-input-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 10px;
-            color: var(--cc-text);
-        }
-
-        .classe-input-wrapper {
+        .classes-field label {
             display: flex;
             align-items: center;
-            border: 1.5px solid var(--cc-border);
-            border-radius: 11px;
-            background: var(--cc-input);
-            overflow: hidden;
-            transition: .25s;
-        }
-
-        .classe-input-wrapper:focus-within {
-            border-color: #4387cb;
-            background: var(--cc-card);
-            box-shadow: 0 0 0 4px rgba(67, 135, 203, .10);
-        }
-
-        .classe-input-icon {
-            width: 49px;
-            flex-shrink: 0;
-            display: flex;
-            justify-content: center;
-            color: #8294aa;
-        }
-
-        .classe-input {
-            width: 100%;
-            height: 51px;
-            border: none;
-            outline: none;
-            background: transparent;
-            padding: 0 13px 0 0;
-            font-size: 13px;
+            gap: 8px;
             color: var(--cc-text);
+            font-size: .82rem;
+            font-weight: 750;
+            margin-bottom: 9px;
         }
 
-        .classe-input::placeholder {
-            color: #aab5c3;
+        .classes-field label i {
+            color: var(--cc-blue);
         }
 
-        .classe-input.is-invalid {
+        .classes-input-wrapper {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            border: 1px solid var(--cc-border);
+            border-radius: 10px;
+            background: var(--cc-card);
+            overflow: hidden;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .classes-input-wrapper:focus-within {
+            border-color: var(--cc-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .11);
+        }
+
+        .classes-input-icon {
+            width: 48px;
+            flex: 0 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cc-blue);
+            font-size: 1rem;
+        }
+
+        .classes-input-wrapper .form-control {
+            min-height: 48px;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: var(--cc-text);
+            font-size: .85rem;
+            box-shadow: none;
+            padding-left: 0;
+        }
+
+        .classes-input-wrapper .form-control:focus {
+            background: transparent;
+            color: var(--cc-text);
+            box-shadow: none;
+        }
+
+        .classes-input-wrapper .form-control::placeholder {
+            color: #9aa6b6;
+        }
+
+        .classes-field-error {
             color: #dc3545;
-        }
-
-        .classe-field-error {
-            color: #dc3545;
-            font-size: 11px;
+            font-size: .75rem;
             margin-top: 8px;
         }
 
-        .classe-input-help {
+        .classes-input-help {
             display: block;
             color: var(--cc-muted);
-            font-size: 11px;
+            font-size: .73rem;
             margin-top: 10px;
         }
 
-        .classe-input-help i {
+        .classes-input-help i {
+            color: var(--cc-blue);
             margin-right: 4px;
-            color: #4685c2;
         }
 
         /* CONSEIL */
 
-        .classe-tip {
+        .classes-tip {
             display: flex;
+            align-items: flex-start;
             gap: 13px;
             padding: 16px;
-            background: #f0f6ff;
-            border: 1px solid #e0ebfa;
+            background: var(--cc-soft);
+            border: 1px solid var(--cc-border);
             border-radius: 12px;
             margin-top: 28px;
         }
 
-        .classe-tip-icon {
-            color: #e7a52d;
-            font-size: 20px;
-            flex-shrink: 0;
+        .classes-tip-icon {
+            color: #b98216;
+            font-size: 1.2rem;
+            flex: 0 0 auto;
         }
 
-        .classe-tip strong {
-            font-size: 12px;
-            color: #315d91;
+        .classes-tip strong {
+            font-size: .8rem;
+            color: var(--cc-text);
         }
 
-        .classe-tip p {
+        .classes-tip p {
             margin: 5px 0 0;
-            font-size: 11px;
-            color: #71839b;
+            font-size: .75rem;
+            color: var(--cc-muted);
             line-height: 1.6;
         }
 
-        /* FOOTER */
+        /* BOUTONS */
 
-        .classe-form-footer {
+        .classes-form-footer {
             display: flex;
             justify-content: flex-end;
-            gap: 11px;
-            padding-top: 25px;
-            margin-top: 26px;
+            gap: 10px;
+            padding-top: 24px;
+            margin-top: 25px;
             border-top: 1px solid var(--cc-border);
         }
 
-        .classe-cancel-btn,
-        .classe-submit-btn {
-            border-radius: 10px;
-            padding: 12px 18px;
-            font-size: 12px;
-            font-weight: 700;
-            text-decoration: none;
+        .classes-btn-cancel,
+        .classes-btn-submit {
+            min-height: 43px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: .25s;
+            border-radius: 10px;
+            padding: 0 18px;
+            font-size: .82rem;
+            font-weight: 750;
+            text-decoration: none;
+            transition: all .2s ease;
             cursor: pointer;
         }
 
-        .classe-cancel-btn {
-            background: var(--cc-soft);
+        .classes-btn-cancel {
             color: var(--cc-muted);
+            background: var(--cc-soft);
             border: 1px solid var(--cc-border);
         }
 
-        .classe-cancel-btn:hover {
-            background: #e5e9ef;
-            color: #35445a;
+        .classes-btn-cancel:hover {
+            color: var(--cc-text);
+            border-color: var(--cc-muted);
         }
 
-        .classe-submit-btn {
-            border: none;
-            color: white;
-            background: linear-gradient(110deg, #2465a8, #3189b0);
-            box-shadow: 0 5px 13px rgba(37, 105, 168, .2);
+        .classes-btn-submit {
+            color: #fff;
+            background: linear-gradient(135deg, #2563eb, #1748b5);
+            border: 0;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, .16);
         }
 
-        .classe-submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(37, 105, 168, .28);
+        .classes-btn-submit:hover {
+            color: #fff;
+            background: #1748b5;
+            transform: translateY(-1px);
+            box-shadow: 0 7px 16px rgba(37, 99, 235, .22);
         }
 
         /* APERÇU */
 
-        .classe-preview-column {
+        .classes-preview-column {
             display: flex;
             flex-direction: column;
             gap: 17px;
         }
 
-        .classe-preview-header {
+        .classes-preview-heading {
             padding: 20px 21px;
-            display: flex;
+        }
+
+        .classes-live-badge {
+            display: inline-flex;
             align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--cc-border);
-        }
-
-        .classe-preview-header span {
-            color: var(--cc-muted);
-            font-size: 9px;
+            gap: 7px;
+            padding: 7px 11px;
+            color: #16834b;
+            background: #e7f8ef;
+            border-radius: 30px;
+            font-size: .72rem;
             font-weight: 800;
-            letter-spacing: 1.5px;
         }
 
-        .classe-preview-header h5 {
-            font-size: 15px;
-            font-weight: 800;
-            margin: 5px 0 0;
-            color: var(--cc-text);
+        .classes-live-badge span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #20a45e;
         }
 
-        .classe-live-indicator {
-            background: #e9f8f0;
-            color: #26935d;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .classe-live-indicator span {
-            background: #2db777;
-        }
-
-        .classe-preview-content {
+        .classes-preview-body {
             padding: 23px;
         }
 
-        .classe-preview-illustration {
+        .classes-preview-illustration {
             height: 140px;
-            background: linear-gradient(135deg, #eaf3ff, #e9f8f7);
+            background: linear-gradient(135deg, #eaf1ff, #e7f8ef);
             border-radius: 14px;
             position: relative;
             display: flex;
@@ -677,24 +823,24 @@
             margin-bottom: 24px;
         }
 
-        .classe-preview-circle {
+        .classes-preview-circle {
             width: 82px;
             height: 82px;
-            background: white;
-            color: #3179b5;
-            border-radius: 25px;
+            background: #fff;
+            color: #2563eb;
+            border-radius: 23px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 34px;
-            box-shadow: 0 9px 25px rgba(49, 121, 181, .13);
+            font-size: 2rem;
+            box-shadow: 0 9px 25px rgba(37, 99, 235, .13);
             z-index: 1;
         }
 
-        .classe-preview-decoration {
+        .classes-preview-decoration {
             position: absolute;
             border-radius: 50%;
-            background: rgba(67, 143, 194, .10);
+            background: rgba(37, 99, 235, .09);
         }
 
         .decoration-one {
@@ -711,400 +857,426 @@
             top: -35px;
         }
 
-        .classe-preview-label {
-            font-size: 9px;
+        .classes-preview-label {
+            font-size: .68rem;
             letter-spacing: 1.5px;
             color: var(--cc-muted);
-            font-weight: 800;
+            font-weight: 850;
         }
 
-        .classe-preview-content h3 {
-            font-size: 23px;
-            font-weight: 800;
+        .classes-preview-body h3 {
+            font-size: 1.4rem;
+            font-weight: 850;
             color: var(--cc-text);
             margin: 8px 0 19px;
             overflow-wrap: anywhere;
         }
 
-        .classe-preview-divider {
+        .classes-preview-divider {
             height: 1px;
             background: var(--cc-border);
             margin-bottom: 19px;
         }
 
-        .classe-preview-info {
+        .classes-preview-info {
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
 
-        .classe-info-item {
+        .classes-info-item {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        .classe-info-icon {
-            width: 39px;
-            height: 39px;
-            flex-shrink: 0;
+        .classes-info-icon {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
             border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .classe-info-icon.blue {
-            color: #3279b7;
-            background: #eaf3fc;
+        .classes-info-icon.blue {
+            color: #2563eb;
+            background: #eaf1ff;
         }
 
-        .classe-info-icon.purple {
+        .classes-info-icon.purple {
             color: #8565bd;
             background: #f1edfb;
         }
 
-        .classe-info-item small {
+        .classes-info-item small {
             display: block;
-            font-size: 10px;
+            font-size: .7rem;
             color: var(--cc-muted);
             margin-bottom: 3px;
         }
 
-        .classe-info-item strong {
-            font-size: 12px;
+        .classes-info-item strong {
+            font-size: .8rem;
             color: var(--cc-text);
         }
 
-        .classe-preview-note {
+        .classes-preview-note {
             margin-top: 23px;
             padding: 12px;
             background: var(--cc-soft);
             border: 1px solid var(--cc-border);
             border-radius: 9px;
             color: var(--cc-muted);
-            font-size: 10px;
+            font-size: .7rem;
             line-height: 1.6;
         }
 
-        .classe-preview-note i {
-            color: #4786c1;
+        .classes-preview-note i {
+            color: var(--cc-blue);
             margin-right: 5px;
         }
 
         /* AIDE */
 
-        .classe-help-card {
+        .classes-help-card {
             display: flex;
+            align-items: flex-start;
             gap: 13px;
             padding: 17px;
             background: var(--cc-card);
             border: 1px solid var(--cc-border);
             border-radius: 14px;
-            box-shadow: var(--cc-shadow);
+            box-shadow: 0 5px 20px rgba(20, 40, 75, .045);
         }
 
-        .classe-help-icon {
-            width: 39px;
-            height: 39px;
-            background: #eaf8f1;
-            color: #2d9b68;
+        .classes-help-icon {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            background: #e7f8ef;
+            color: #16834b;
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 11px;
-            flex-shrink: 0;
         }
 
-        .classe-help-card strong {
-            font-size: 12px;
+        .classes-help-card strong {
+            font-size: .8rem;
             color: var(--cc-text);
         }
 
-        .classe-help-card p {
+        .classes-help-card p {
             color: var(--cc-muted);
-            font-size: 10px;
+            font-size: .72rem;
             line-height: 1.6;
             margin: 5px 0 0;
         }
 
-        /* ALERTES */
+        /* =========================================================
+               THÈME SOMBRE
+            ========================================================= */
 
-        .classe-alert {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-            background: #fff1f0;
-            color: #b93832;
-            border: 1px solid #f6d2cf;
-            border-radius: 11px;
-            padding: 15px 18px;
-            margin-bottom: 20px;
-            font-size: 12px;
+        html[data-app-theme="dark"] .classes-create-page {
+            --cc-text: #e7edf7;
+            --cc-muted: #a1aec2;
+            --cc-border: #2a3b54;
+            --cc-card: #17263d;
+            --cc-soft: #1d304b;
+            --cc-blue-light: #203b64;
         }
 
-        .classe-alert>i {
-            font-size: 18px;
-            flex-shrink: 0;
+        html[data-app-theme="dark"] .classes-create-hero {
+            background: linear-gradient(115deg, #101d32, #172d4d 60%, #1d416c);
         }
 
-        /* =====================================================
-       MODE SOMBRE
-    ===================================================== */
-
-        html[data-app-theme="dark"] .classe-create-page {
-            --cc-bg: #111827;
-            --cc-card: #1c2738;
-            --cc-text: #e5edf8;
-            --cc-muted: #9aaac0;
-            --cc-border: #344257;
-            --cc-soft: #253247;
-            --cc-input: #172235;
-            --cc-primary: #79b8f2;
-            --cc-shadow: 0 5px 22px rgba(0, 0, 0, .16);
+        html[data-app-theme="dark"] .classes-overview-icon.icon-blue,
+        html[data-app-theme="dark"] .classes-heading-icon,
+        html[data-app-theme="dark"] .classes-step-number {
+            color: #8eb5ff;
+            background: #203b64;
         }
 
-        html[data-app-theme="dark"] .classe-heading-icon,
-        html[data-app-theme="dark"] .classe-step-number {
-            background: #263d5b;
-            color: #8fc4fa;
+        html[data-app-theme="dark"] .classes-overview-icon.icon-gold {
+            color: #f2cc70;
+            background: #493c24;
         }
 
-        html[data-app-theme="dark"] .classe-input-wrapper:focus-within {
-            background: #1c2738;
-            border-color: #5799d5;
+        html[data-app-theme="dark"] .classes-overview-icon.icon-green {
+            color: #73d6a0;
+            background: #1d4537;
         }
 
-        html[data-app-theme="dark"] .classe-input {
-            color: #edf4ff;
+        html[data-app-theme="dark"] .classes-input-wrapper {
+            background: #122138;
+            border-color: var(--cc-border);
         }
 
-        html[data-app-theme="dark"] .classe-input::placeholder {
-            color: #8191a7;
+        html[data-app-theme="dark"] .classes-input-wrapper .form-control {
+            color: #e7edf7;
+            background: transparent;
         }
 
-        html[data-app-theme="dark"] .classe-tip {
-            background: #25354b;
-            border-color: #3a506d;
+        html[data-app-theme="dark"] .classes-input-wrapper .form-control::placeholder {
+            color: #8393aa;
         }
 
-        html[data-app-theme="dark"] .classe-tip strong {
-            color: #a9d0fa;
+        html[data-app-theme="dark"] .classes-input-icon {
+            color: #8eb5ff;
         }
 
-        html[data-app-theme="dark"] .classe-tip p {
-            color: #b2c1d5;
+        html[data-app-theme="dark"] .classes-tip {
+            background: #20324c;
+            border-color: var(--cc-border);
         }
 
-        html[data-app-theme="dark"] .classe-cancel-btn:hover {
-            background: #34445b;
-            color: white;
+        html[data-app-theme="dark"] .classes-tip-icon {
+            color: #f2cc70;
         }
 
-        html[data-app-theme="dark"] .classe-preview-illustration {
-            background: linear-gradient(135deg, #263b56, #244747);
+        html[data-app-theme="dark"] .classes-tip strong {
+            color: #e7edf7;
         }
 
-        html[data-app-theme="dark"] .classe-preview-circle {
-            background: #eaf3ff;
-            color: #3179b5;
+        html[data-app-theme="dark"] .classes-live-badge {
+            color: #73d6a0;
+            background: #1d4537;
         }
 
-        html[data-app-theme="dark"] .classe-info-icon.blue {
-            background: #263f5d;
-            color: #8fc4fa;
+        html[data-app-theme="dark"] .classes-preview-illustration {
+            background: linear-gradient(135deg, #203b64, #1d4537);
         }
 
-        html[data-app-theme="dark"] .classe-info-icon.purple {
-            background: #3a3154;
+        html[data-app-theme="dark"] .classes-preview-circle {
+            background: #eaf1ff;
+            color: #2563eb;
+        }
+
+        html[data-app-theme="dark"] .classes-info-icon.blue {
+            color: #8eb5ff;
+            background: #203b64;
+        }
+
+        html[data-app-theme="dark"] .classes-info-icon.purple {
             color: #c2a6fa;
+            background: #3a3154;
         }
 
-        html[data-app-theme="dark"] .classe-help-icon {
-            background: #244638;
-            color: #75d6a5;
+        html[data-app-theme="dark"] .classes-help-icon {
+            color: #73d6a0;
+            background: #1d4537;
         }
 
-        html[data-app-theme="dark"] .classe-live-indicator {
-            background: #244638;
-            color: #75d6a5;
+        html[data-app-theme="dark"] .classes-btn-cancel:hover {
+            color: #fff;
+            background: #344157;
         }
 
-        /* =====================================================
-       ULTRA PRO
-    ===================================================== */
+        /* =========================================================
+               THÈME ULTRA PRO
+            ========================================================= */
 
-        html[data-app-theme="ultra-pro"] .classe-create-page {
-            --cc-card: #ffffff;
-            --cc-text: #172b4d;
-            --cc-muted: #71839c;
-            --cc-border: #dce5f0;
-            --cc-soft: #f0f4fa;
-            --cc-input: #f8faff;
-            --cc-primary: #315f9b;
-            --cc-shadow: 0 8px 28px rgba(25, 50, 85, .09);
+        html[data-app-theme="ultra-pro"] .classes-create-page {
+            --cc-blue: #3478f6;
+            --cc-gold: #e8bd62;
         }
 
-        html[data-app-theme="ultra-pro"] .classe-hero {
-            background: linear-gradient(115deg, #101f3d, #254b7d 65%, #3a7198);
+        html[data-app-theme="ultra-pro"] .classes-create-hero {
+            background: linear-gradient(115deg, #07162d 0%, #102d55 65%, #24558f 100%);
         }
 
-        html[data-app-theme="ultra-pro"] .classe-submit-btn {
-            background: linear-gradient(110deg, #173b70, #3678ad);
+        html[data-app-theme="ultra-pro"] .classes-panel,
+        html[data-app-theme="ultra-pro"] .classes-overview-card,
+        html[data-app-theme="ultra-pro"] .classes-help-card {
+            box-shadow: 0 7px 24px rgba(8, 26, 54, .075);
         }
 
-        html[data-app-theme="ultra-pro"] .classe-form-card,
-        html[data-app-theme="ultra-pro"] .classe-preview-card,
-        html[data-app-theme="ultra-pro"] .classe-help-card {
-            border-color: #dce5f0;
-            box-shadow: 0 8px 28px rgba(25, 50, 85, .09);
+        /* =========================================================
+               THÈME ÉMERAUDE
+            ========================================================= */
+
+        html[data-app-theme="emerald"] .classes-create-page {
+            --cc-blue: #0d936c;
+            --cc-blue-light: #e4f7ef;
         }
 
-        /* =====================================================
-       EMERALD
-    ===================================================== */
-
-        html[data-app-theme="emerald"] .classe-create-page {
-            --cc-primary: #16866b;
+        html[data-app-theme="emerald"] .classes-create-hero {
+            background: linear-gradient(115deg, #073c32 0%, #0b6650 60%, #15936d 100%);
         }
 
-        html[data-app-theme="emerald"] .classe-hero {
-            background: linear-gradient(115deg, #075b50, #12866c 65%, #35a58a);
+        html[data-app-theme="emerald"] .classes-heading-icon,
+        html[data-app-theme="emerald"] .classes-step-number {
+            color: #0d936c;
+            background: #e4f7ef;
         }
 
-        html[data-app-theme="emerald"] .classe-submit-btn {
-            background: linear-gradient(110deg, #087c65, #27a58a);
+        html[data-app-theme="emerald"] .classes-input-wrapper:focus-within {
+            border-color: #0d936c;
+            box-shadow: 0 0 0 3px rgba(13, 147, 108, .12);
         }
 
-        html[data-app-theme="emerald"] .classe-heading-icon,
-        html[data-app-theme="emerald"] .classe-step-number {
-            background: #e6f7f1;
-            color: #16866b;
+        html[data-app-theme="emerald"] .classes-btn-submit {
+            background: linear-gradient(135deg, #0d936c, #087253);
         }
 
-        html[data-app-theme="emerald"] .classe-input-wrapper:focus-within {
-            border-color: #29a58a;
-            box-shadow: 0 0 0 4px rgba(41, 165, 138, .10);
+        html[data-app-theme="emerald"] .classes-info-icon.blue {
+            color: #0d936c;
+            background: #e4f7ef;
         }
 
-        /* =====================================================
-       WARM
-    ===================================================== */
+        /* =========================================================
+               THÈME CRÈME / PRESTIGE
+            ========================================================= */
 
-        html[data-app-theme="warm"] .classe-create-page {
-            --cc-primary: #b66c3e;
+        html[data-app-theme="warm"] .classes-create-page {
+            --cc-text: #443626;
+            --cc-muted: #8a7965;
+            --cc-border: #e9ddc9;
+            --cc-card: #fffdf8;
+            --cc-soft: #f8f1e5;
+            --cc-blue: #946a2c;
+            --cc-blue-light: #f7edda;
         }
 
-        html[data-app-theme="warm"] .classe-hero {
-            background: linear-gradient(115deg, #75442e, #b66c3e 65%, #ce9561);
+        html[data-app-theme="warm"] .classes-create-hero {
+            background: linear-gradient(115deg, #392b20 0%, #665037 58%, #947344 100%);
         }
 
-        html[data-app-theme="warm"] .classe-submit-btn {
-            background: linear-gradient(110deg, #a75f38, #ce8954);
+        html[data-app-theme="warm"] .classes-heading-icon,
+        html[data-app-theme="warm"] .classes-step-number {
+            color: #946a2c;
+            background: #f7edda;
         }
 
-        html[data-app-theme="warm"] .classe-heading-icon,
-        html[data-app-theme="warm"] .classe-step-number {
-            background: #fbefe5;
-            color: #b66c3e;
+        html[data-app-theme="warm"] .classes-btn-submit {
+            background: linear-gradient(135deg, #a77b3b, #805b27);
         }
 
-        html[data-app-theme="warm"] .classe-input-wrapper:focus-within {
-            border-color: #c98555;
-            box-shadow: 0 0 0 4px rgba(201, 133, 85, .10);
+        html[data-app-theme="warm"] .classes-info-icon.blue {
+            color: #946a2c;
+            background: #f7edda;
         }
 
-        /* =====================================================
-       RESPONSIVE
-    ===================================================== */
+        /* =========================================================
+               RESPONSIVE
+            ========================================================= */
+
+        @media (max-width: 1100px) {
+            .classes-create-grid {
+                grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr);
+            }
+        }
 
         @media (max-width: 900px) {
-            .classe-create-grid {
+            .classes-create-grid {
                 grid-template-columns: 1fr;
             }
 
-            .classe-preview-column {
+            .classes-preview-column {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 align-items: start;
             }
         }
 
-        @media (max-width: 600px) {
-            .classe-create-page {
-                padding: 13px;
+        @media (max-width: 768px) {
+            .classes-create-page {
+                padding: 14px;
             }
 
-            .classe-hero {
+            .classes-create-hero {
+                padding: 27px 23px;
+                border-radius: 17px;
+            }
+
+            .classes-hero-content {
                 align-items: flex-start;
-                flex-direction: column;
-                padding: 21px;
             }
 
-            .classe-hero h2 {
-                font-size: 19px;
+            .classes-hero-actions {
+                width: 100%;
             }
 
-            .classe-hero-icon {
-                width: 49px;
-                height: 49px;
-                font-size: 21px;
+            .classes-hero-actions a {
+                width: 100%;
             }
 
-            .classe-preview-column {
-                display: flex;
+            .classes-overview-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
             }
 
-            .classe-card-heading {
-                flex-wrap: wrap;
+            .classes-overview-card {
+                min-height: 78px;
+                padding: 14px 17px;
+            }
+
+            .classes-panel-heading {
                 padding: 18px;
             }
 
-            .classe-required {
+            .classes-panel-body {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .classes-create-page {
+                padding: 10px;
+            }
+
+            .classes-create-hero {
+                padding: 23px 18px;
+            }
+
+            .classes-hero-text h1 {
+                font-size: 1.55rem;
+            }
+
+            .classes-hero-text p {
+                font-size: .82rem;
+            }
+
+            .classes-preview-column {
+                display: flex;
+            }
+
+            .classes-panel-heading {
+                align-items: flex-start;
+            }
+
+            .classes-required-label {
                 width: 100%;
                 margin-left: 56px;
             }
 
-            .classe-form-body {
-                padding: 19px;
-            }
-
-            .classe-form-footer {
+            .classes-form-footer {
                 flex-direction: column-reverse;
             }
 
-            .classe-cancel-btn,
-            .classe-submit-btn {
+            .classes-btn-cancel,
+            .classes-btn-submit {
                 width: 100%;
-            }
-
-            .classe-back-btn {
-                width: 100%;
-                text-align: center;
             }
         }
     </style>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-
             const inputNom = document.getElementById('nom');
             const previewNom = document.getElementById('previewNom');
 
             if (inputNom && previewNom) {
-
                 function actualiserApercu() {
                     const nom = inputNom.value.trim();
-
                     previewNom.textContent = nom || 'Nom de votre classe';
                 }
 
                 inputNom.addEventListener('input', actualiserApercu);
-
                 actualiserApercu();
             }
-
         });
     </script>
-
 @endsection

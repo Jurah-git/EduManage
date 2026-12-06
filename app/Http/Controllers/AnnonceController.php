@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Annonce;
@@ -9,10 +8,24 @@ use Illuminate\Support\Facades\Auth;
 class AnnonceController extends Controller
 {
     /**
-     * Liste des annonces pour l'administration.
+     * Vérifier la permission de l'utilisateur.
+     */
+    private function verifierPermission(string $permission): void
+    {
+        abort_unless(
+            Auth::user()?->aPermission($permission),
+            403,
+            'Vous n’avez pas l’autorisation d’effectuer cette action.'
+        );
+    }
+
+    /**
+     * Liste des annonces.
      */
     public function index()
     {
+        $this->verifierPermission('annonces.voir');
+
         $annonces = Annonce::with('auteur')
             ->orderByDesc('created_at')
             ->paginate(10);
@@ -25,6 +38,8 @@ class AnnonceController extends Controller
      */
     public function create()
     {
+        $this->verifierPermission('annonces.creer');
+
         return view('annonces.create');
     }
 
@@ -33,15 +48,17 @@ class AnnonceController extends Controller
      */
     public function store(Request $request)
     {
+        $this->verifierPermission('annonces.creer');
+
         $validated = $request->validate([
-            'titre' => ['required', 'string', 'max:255'],
-            'categorie' => [
+            'titre'            => ['required', 'string', 'max:255'],
+            'categorie'        => [
                 'required',
-                'in:information,evenement,reunion,urgence,autre'
+                'in:information,evenement,reunion,urgence,autre',
             ],
-            'contenu' => ['required', 'string'],
-            'public_cible' => ['required', 'in:tous,parents'],
-            'statut' => ['required', 'in:brouillon,publie'],
+            'contenu'          => ['required', 'string'],
+            'public_cible'     => ['required', 'in:tous,parents'],
+            'statut'           => ['required', 'in:brouillon,publie'],
             'date_publication' => ['nullable', 'date'],
         ]);
 
@@ -49,7 +66,7 @@ class AnnonceController extends Controller
 
         if ($validated['statut'] === 'publie') {
             $validated['date_publication'] =
-                $validated['date_publication'] ?? now();
+            $validated['date_publication'] ?? now();
         } else {
             $validated['date_publication'] = null;
         }
@@ -66,6 +83,8 @@ class AnnonceController extends Controller
      */
     public function edit(Annonce $annonce)
     {
+        $this->verifierPermission('annonces.modifier');
+
         return view('annonces.edit', compact('annonce'));
     }
 
@@ -74,23 +93,23 @@ class AnnonceController extends Controller
      */
     public function update(Request $request, Annonce $annonce)
     {
+        $this->verifierPermission('annonces.modifier');
+
         $validated = $request->validate([
-            'titre' => ['required', 'string', 'max:255'],
-            'categorie' => [
+            'titre'            => ['required', 'string', 'max:255'],
+            'categorie'        => [
                 'required',
-                'in:information,evenement,reunion,urgence,autre'
+                'in:information,evenement,reunion,urgence,autre',
             ],
-            'contenu' => ['required', 'string'],
-            'public_cible' => ['required', 'in:tous,parents'],
-            'statut' => ['required', 'in:brouillon,publie'],
+            'contenu'          => ['required', 'string'],
+            'public_cible'     => ['required', 'in:tous,parents'],
+            'statut'           => ['required', 'in:brouillon,publie'],
             'date_publication' => ['nullable', 'date'],
         ]);
 
         if ($validated['statut'] === 'publie') {
             $validated['date_publication'] =
-                $validated['date_publication']
-                ?? $annonce->date_publication
-                ?? now();
+            $validated['date_publication'] ?? $annonce->date_publication ?? now();
         } else {
             $validated['date_publication'] = null;
         }
@@ -107,8 +126,10 @@ class AnnonceController extends Controller
      */
     public function publier(Annonce $annonce)
     {
+        $this->verifierPermission('annonces.modifier');
+
         $annonce->update([
-            'statut' => 'publie',
+            'statut'           => 'publie',
             'date_publication' => now(),
         ]);
 
@@ -123,8 +144,10 @@ class AnnonceController extends Controller
      */
     public function depublier(Annonce $annonce)
     {
+        $this->verifierPermission('annonces.modifier');
+
         $annonce->update([
-            'statut' => 'brouillon',
+            'statut'           => 'brouillon',
             'date_publication' => null,
         ]);
 
@@ -139,6 +162,8 @@ class AnnonceController extends Controller
      */
     public function destroy(Annonce $annonce)
     {
+        $this->verifierPermission('annonces.supprimer');
+
         $annonce->delete();
 
         return redirect()
