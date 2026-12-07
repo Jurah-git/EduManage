@@ -695,7 +695,7 @@
             <div class="show-hero-actions">
                 <a href="{{ route('enseignants.index') }}" class="show-back-btn">
                     <i class="bi bi-arrow-left"></i>
-                    Retour Ã  la liste
+                    Retour à la liste
                 </a>
 
                 <div class="show-hero-icon">
@@ -704,7 +704,7 @@
             </div>
         </div>
 
-        {{-- MESSAGE DE SUCCÃˆS --}}
+        {{-- MESSAGE DE SUCCÈS --}}
         @if (session('success'))
             <div class="alert alert-success show-alert">
                 <i class="bi bi-check-circle-fill me-2"></i>
@@ -723,13 +723,13 @@
 
                     <div>
                         <h5>Informations de l'enseignant</h5>
-                        <small>Fiche dÃ©taillÃ©e et renseignements personnels</small>
+                        <small>Fiche détaillée et renseignements personnels</small>
                     </div>
                 </div>
 
                 <span class="show-record-badge">
                     <i class="bi bi-shield-check"></i>
-                    Fiche enregistrÃ©e
+                    Fiche enregistrée
                 </span>
             </div>
 
@@ -752,7 +752,7 @@
                         <div class="teacher-matricule">
                             <i class="bi bi-person-badge"></i>
                             Matricule :
-                            <strong>{{ $enseignant->matricule ?: 'Non renseignÃ©' }}</strong>
+                            <strong>{{ $enseignant->matricule ?: 'Non renseigné' }}</strong>
                         </div>
 
                         <div>
@@ -786,7 +786,7 @@
                                 Sexe
                             </div>
                             <div class="info-value {{ !$enseignant->sexe ? 'empty' : '' }}">
-                                {{ $enseignant->sexe ?: 'Non renseignÃ©' }}
+                                {{ $enseignant->sexe ?: 'Non renseigné' }}
                             </div>
                         </div>
 
@@ -796,17 +796,17 @@
                                 Date de naissance
                             </div>
                             <div class="info-value {{ !$enseignant->date_naissance ? 'empty' : '' }}">
-                                {{ $enseignant->date_naissance?->format('d/m/Y') ?? 'Non renseignÃ©e' }}
+                                {{ $enseignant->date_naissance?->format('d/m/Y') ?? 'Non renseignée' }}
                             </div>
                         </div>
 
                         <div class="info-item">
                             <div class="info-label">
                                 <i class="bi bi-telephone"></i>
-                                TÃ©lÃ©phone
+                                Téléphone
                             </div>
                             <div class="info-value {{ !$enseignant->telephone ? 'empty' : '' }}">
-                                {{ $enseignant->telephone ?: 'Non renseignÃ©' }}
+                                {{ $enseignant->telephone ?: 'Non renseigné' }}
                             </div>
                         </div>
 
@@ -816,7 +816,7 @@
                                 Adresse e-mail
                             </div>
                             <div class="info-value {{ !$enseignant->email ? 'empty' : '' }}">
-                                {{ $enseignant->email ?: 'Non renseignÃ©e' }}
+                                {{ $enseignant->email ?: 'Non renseignée' }}
                             </div>
                         </div>
 
@@ -826,7 +826,7 @@
                                 Adresse
                             </div>
                             <div class="info-value {{ !$enseignant->adresse ? 'empty' : '' }}">
-                                {{ $enseignant->adresse ?: 'Non renseignÃ©e' }}
+                                {{ $enseignant->adresse ?: 'Non renseignée' }}
                             </div>
                         </div>
 
@@ -845,20 +845,20 @@
                         <div class="info-item">
                             <div class="info-label">
                                 <i class="bi bi-award"></i>
-                                DiplÃ´me
+                                Diplôme
                             </div>
                             <div class="info-value {{ !$enseignant->diplome ? 'empty' : '' }}">
-                                {{ $enseignant->diplome ?: 'Non renseignÃ©' }}
+                                {{ $enseignant->diplome ?: 'Non renseigné' }}
                             </div>
                         </div>
 
                         <div class="info-item">
                             <div class="info-label">
                                 <i class="bi bi-book"></i>
-                                SpÃ©cialitÃ©
+                                Spécialité
                             </div>
                             <div class="info-value {{ !$enseignant->specialite ? 'empty' : '' }}">
-                                {{ $enseignant->specialite ?: 'Non renseignÃ©e' }}
+                                {{ $enseignant->specialite ?: 'Non renseignée' }}
                             </div>
                         </div>
 
@@ -868,7 +868,7 @@
                                 Date de recrutement
                             </div>
                             <div class="info-value {{ !$enseignant->date_recrutement ? 'empty' : '' }}">
-                                {{ $enseignant->date_recrutement?->format('d/m/Y') ?? 'Non renseignÃ©e' }}
+                                {{ $enseignant->date_recrutement?->format('d/m/Y') ?? 'Non renseignée' }}
                             </div>
                         </div>
 
@@ -878,7 +878,7 @@
                                 Matricule
                             </div>
                             <div class="info-value {{ !$enseignant->matricule ? 'empty' : '' }}">
-                                {{ $enseignant->matricule ?: 'Non renseignÃ©' }}
+                                {{ $enseignant->matricule ?: 'Non renseigné' }}
                             </div>
                         </div>
 
@@ -895,7 +895,7 @@
                     <div class="show-actions-buttons">
                         <a href="{{ route('enseignants.index') }}" class="show-action-btn show-list-btn">
                             <i class="bi bi-list-ul"></i>
-                            Retour Ã  la liste
+                            Retour à la liste
                         </a>
 
                         <a href="{{ route('enseignants.edit', $enseignant) }}" class="show-action-btn show-edit-btn">

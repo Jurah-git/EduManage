@@ -10,7 +10,7 @@
     </div>
 
     <div class="col-md-6 mb-3">
-        <label for="prenom" class="form-label fw-bold">PrÃ©nom *</label>
+        <label for="prenom" class="form-label fw-bold">Prénom *</label>
         <input type="text" id="prenom" name="prenom" class="form-control @error('prenom') is-invalid @enderror"
             value="{{ old('prenom', $enseignant->prenom ?? '') }}" required>
         @error('prenom')
@@ -23,7 +23,7 @@
             <div class="col-md-6 mb-3">
                 <label class="form-label fw-bold">Matricule</label>
                 <input type="text" class="form-control" value="{{ $enseignant->matricule }}" readonly>
-                <div class="form-text">Le matricule ne peut pas Ãªtre modifiÃ©.</div>
+                <div class="form-text">Le matricule ne peut pas être modifié.</div>
             </div>
         @endif
     @endisset
@@ -35,8 +35,8 @@
             <option value="Masculin" @selected(old('sexe', $enseignant->sexe ?? '') === 'Masculin')>
                 Masculin
             </option>
-            <option value="FÃ©minin" @selected(old('sexe', $enseignant->sexe ?? '') === 'FÃ©minin')>
-                FÃ©minin
+            <option value="Féminin" @selected(old('sexe', $enseignant->sexe ?? '') === 'Féminin')>
+                Féminin
             </option>
         </select>
         @error('sexe')
@@ -55,7 +55,7 @@
     </div>
 
     <div class="col-md-6 mb-3">
-        <label for="telephone" class="form-label fw-bold">TÃ©lÃ©phone</label>
+        <label for="telephone" class="form-label fw-bold">Téléphone</label>
         <input type="text" id="telephone" name="telephone"
             class="form-control @error('telephone') is-invalid @enderror"
             value="{{ old('telephone', $enseignant->telephone ?? '') }}">
@@ -74,7 +74,7 @@
     </div>
 
     <div class="col-md-6 mb-3">
-        <label for="diplome" class="form-label fw-bold">DiplÃ´me</label>
+        <label for="diplome" class="form-label fw-bold">Diplôme</label>
         <input type="text" id="diplome" name="diplome" class="form-control @error('diplome') is-invalid @enderror"
             value="{{ old('diplome', $enseignant->diplome ?? '') }}" placeholder="Ex. : Licence, Master...">
         @error('diplome')
@@ -83,10 +83,10 @@
     </div>
 
     <div class="col-md-6 mb-3">
-        <label for="specialite" class="form-label fw-bold">SpÃ©cialitÃ©</label>
+        <label for="specialite" class="form-label fw-bold">Spécialité</label>
         <input type="text" id="specialite" name="specialite"
             class="form-control @error('specialite') is-invalid @enderror"
-            value="{{ old('specialite', $enseignant->specialite ?? '') }}" placeholder="Ex. : MathÃ©matiques">
+            value="{{ old('specialite', $enseignant->specialite ?? '') }}" placeholder="Ex. : Mathématiques">
         @error('specialite')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
@@ -129,7 +129,7 @@
         <label for="photo" class="form-label fw-bold">Photo de l'enseignant</label>
         <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp"
             class="form-control @error('photo') is-invalid @enderror">
-        <div class="form-text">Formats JPG, PNG ou WEBP â€” 2 Mo maximum.</div>
+        <div class="form-text">Formats JPG, PNG ou WEBP — 2 Mo maximum.</div>
         @error('photo')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
@@ -141,7 +141,7 @@
             <img src="{{ $enseignant->photo_url }}"
                 alt="Photo de {{ $enseignant->prenom }} {{ $enseignant->nom }}" class="rounded-circle border"
                 width="100" height="100" style="object-fit: cover;">
-            <div class="form-text">SÃ©lectionne une nouvelle photo pour la remplacer.</div>
+            <div class="form-text">Sélectionne une nouvelle photo pour la remplacer.</div>
         </div>
     @endif
 
