@@ -91,6 +91,20 @@ COPY --from=vendor /var/www/html/vendor ./vendor
 
 COPY --from=frontend /app/public/build ./public/build
 
+# Diagnostic final du dossier public et de la configuration Apache
+RUN echo "========== CONFIGURATION APACHE ==========" \
+    && grep -n "DocumentRoot\|VirtualHost" /etc/apache2/sites-available/000-default.conf \
+    && echo "========== SITES APACHE ==========" \
+    && apache2ctl -S \
+    && echo "========== DOSSIER PUBLIC ==========" \
+    && ls -ld /var/www/html/public \
+    && echo "========== DOSSIER ICONES FINAL ==========" \
+    && ls -lah /var/www/html/public/icons/ \
+    && echo "========== VERIFICATION ==========" \
+    && test -s /var/www/html/public/icons/icon-192.png \
+    && test -s /var/www/html/public/icons/icon-512.png \
+    && test -s /var/www/html/public/icons/icon-maskable-512.png
+
 RUN mkdir -p \
     storage/framework/cache \
     storage/framework/sessions \
