@@ -28,8 +28,12 @@ RUN if ! getent group 1000 >/dev/null; then groupadd -g 1000 render-secrets; fi 
 # Apache ecoute sur le port 10000 utilise par Render
 RUN sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
     && sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:10000>/' /etc/apache2/sites-available/000-default.conf \
-    && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
-    && sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
+    && sed -ri 's#DocumentRoot /var/www/html#DocumentRoot /var/www/html/public#' /etc/apache2/sites-available/000-default.conf \
+    && sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
+    && echo "===== CONFIGURATION APACHE =====" \
+    && cat /etc/apache2/sites-available/000-default.conf \
+    && echo "===== DOCUMENT ROOT =====" \
+    && grep -n DocumentRoot /etc/apache2/sites-available/000-default.conf
 
 WORKDIR /var/www/html
 
