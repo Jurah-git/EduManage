@@ -77,6 +77,16 @@ WORKDIR /var/www/html
 
 COPY --chown=www-data:www-data . .
 
+# Copie explicite des icônes PWA
+COPY --chown=www-data:www-data public/icons/ ./public/icons/
+
+# Vérification des fichiers PWA pendant la construction
+RUN echo "=== VERIFICATION DES ICONES PWA ===" \
+    && ls -lah public/icons/ \
+    && test -s public/icons/icon-192.png \
+    && test -s public/icons/icon-512.png \
+    && test -s public/icons/icon-maskable-512.png
+
 COPY --from=vendor /var/www/html/vendor ./vendor
 
 COPY --from=frontend /app/public/build ./public/build
