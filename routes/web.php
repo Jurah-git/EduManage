@@ -46,7 +46,18 @@ use Illuminate\Support\Facades\Route;
 | REDIRECTION
 |--------------------------------------------------------------------------
 */
+Route::get('/pwa-start', function () {
+    return view('pwa-start');
+})->name('pwa.start');
 
+Route::post('/pwa-start/logout', function (\Illuminate\Http\Request $request) {
+    \Illuminate\Support\Facades\Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('login');
+})->name('pwa.start.logout');
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
@@ -937,3 +948,8 @@ Route::middleware(['auth'])
         Route::delete('/{conversation}/messages/{message}/supprimer-pour-tous', 'supprimerPourTous')
             ->name('messages.supprimer');
     });
+
+Route::middleware('auth')->get(
+    '/notifications/son/check',
+    [\App\Http\Controllers\NotificationSoundController::class, 'check']
+)->name('notifications.sound.check');

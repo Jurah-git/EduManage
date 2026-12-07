@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1933">
+    <title>EduManage - Hors connexion</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #0b1933;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        .panel {
+            width: 100%;
+            max-width: 460px;
+            padding: 38px 28px;
+            background: #142747;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 18px;
+        }
+        h1 { color: #ffc928; font-size: 25px; }
+        p { color: #d5deed; line-height: 1.7; }
+        button {
+            margin-top: 18px;
+            padding: 13px 22px;
+            border: 0;
+            border-radius: 9px;
+            background: #ffc928;
+            color: #0b1933;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <main class="panel">
+        <h1>EduManage - Hors connexion</h1>
+        <p>
+            Votre appareil ne parvient pas à contacter le serveur EduManage.
+            Vérifiez votre connexion au réseau local ou à Internet,
+            puis réessayez.
+        </p>
+        <p>
+            Les pages privées, les notes et les bulletins nécessitent
+            une connexion au serveur.
+        </p>
+        <button onclick="window.location.reload()">Réessayer</button>
+    </main>
+</body>
+</html>

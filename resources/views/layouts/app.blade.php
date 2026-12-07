@@ -251,8 +251,15 @@
     </style>
 
     <title>EduManage</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+
+    <link rel="shortcut icon" href="{{ asset('favicon.svg') }}">
+
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="EduManage">
+    <meta name="theme-color" content="#0b1933">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
@@ -2431,6 +2438,20 @@
 
             <div class="topbar-right">
 
+
+                <button type="button" id="installPwaButton" aria-label="Installer EduManage"
+                    title="Installer EduManage"
+                    style="min-height:43px;padding:0 13px;border:1px solid #ffc928;border-radius:9px;background:#ffc928;color:#0b1933;font-weight:700;cursor:pointer;">
+
+                    <i class="bi bi-download"></i>
+
+                    <span>Installer EduManage</span>
+
+                </button>
+
+
+
+
                 <!-- NOTIFICATIONS -->
                 <div class="notification-wrapper">
                     <button type="button" class="notification-bell" id="notificationBell"
@@ -2806,15 +2827,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                    <li>
-                                                                                                                                                                        <button type="button"
-                                                                                                                                                                            class="dropdown-item"
-                                                                                                                                                                            data-theme="${theme.id}">
-                                                                                                                                                                            <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                            <span>${theme.label}</span>
-                                                                                                                                                                        </button>
-                                                                                                                                                                    </li>
-                                                                                                                                                                `).join('')}
+                                                                                                                                                                                <li>
+                                                                                                                                                                                    <button type="button"
+                                                                                                                                                                                        class="dropdown-item"
+                                                                                                                                                                                        data-theme="${theme.id}">
+                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                        <span>${theme.label}</span>
+                                                                                                                                                                                    </button>
+                                                                                                                                                                                </li>
+                                                                                                                                                                            `).join('')}
             </ul>
         `;
 
@@ -2925,8 +2946,8 @@
 
     <script>
         /* ==========================================
-                                                                                       SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                    ========================================== */
+                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';
@@ -3012,6 +3033,413 @@
             window.addEventListener('pageshow', initSidebarCollapse);
         })();
     </script>
+
+    <script id="edumanage-pwa-registration">
+        (function() {
+            'use strict';
+
+            const installButton = document.getElementById('installPwaButton');
+            let deferredPrompt = null;
+
+            function isAppInstalled() {
+                return window.matchMedia('(display-mode: standalone)').matches ||
+                    window.matchMedia('(display-mode: minimal-ui)').matches ||
+                    window.navigator.standalone === true;
+            }
+
+            function hideInstallButton() {
+                if (installButton) {
+                    installButton.hidden = true;
+                    installButton.style.display = 'none';
+                }
+            }
+
+            function showInstallButton() {
+                if (installButton && !isAppInstalled()) {
+                    installButton.hidden = false;
+                    installButton.style.display = '';
+                }
+            }
+
+            // Vérifier si EduManage est déjà installé
+            if (isAppInstalled()) {
+                hideInstallButton();
+            }
+
+            // Enregistrement du service worker
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                    navigator.serviceWorker.register('/sw.js', {
+                            scope: '/'
+                        })
+                        .catch(function(error) {
+                            console.warn('EduManage PWA : enregistrement impossible.', error);
+                        });
+                });
+            }
+
+            // Détection de la possibilité d'installation
+            window.addEventListener('beforeinstallprompt', function(event) {
+                event.preventDefault();
+
+                if (isAppInstalled()) {
+                    hideInstallButton();
+                    return;
+                }
+
+                deferredPrompt = event;
+                showInstallButton();
+            });
+
+            // Installation après clic volontaire
+            if (installButton) {
+                installButton.addEventListener('click', async function() {
+                    if (!deferredPrompt) {
+                        window.alert(
+                            'Pour installer EduManage, utilisez le menu de votre navigateur et recherchez l’option d’installation.'
+                        );
+                        return;
+                    }
+
+                    deferredPrompt.prompt();
+
+                    const choice = await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+
+                    if (choice.outcome === 'accepted') {
+                        hideInstallButton();
+                    }
+
+                    console.info('EduManage PWA :', choice.outcome);
+                });
+            }
+
+            // Installation confirmée par le navigateur
+            window.addEventListener('appinstalled', function() {
+                deferredPrompt = null;
+                hideInstallButton();
+                console.info('EduManage est installé.');
+            });
+
+            // Mise à jour lors d'un changement de mode d'affichage
+            const displayMode = window.matchMedia('(display-mode: standalone)');
+
+            if (displayMode.addEventListener) {
+                displayMode.addEventListener('change', function() {
+                    if (isAppInstalled()) {
+                        hideInstallButton();
+                    }
+                });
+            }
+        })();
+    </script>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const CHECK_URL = @json(route('notifications.sound.check'));
+            const STORAGE_KEY = 'edumanage_notification_sound';
+
+            let enabled = localStorage.getItem(STORAGE_KEY) !== 'false';
+            let audioContext = null;
+            let previous = {
+                messages: {{ $notificationMessageCount }},
+                total: {{ $notificationCount }}
+            };
+
+            function unlockAudio() {
+                if (!audioContext) {
+                    const AudioContextClass =
+                        window.AudioContext || window.webkitAudioContext;
+
+                    if (AudioContextClass) {
+                        audioContext = new AudioContextClass();
+                    }
+                }
+
+                if (audioContext?.state === 'suspended') {
+                    audioContext.resume();
+                }
+            }
+
+            document.addEventListener('click', unlockAudio, {
+                once: true
+            });
+            document.addEventListener('keydown', unlockAudio, {
+                once: true
+            });
+
+            function playSound(type = 'notification') {
+                if (!enabled || !audioContext ||
+                    audioContext.state !== 'running') return;
+
+                const notes = type === 'message' ?
+                    [660, 880] :
+                    [880, 660];
+
+                notes.forEach((frequency, index) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+
+                    const start = audioContext.currentTime + index * 0.16;
+
+                    oscillator.type = 'sine';
+                    oscillator.frequency.value = frequency;
+
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
+
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+
+                    oscillator.start(start);
+                    oscillator.stop(start + 0.14);
+                });
+            }
+
+            // Bouton pour activer/désactiver les sons
+            function createSoundButton() {
+                const header = document.querySelector('.notification-header');
+
+                if (!header || document.getElementById('edumanageSoundToggle')) {
+                    return;
+                }
+
+                const button = document.createElement('button');
+
+                button.id = 'edumanageSoundToggle';
+                button.type = 'button';
+                button.style.cssText =
+                    'border:0;background:transparent;padding:6px 10px;' +
+                    'cursor:pointer;font-size:18px;color:inherit;';
+
+                function updateButton() {
+                    button.innerHTML = enabled ?
+                        '<i class="bi bi-volume-up-fill"></i>' :
+                        '<i class="bi bi-volume-mute-fill"></i>';
+
+                    button.title = enabled ?
+                        'Désactiver les sons' :
+                        'Activer les sons';
+
+                    button.setAttribute('aria-label', button.title);
+                }
+
+                button.addEventListener('click', function() {
+                    enabled = !enabled;
+
+                    localStorage.setItem(STORAGE_KEY, String(enabled));
+
+                    if (enabled) unlockAudio();
+
+                    updateButton();
+                });
+
+                updateButton();
+                header.appendChild(button);
+            }
+
+            async function checkNotifications() {
+                try {
+                    const response = await fetch(CHECK_URL, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!response.ok) return;
+
+                    const data = await response.json();
+
+                    if (data.messages > previous.messages) {
+                        playSound('message');
+                    } else if (data.total > previous.total) {
+                        playSound('notification');
+                    }
+
+                    previous.messages = data.messages;
+                    previous.total = data.total;
+
+                } catch (error) {
+                    console.warn('Vérification des notifications impossible.');
+                }
+            }
+
+            function initialize() {
+                createSoundButton();
+
+                // Vérification toutes les 15 secondes
+                setInterval(checkNotifications, 15000);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initialize);
+            } else {
+                initialize();
+            }
+
+        })();
+    </script>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const CHECK_URL = @json(route('notifications.sound.check'));
+            const STORAGE_KEY = 'edumanage_notification_sound';
+
+            let enabled = localStorage.getItem(STORAGE_KEY) !== 'false';
+            let audioContext = null;
+            let previous = {
+                messages: {{ $notificationMessageCount }},
+                total: {{ $notificationCount }}
+            };
+
+            function unlockAudio() {
+                if (!audioContext) {
+                    const AudioContextClass =
+                        window.AudioContext || window.webkitAudioContext;
+
+                    if (AudioContextClass) {
+                        audioContext = new AudioContextClass();
+                    }
+                }
+
+                if (audioContext?.state === 'suspended') {
+                    audioContext.resume();
+                }
+            }
+
+            document.addEventListener('click', unlockAudio, {
+                once: true
+            });
+            document.addEventListener('keydown', unlockAudio, {
+                once: true
+            });
+
+            function playSound(type = 'notification') {
+                if (!enabled || !audioContext ||
+                    audioContext.state !== 'running') return;
+
+                const notes = type === 'message' ?
+                    [660, 880] :
+                    [880, 660];
+
+                notes.forEach((frequency, index) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+
+                    const start = audioContext.currentTime + index * 0.16;
+
+                    oscillator.type = 'sine';
+                    oscillator.frequency.value = frequency;
+
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
+
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+
+                    oscillator.start(start);
+                    oscillator.stop(start + 0.14);
+                });
+            }
+
+            // Bouton pour activer/désactiver les sons
+            function createSoundButton() {
+                const header = document.querySelector('.notification-header');
+
+                if (!header || document.getElementById('edumanageSoundToggle')) {
+                    return;
+                }
+
+                const button = document.createElement('button');
+
+                button.id = 'edumanageSoundToggle';
+                button.type = 'button';
+                button.style.cssText =
+                    'border:0;background:transparent;padding:6px 10px;' +
+                    'cursor:pointer;font-size:18px;color:inherit;';
+
+                function updateButton() {
+                    button.innerHTML = enabled ?
+                        '<i class="bi bi-volume-up-fill"></i>' :
+                        '<i class="bi bi-volume-mute-fill"></i>';
+
+                    button.title = enabled ?
+                        'Désactiver les sons' :
+                        'Activer les sons';
+
+                    button.setAttribute('aria-label', button.title);
+                }
+
+                button.addEventListener('click', function() {
+                    enabled = !enabled;
+
+                    localStorage.setItem(STORAGE_KEY, String(enabled));
+
+                    if (enabled) unlockAudio();
+
+                    updateButton();
+                });
+
+                updateButton();
+                header.appendChild(button);
+            }
+
+            async function checkNotifications() {
+                try {
+                    const response = await fetch(CHECK_URL, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!response.ok) return;
+
+                    const data = await response.json();
+
+                    if (data.messages > previous.messages) {
+                        playSound('message');
+                    } else if (data.total > previous.total) {
+                        playSound('notification');
+                    }
+
+                    previous.messages = data.messages;
+                    previous.total = data.total;
+
+                } catch (error) {
+                    console.warn('Vérification des notifications impossible.');
+                }
+            }
+
+            function initialize() {
+                createSoundButton();
+
+                // Vérification toutes les 15 secondes
+                setInterval(checkNotifications, 15000);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initialize);
+            } else {
+                initialize();
+            }
+
+        })();
+    </script>
+
 </body>
 
 </html>

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 
 class User extends Authenticatable
 {
@@ -80,7 +81,11 @@ class User extends Authenticatable
             return true;
         }
 
-        return $this->hasPermissionToViaSpatie($permission, $guardName);
+                try {
+            return $this->hasPermissionToViaSpatie($permission, $guardName);
+        } catch (PermissionDoesNotExist $exception) {
+            return false;
+        }
     }
 
     public function aPermission(string $permission): bool
