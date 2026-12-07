@@ -796,8 +796,8 @@
                     <div class="profile-content">
 
                         <div class="avatar-wrapper">
-                            @if ($user->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->photo))
-                                <img src="{{ asset('storage/' . $user->photo) }}" alt="Photo de {{ $user->name }}"
+                            @if ($user->photo_url)
+                                <img src="{{ $user->photo_url }}" alt="Photo de {{ $user->name }}"
                                     class="profile-avatar">
                             @else
                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=34495e&color=fff&size=150"

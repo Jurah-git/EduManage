@@ -883,7 +883,7 @@
 
                             <div class="profile-avatar-wrapper">
                                 @if ($user->photo)
-                                    <img src="{{ asset('storage/' . $user->photo) }}" alt="Photo de profil"
+                                    <img src="{{ $user->photo_url }}" alt="Photo de profil"
                                         id="userPhotoPreview" class="profile-avatar">
                                 @else
                                     <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=34495e&color=fff&size=150"

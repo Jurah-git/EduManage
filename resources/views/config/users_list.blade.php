@@ -862,7 +862,7 @@
                                         <div class="d-flex align-items-center gap-2 user-identity">
 
                                             @if ($user->photo)
-                                                <img src="{{ asset('storage/' . $user->photo) }}" class="user-avatar"
+                                                <img src="{{ $user->photo_url }}" class="user-avatar"
                                                     alt="Photo de {{ $user->name }}">
                                             @else
                                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=34495e&color=fff"

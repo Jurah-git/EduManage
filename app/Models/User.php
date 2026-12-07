@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -18,9 +19,6 @@ class User extends Authenticatable
         HasRoles::hasPermissionTo as protected hasPermissionToViaSpatie;
     }
 
-    /**
-     * Champs modifiables
-     */
     protected $fillable = [
         'name',
         'email',
@@ -34,17 +32,11 @@ class User extends Authenticatable
         'statut',
     ];
 
-    /**
-     * Champs cachés
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Conversions automatiques
-     */
     protected function casts(): array
     {
         return [
@@ -55,9 +47,27 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Vérification des permissions
-     */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (empty($this->photo)) {
+            return null;
+        }
+
+        if (str_starts_with($this->photo, 'b2:')) {
+            try {
+                return Storage::disk('b2')->temporaryUrl(
+                    substr($this->photo, 3),
+                    now()->addMinutes(30)
+                );
+            } catch (\Throwable $e) {
+                report($e);
+                return null;
+            }
+        }
+
+        return Storage::disk('public')->url($this->photo);
+    }
+
     public function hasPermissionTo($permission, $guardName = null): bool
     {
         if (
@@ -73,9 +83,6 @@ class User extends Authenticatable
         return $this->hasPermissionToViaSpatie($permission, $guardName);
     }
 
-    /**
-     * Vérification personnalisée d'une permission
-     */
     public function aPermission(string $permission): bool
     {
         if (!$this->exists) {
@@ -85,33 +92,21 @@ class User extends Authenticatable
         return $this->hasPermissionTo($permission, 'web');
     }
 
-    /**
-     * Relation avec l'élève
-     */
     public function eleve(): HasOne
     {
         return $this->hasOne(Eleve::class, 'user_id');
     }
 
-    /**
-     * Relation avec le parent
-     */
     public function parentEleve(): HasOne
     {
         return $this->hasOne(ParentEleve::class, 'user_id');
     }
 
-    /**
-     * Messages envoyés
-     */
     public function messagesEnvoyes(): HasMany
     {
         return $this->hasMany(Message::class, 'sender_id');
     }
 
-    /**
-     * Emprunts
-     */
     public function emprunts(): HasMany
     {
         return $this->hasMany(Emprunt::class, 'user_id');

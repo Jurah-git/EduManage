@@ -30,6 +30,28 @@ class ConfigController extends Controller
             'Vous n’avez pas la permission d’effectuer cette action.'
         );
     }
+
+    /**
+     * Supprime une photo utilisateur du stockage correspondant.
+     * Compatible avec les anciennes photos locales et les nouvelles photos B2.
+     */
+    private function supprimerPhotoUtilisateur(?string $photo): void
+    {
+        if (empty($photo)) {
+            return;
+        }
+
+        try {
+            if (str_starts_with($photo, 'b2:')) {
+                Storage::disk('b2')->delete(substr($photo, 3));
+            } else {
+                Storage::disk('public')->delete($photo);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     /*
     |--------------------------------------------------------------------------
     | FORM AJOUT USER
@@ -128,7 +150,13 @@ class ConfigController extends Controller
         $photo = null;
 
         if ($request->hasFile('photo')) {
-            $photo = $request->file('photo')->store('users', 'public');
+            $chemin = $request->file('photo')->store('users', 'b2');
+
+            if (! $chemin) {
+                throw new \RuntimeException('Impossible d’enregistrer la photo sur Backblaze B2.');
+            }
+
+            $photo = 'b2:' . $chemin;
         }
 
         try {
@@ -234,7 +262,7 @@ class ConfigController extends Controller
         } catch (\Throwable $e) {
 
             if ($photo) {
-                Storage::disk('public')->delete($photo);
+                $this->supprimerPhotoUtilisateur($photo);
             }
 
             throw $e;
@@ -263,52 +291,72 @@ class ConfigController extends Controller
     */
 
     public function usersUpdate(Request $request, User $user)
-    {
-        $request->validate([
-            'name'           => 'required|string|max:255',
-            'email'          => 'required|email|unique:users,email,' . $user->id,
+{
+    $request->validate([
+        'name'           => 'required|string|max:255',
+        'email'          => 'required|email|unique:users,email,' . $user->id,
 
-            'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'telephone'      => 'nullable|string|max:50',
-            'sexe'           => 'nullable|in:Masculin,Féminin',
-            'date_naissance' => 'nullable|date',
-            'adresse'        => 'nullable|string|max:1000',
-            'fonction'       => 'nullable|string|max:255',
-            'statut'         => 'required|boolean',
+        'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        'telephone'      => 'nullable|string|max:50',
+        'sexe'           => 'nullable|in:Masculin,Féminin',
+        'date_naissance' => 'nullable|date',
+        'adresse'        => 'nullable|string|max:1000',
+        'fonction'       => 'nullable|string|max:255',
+        'statut'         => 'required|boolean',
 
-            'password'       => 'nullable|string|min:8|confirmed',
-        ]);
+        'password'       => 'nullable|string|min:8|confirmed',
+    ]);
 
-        $user->name           = $request->name;
-        $user->email          = $request->email;
-        $user->telephone      = $request->telephone;
-        $user->sexe           = $request->sexe;
-        $user->date_naissance = $request->date_naissance;
-        $user->adresse        = $request->adresse;
-        $user->fonction       = $request->fonction;
-        $user->statut         = $request->statut;
+    $anciennePhoto = $user->photo;
+    $nouvellePhoto = null;
 
-        // MODIFICATION DU MOT DE PASSE PAR L'ADMINISTRATEUR
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
-        }
+    $user->name           = $request->name;
+    $user->email          = $request->email;
+    $user->telephone      = $request->telephone;
+    $user->sexe           = $request->sexe;
+    $user->date_naissance = $request->date_naissance;
+    $user->adresse        = $request->adresse;
+    $user->fonction       = $request->fonction;
+    $user->statut         = $request->statut;
 
-        // REMPLACEMENT DE LA PHOTO
-        if ($request->hasFile('photo')) {
-
-            if ($user->photo && Storage::disk('public')->exists($user->photo)) {
-                Storage::disk('public')->delete($user->photo);
-            }
-
-            $user->photo = $request->file('photo')->store('users', 'public');
-        }
-
-        $user->save();
-
-        return redirect()
-            ->route('config.users.edit', $user)
-            ->with('success', 'Modifications enregistrées avec succès.');
+    if ($request->filled('password')) {
+        $user->password = Hash::make($request->password);
     }
+
+    // Enregistrer la nouvelle photo sur Backblaze B2
+    if ($request->hasFile('photo')) {
+        $chemin = $request->file('photo')->store('users', 'b2');
+
+        if (!$chemin) {
+            throw new \RuntimeException(
+                'Impossible d’enregistrer la photo sur Backblaze B2.'
+            );
+        }
+
+        $nouvellePhoto = 'b2:' . $chemin;
+        $user->photo = $nouvellePhoto;
+    }
+
+    try {
+        $user->save();
+    } catch (\Throwable $e) {
+        // Si la sauvegarde échoue, supprimer uniquement la nouvelle photo.
+        if ($nouvellePhoto) {
+            $this->supprimerPhotoUtilisateur($nouvellePhoto);
+        }
+
+        throw $e;
+    }
+
+    // Supprimer l'ancienne photo seulement après la sauvegarde réussie.
+    if ($nouvellePhoto && $anciennePhoto) {
+        $this->supprimerPhotoUtilisateur($anciennePhoto);
+    }
+
+    return redirect()
+        ->route('config.users.edit', $user)
+        ->with('success', 'Modifications enregistrées avec succès.');
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -381,49 +429,47 @@ class ConfigController extends Controller
     |--------------------------------------------------------------------------
     */
 
-   
-public function updatePointage(Request $request)
-{
-    if (! auth()->user()?->aPermission('pointage.modifier')) {
-        return back()->with(
-            'error',
-            'Vous n’êtes pas autorisé à modifier la configuration du pointage.'
-        );
+    public function updatePointage(Request $request)
+    {
+        if (! auth()->user()?->aPermission('pointage.modifier')) {
+            return back()->with(
+                'error',
+                'Vous n’êtes pas autorisé à modifier la configuration du pointage.'
+            );
+        }
+
+        $data = $request->validate([
+            'ouverture_portail'   => 'required|date_format:H:i',
+            'debut_matin'         => 'required|date_format:H:i',
+            'fin_matin'           => 'required|date_format:H:i',
+            'debut_apres_midi'    => 'required|date_format:H:i',
+            'fin_apres_midi'      => 'required|date_format:H:i',
+
+            'jours_cours'         => 'required|array|min:1',
+            'jours_cours.*'       => 'required|in:lun,mar,mer,jeu,ven,sam',
+
+            'tolerance_retard'    => 'required|integer|min:0|max:60',
+            'seuil_absence'       => 'required|integer|min:5|max:240',
+
+            'mode_pointage'       => 'required|in:qr_badge,appel_manuel,biometrie',
+
+            'jours_justification' => 'nullable|integer|min:0|max:30',
+        ]);
+
+        $data['alerter_parents']  = $request->boolean('alerter_parents');
+        $data['inclure_bulletin'] = $request->boolean('inclure_bulletin');
+
+        $data['jours_justification'] ??= 3;
+
+        $setting = EcoleSetting::first() ?? new EcoleSetting();
+
+        $setting->pointage_config = $data;
+        $setting->save();
+
+        return redirect()
+            ->route('config.pointage')
+            ->with('success', 'Configuration du pointage enregistrée avec succès.');
     }
-
-    $data = $request->validate([
-        'ouverture_portail'   => 'required|date_format:H:i',
-        'debut_matin'         => 'required|date_format:H:i',
-        'fin_matin'           => 'required|date_format:H:i',
-        'debut_apres_midi'    => 'required|date_format:H:i',
-        'fin_apres_midi'      => 'required|date_format:H:i',
-
-        'jours_cours'         => 'required|array|min:1',
-        'jours_cours.*'       => 'required|in:lun,mar,mer,jeu,ven,sam',
-
-        'tolerance_retard'    => 'required|integer|min:0|max:60',
-        'seuil_absence'       => 'required|integer|min:5|max:240',
-
-        'mode_pointage'       => 'required|in:qr_badge,appel_manuel,biometrie',
-
-        'jours_justification' => 'nullable|integer|min:0|max:30',
-    ]);
-
-    $data['alerter_parents']  = $request->boolean('alerter_parents');
-    $data['inclure_bulletin'] = $request->boolean('inclure_bulletin');
-
-    $data['jours_justification'] ??= 3;
-
-    $setting = EcoleSetting::first() ?? new EcoleSetting();
-
-    $setting->pointage_config = $data;
-    $setting->save();
-
-    return redirect()
-        ->route('config.pointage')
-        ->with('success', 'Configuration du pointage enregistrée avec succès.');
-}
-
 
     /*
     |--------------------------------------------------------------------------
