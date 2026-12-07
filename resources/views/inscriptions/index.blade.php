@@ -265,7 +265,7 @@
                                         <div class="inscriptions-student-cell">
 
                                             @if ($inscription->eleve && $inscription->eleve->photo)
-                                                <img src="{{ asset('storage/' . $inscription->eleve->photo) }}"
+                                                <img src="{{ $inscription->eleve->photo_url }}"
                                                     class="inscriptions-student-photo" alt="Photo de l'élève">
                                             @else
                                                 <img src="https://ui-avatars.com/api/?name={{ urlencode(($inscription->eleve->nom ?? 'Élève') . ' ' . ($inscription->eleve->prenom ?? '')) }}&background=E8F0FE&color=2563EB&size=100"

@@ -71,8 +71,8 @@
                         <div class="photo-edit-container">
 
                             <div class="photo-edit-preview">
-                                @if ($eleve->photo)
-                                    <img id="studentPhotoPreview" src="{{ asset('storage/' . $eleve->photo) }}"
+                                @if ($eleve->photo_url)
+                                    <img id="studentPhotoPreview" src="{{ $eleve->photo_url }}"
                                         alt="Photo actuelle de l'élève">
                                 @else
                                     <img id="studentPhotoPreview"
@@ -303,8 +303,8 @@
 
     <style>
         /* =====================================================
-               PAGE MODIFICATION ÉLÈVE
-            ===================================================== */
+                   PAGE MODIFICATION ÉLÈVE
+                ===================================================== */
 
         .student-edit-page {
             --edit-navy: #0b1933;
@@ -694,8 +694,8 @@
         }
 
         /* =====================================================
-               THÈME SOMBRE / ULTRA PRO
-            ===================================================== */
+                   THÈME SOMBRE / ULTRA PRO
+                ===================================================== */
 
         html[data-app-theme="dark"] .student-edit-page,
         html[data-app-theme="ultra-pro"] .student-edit-page {
@@ -718,8 +718,8 @@
         }
 
         /* =====================================================
-               THÈME ÉMERAUDE
-            ===================================================== */
+                   THÈME ÉMERAUDE
+                ===================================================== */
 
         html[data-app-theme="emerald"] .student-edit-header {
             background: linear-gradient(120deg, #064e3b, #065f46, #047857);
@@ -740,8 +740,8 @@
         }
 
         /* =====================================================
-               THÈME CRÈME / PRESTIGE
-            ===================================================== */
+                   THÈME CRÈME / PRESTIGE
+                ===================================================== */
 
         html[data-app-theme="warm"] .student-edit-header {
             background: linear-gradient(120deg, #292018, #51402d, #78603c);

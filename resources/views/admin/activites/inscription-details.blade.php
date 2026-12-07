@@ -31,7 +31,7 @@
             <div class="detail-student">
                 <div class="detail-photo">
                     @if ($eleve?->photo)
-                        <img src="{{ asset('storage/' . $eleve->photo) }}" alt="Photo de l'élève">
+                        <img src="{{ $eleve->photo_url }}" alt="Photo de l'élève">
                     @else
                         <i class="bi bi-person-fill"></i>
                     @endif

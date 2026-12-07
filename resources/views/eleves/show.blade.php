@@ -37,8 +37,8 @@
                         <div class="photo-section">
 
                             <div class="student-photo-wrapper">
-                                @if ($eleve->photo)
-                                    <img src="{{ asset('storage/' . $eleve->photo) }}"
+                                @if ($eleve->photo_url)
+                                    <img src="{{ $eleve->photo_url }}"
                                         alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
                                         class="student-profile-photo">
                                 @else
@@ -218,8 +218,8 @@
 
     <style>
         /* =====================================================
-               FICHE ÉLÈVE - DESIGN PREMIUM
-            ===================================================== */
+                   FICHE ÉLÈVE - DESIGN PREMIUM
+                ===================================================== */
 
         .student-show-page {
             --student-navy: #0f172a;
@@ -606,8 +606,8 @@
         }
 
         /* =====================================================
-               RESPONSIVE
-            ===================================================== */
+                   RESPONSIVE
+                ===================================================== */
 
         @media (max-width: 991px) {
             .photo-section {
@@ -678,8 +678,8 @@
         }
 
         /* =====================================================
-               THÈME SOMBRE
-            ===================================================== */
+                   THÈME SOMBRE
+                ===================================================== */
 
         html[data-app-theme="dark"] .student-show-page,
         html[data-app-theme="ultra-pro"] .student-show-page {
@@ -727,8 +727,8 @@
         }
 
         /* =====================================================
-               THÈME ÉMERAUDE
-            ===================================================== */
+                   THÈME ÉMERAUDE
+                ===================================================== */
 
         html[data-app-theme="emerald"] .student-header {
             background: linear-gradient(120deg, #064e3b, #065f46, #047857);
@@ -753,8 +753,8 @@
         }
 
         /* =====================================================
-               THÈME CRÈME / PRESTIGE
-            ===================================================== */
+                   THÈME CRÈME / PRESTIGE
+                ===================================================== */
 
         html[data-app-theme="warm"] .student-header {
             background: linear-gradient(120deg, #292018, #51402d, #78603c);

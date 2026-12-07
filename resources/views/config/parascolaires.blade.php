@@ -136,7 +136,7 @@
 
                     @foreach ($activites as $activite)
                         <article class="para-activity-card"
-                            style="--para-bg-image: {{ $activite->image ? "url('" . asset('storage/' . $activite->image) . "')" : 'none' }}">
+                            style="--para-bg-image: {{ $activite->image_url ? "url('" . $activite->image_url . "')" : 'none' }}">
 
                             <div class="para-card-overlay"></div>
 
@@ -343,7 +343,7 @@
                         @if ($edition?->image)
                             <div class="para-current-image">
                                 <span>Image actuelle</span>
-                                <img src="{{ asset('storage/' . $edition->image) }}" alt="Image actuelle">
+                                <img src="{{ $edition->image_url }}" alt="Image actuelle">
                             </div>
                         @endif
 
@@ -1313,362 +1313,362 @@
             font-size: 11px;
         }
 
-       
-/* =========================================================
-   THÈMES — FORMULAIRES, MODALES ET CARTES
-   ========================================================= */
 
-/* Variables communes */
-.para-page,
-.para-modal {
-    --p-primary: #2563eb;
-    --p-text: #17243b;
-    --p-muted: #718096;
-    --p-border: #e2e8f0;
-    --p-surface: #ffffff;
-    --p-bg: #f1f5fb;
-    --p-input-bg: #f1f5fb;
-    --p-input-text: #17243b;
-    --p-input-border: #cbd5e1;
-    --p-option-bg: #ffffff;
-    --p-option-text: #17243b;
-    --p-info-bg: #eff6ff;
-    --p-info-border: #bfdbfe;
-    --p-info-text: #1e40af;
-}
+        /* =========================================================
+       THÈMES — FORMULAIRES, MODALES ET CARTES
+       ========================================================= */
 
-/* MODE CLAIR */
-html[data-app-theme="light"] .para-page,
-html[data-app-theme="light"] .para-modal {
-    color-scheme: light;
-}
+        /* Variables communes */
+        .para-page,
+        .para-modal {
+            --p-primary: #2563eb;
+            --p-text: #17243b;
+            --p-muted: #718096;
+            --p-border: #e2e8f0;
+            --p-surface: #ffffff;
+            --p-bg: #f1f5fb;
+            --p-input-bg: #f1f5fb;
+            --p-input-text: #17243b;
+            --p-input-border: #cbd5e1;
+            --p-option-bg: #ffffff;
+            --p-option-text: #17243b;
+            --p-info-bg: #eff6ff;
+            --p-info-border: #bfdbfe;
+            --p-info-text: #1e40af;
+        }
 
-/* MODE SOMBRE */
-html[data-app-theme="dark"] .para-page,
-html[data-app-theme="dark"] .para-modal {
-    --p-primary: #60a5fa;
-    --p-text: #e5eaf3;
-    --p-muted: #a4b0c3;
-    --p-border: #334155;
-    --p-surface: #172235;
-    --p-bg: #111c2e;
-    --p-input-bg: #0f1b2d;
-    --p-input-text: #e5eaf3;
-    --p-input-border: #475569;
-    --p-option-bg: #172235;
-    --p-option-text: #e5eaf3;
-    --p-info-bg: #172b47;
-    --p-info-border: #29466c;
-    --p-info-text: #bfdbfe;
+        /* MODE CLAIR */
+        html[data-app-theme="light"] .para-page,
+        html[data-app-theme="light"] .para-modal {
+            color-scheme: light;
+        }
 
-    color-scheme: dark;
-}
+        /* MODE SOMBRE */
+        html[data-app-theme="dark"] .para-page,
+        html[data-app-theme="dark"] .para-modal {
+            --p-primary: #60a5fa;
+            --p-text: #e5eaf3;
+            --p-muted: #a4b0c3;
+            --p-border: #334155;
+            --p-surface: #172235;
+            --p-bg: #111c2e;
+            --p-input-bg: #0f1b2d;
+            --p-input-text: #e5eaf3;
+            --p-input-border: #475569;
+            --p-option-bg: #172235;
+            --p-option-text: #e5eaf3;
+            --p-info-bg: #172b47;
+            --p-info-border: #29466c;
+            --p-info-text: #bfdbfe;
 
-/* Fond et texte des fenêtres */
-html[data-app-theme="dark"] .para-modal {
-    background: var(--p-surface) !important;
-    color: var(--p-text) !important;
-    border-color: var(--p-border) !important;
-}
+            color-scheme: dark;
+        }
 
-html[data-app-theme="dark"] .para-modal-content {
-    background: var(--p-surface);
-    color: var(--p-text);
-}
+        /* Fond et texte des fenêtres */
+        html[data-app-theme="dark"] .para-modal {
+            background: var(--p-surface) !important;
+            color: var(--p-text) !important;
+            border-color: var(--p-border) !important;
+        }
 
-html[data-app-theme="dark"] .para-modal-header {
-    border-bottom-color: var(--p-border);
-}
+        html[data-app-theme="dark"] .para-modal-content {
+            background: var(--p-surface);
+            color: var(--p-text);
+        }
 
-html[data-app-theme="dark"] .para-modal-header h3,
-html[data-app-theme="dark"] .para-modal-heading h3,
-html[data-app-theme="dark"] .para-field > label {
-    color: var(--p-text) !important;
-}
+        html[data-app-theme="dark"] .para-modal-header {
+            border-bottom-color: var(--p-border);
+        }
 
-html[data-app-theme="dark"] .para-modal-header p,
-html[data-app-theme="dark"] .para-field small {
-    color: var(--p-muted) !important;
-}
+        html[data-app-theme="dark"] .para-modal-header h3,
+        html[data-app-theme="dark"] .para-modal-heading h3,
+        html[data-app-theme="dark"] .para-field>label {
+            color: var(--p-text) !important;
+        }
 
-/* Champs texte, listes, dates et zones de texte */
-html[data-app-theme="dark"] .para-field input:not([type="checkbox"]):not([type="file"]),
-html[data-app-theme="dark"] .para-field select,
-html[data-app-theme="dark"] .para-field textarea {
-    color: var(--p-input-text) !important;
-    background-color: var(--p-input-bg) !important;
-    border-color: var(--p-input-border) !important;
-    color-scheme: dark;
-}
+        html[data-app-theme="dark"] .para-modal-header p,
+        html[data-app-theme="dark"] .para-field small {
+            color: var(--p-muted) !important;
+        }
 
-html[data-app-theme="dark"] .para-field input::placeholder,
-html[data-app-theme="dark"] .para-field textarea::placeholder {
-    color: #8493a8 !important;
-    opacity: 1;
-}
+        /* Champs texte, listes, dates et zones de texte */
+        html[data-app-theme="dark"] .para-field input:not([type="checkbox"]):not([type="file"]),
+        html[data-app-theme="dark"] .para-field select,
+        html[data-app-theme="dark"] .para-field textarea {
+            color: var(--p-input-text) !important;
+            background-color: var(--p-input-bg) !important;
+            border-color: var(--p-input-border) !important;
+            color-scheme: dark;
+        }
 
-html[data-app-theme="dark"] .para-field select option {
-    color: var(--p-option-text) !important;
-    background-color: var(--p-option-bg) !important;
-}
+        html[data-app-theme="dark"] .para-field input::placeholder,
+        html[data-app-theme="dark"] .para-field textarea::placeholder {
+            color: #8493a8 !important;
+            opacity: 1;
+        }
 
-html[data-app-theme="dark"] .para-field input:focus,
-html[data-app-theme="dark"] .para-field select:focus,
-html[data-app-theme="dark"] .para-field textarea:focus {
-    border-color: #60a5fa !important;
-    box-shadow: 0 0 0 3px rgba(96, 165, 250, .16) !important;
-    outline: none;
-}
+        html[data-app-theme="dark"] .para-field select option {
+            color: var(--p-option-text) !important;
+            background-color: var(--p-option-bg) !important;
+        }
 
-/* Bouton fermer */
-html[data-app-theme="dark"] .para-modal-close {
-    color: var(--p-text);
-    background: var(--p-bg);
-    border-color: var(--p-border);
-}
+        html[data-app-theme="dark"] .para-field input:focus,
+        html[data-app-theme="dark"] .para-field select:focus,
+        html[data-app-theme="dark"] .para-field textarea:focus {
+            border-color: #60a5fa !important;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, .16) !important;
+            outline: none;
+        }
 
-/* Zone d'importation d'image */
-html[data-app-theme="dark"] .para-upload-zone {
-    color: var(--p-text);
-    background: #111c2e;
-    border-color: #475569;
-}
+        /* Bouton fermer */
+        html[data-app-theme="dark"] .para-modal-close {
+            color: var(--p-text);
+            background: var(--p-bg);
+            border-color: var(--p-border);
+        }
 
-html[data-app-theme="dark"] .para-upload-zone strong {
-    color: #e5eaf3;
-}
+        /* Zone d'importation d'image */
+        html[data-app-theme="dark"] .para-upload-zone {
+            color: var(--p-text);
+            background: #111c2e;
+            border-color: #475569;
+        }
 
-html[data-app-theme="dark"] .para-upload-zone span {
-    color: #a4b0c3;
-}
+        html[data-app-theme="dark"] .para-upload-zone strong {
+            color: #e5eaf3;
+        }
 
-html[data-app-theme="dark"] .para-upload-zone input {
-    color: #e5eaf3;
-}
+        html[data-app-theme="dark"] .para-upload-zone span {
+            color: #a4b0c3;
+        }
 
-html[data-app-theme="dark"] .para-current-image,
-html[data-app-theme="dark"] .para-preview-container {
-    color: #a4b0c3;
-}
+        html[data-app-theme="dark"] .para-upload-zone input {
+            color: #e5eaf3;
+        }
 
-/* Sélection des jours */
-html[data-app-theme="dark"] .para-day-option span {
-    color: #cbd5e1;
-    background: #111c2e;
-    border-color: #475569;
-}
+        html[data-app-theme="dark"] .para-current-image,
+        html[data-app-theme="dark"] .para-preview-container {
+            color: #a4b0c3;
+        }
 
-html[data-app-theme="dark"] .para-day-option input:checked + span {
-    color: #bfdbfe;
-    background: #1e3a5f;
-    border-color: #3b82f6;
-}
+        /* Sélection des jours */
+        html[data-app-theme="dark"] .para-day-option span {
+            color: #cbd5e1;
+            background: #111c2e;
+            border-color: #475569;
+        }
 
-/* Statut de l'activité */
-html[data-app-theme="dark"] .para-status-input {
-    color: var(--p-text);
-    background: #111c2e;
-    border-color: #334155;
-}
+        html[data-app-theme="dark"] .para-day-option input:checked+span {
+            color: #bfdbfe;
+            background: #1e3a5f;
+            border-color: #3b82f6;
+        }
 
-html[data-app-theme="dark"] .para-status-input > span {
-    color: #e5eaf3;
-}
+        /* Statut de l'activité */
+        html[data-app-theme="dark"] .para-status-input {
+            color: var(--p-text);
+            background: #111c2e;
+            border-color: #334155;
+        }
 
-html[data-app-theme="dark"] .para-status-input small {
-    color: #a4b0c3;
-}
+        html[data-app-theme="dark"] .para-status-input>span {
+            color: #e5eaf3;
+        }
 
-/* Informations de l'activité dans le formulaire d'inscription */
-html[data-app-theme="dark"] .para-inscription-info {
-    background: #172b47 !important;
-    border-color: #29466c !important;
-}
+        html[data-app-theme="dark"] .para-status-input small {
+            color: #a4b0c3;
+        }
 
-html[data-app-theme="dark"] .para-inscription-info h4 {
-    color: #e5eaf3 !important;
-}
+        /* Informations de l'activité dans le formulaire d'inscription */
+        html[data-app-theme="dark"] .para-inscription-info {
+            background: #172b47 !important;
+            border-color: #29466c !important;
+        }
 
-html[data-app-theme="dark"] .para-inscription-info-content > span {
-    color: #93c5fd !important;
-}
+        html[data-app-theme="dark"] .para-inscription-info h4 {
+            color: #e5eaf3 !important;
+        }
 
-html[data-app-theme="dark"] .para-inscription-details > span {
-    color: #cbd5e1 !important;
-}
+        html[data-app-theme="dark"] .para-inscription-info-content>span {
+            color: #93c5fd !important;
+        }
 
-html[data-app-theme="dark"] .para-inscription-info-icon {
-    color: #93c5fd;
-    background: #1e3a5f;
-}
+        html[data-app-theme="dark"] .para-inscription-details>span {
+            color: #cbd5e1 !important;
+        }
 
-/* Boutons secondaires */
-html[data-app-theme="dark"] .para-secondary-btn {
-    color: #e5eaf3;
-    background: #26364d;
-    border-color: #475569;
-}
+        html[data-app-theme="dark"] .para-inscription-info-icon {
+            color: #93c5fd;
+            background: #1e3a5f;
+        }
 
-html[data-app-theme="dark"] .para-secondary-btn:hover {
-    background: #334155;
-}
+        /* Boutons secondaires */
+        html[data-app-theme="dark"] .para-secondary-btn {
+            color: #e5eaf3;
+            background: #26364d;
+            border-color: #475569;
+        }
 
-/* Boutons d'en-tête */
-html[data-app-theme="dark"] .para-inscriptions-btn {
-    color: #bfdbfe !important;
-    background: #172b47;
-    border-color: #29466c;
-}
+        html[data-app-theme="dark"] .para-secondary-btn:hover {
+            background: #334155;
+        }
 
-/* Bloc d'information */
-html[data-app-theme="dark"] .para-information {
-    color: #bfdbfe;
-    background: #172b47;
-    border-color: #29466c;
-}
+        /* Boutons d'en-tête */
+        html[data-app-theme="dark"] .para-inscriptions-btn {
+            color: #bfdbfe !important;
+            background: #172b47;
+            border-color: #29466c;
+        }
 
-/* Alertes */
-html[data-app-theme="dark"] .para-alert-success {
-    color: #bbf7d0;
-    background: #123525;
-    border-color: #166534;
-}
+        /* Bloc d'information */
+        html[data-app-theme="dark"] .para-information {
+            color: #bfdbfe;
+            background: #172b47;
+            border-color: #29466c;
+        }
 
-html[data-app-theme="dark"] .para-alert-error {
-    color: #fecaca;
-    background: #451a1a;
-    border-color: #991b1b;
-}
+        /* Alertes */
+        html[data-app-theme="dark"] .para-alert-success {
+            color: #bbf7d0;
+            background: #123525;
+            border-color: #166534;
+        }
 
-/* Cartes statistiques */
-html[data-app-theme="dark"] .para-stat-card {
-    background: #172235;
-    border-color: #334155;
-}
+        html[data-app-theme="dark"] .para-alert-error {
+            color: #fecaca;
+            background: #451a1a;
+            border-color: #991b1b;
+        }
 
-html[data-app-theme="dark"] .stat-blue {
-    color: #93c5fd;
-    background: #1e3a5f;
-}
+        /* Cartes statistiques */
+        html[data-app-theme="dark"] .para-stat-card {
+            background: #172235;
+            border-color: #334155;
+        }
 
-html[data-app-theme="dark"] .stat-green {
-    color: #86efac;
-    background: #143b2b;
-}
+        html[data-app-theme="dark"] .stat-blue {
+            color: #93c5fd;
+            background: #1e3a5f;
+        }
 
-html[data-app-theme="dark"] .stat-orange {
-    color: #fdba74;
-    background: #452b17;
-}
+        html[data-app-theme="dark"] .stat-green {
+            color: #86efac;
+            background: #143b2b;
+        }
 
-/* Carte vide */
-html[data-app-theme="dark"] .para-empty {
-    background: #172235;
-    border-color: #475569;
-}
+        html[data-app-theme="dark"] .stat-orange {
+            color: #fdba74;
+            background: #452b17;
+        }
 
-html[data-app-theme="dark"] .para-empty-icon {
-    color: #93c5fd;
-    background: #1e3a5f;
-}
+        /* Carte vide */
+        html[data-app-theme="dark"] .para-empty {
+            background: #172235;
+            border-color: #475569;
+        }
 
-html[data-app-theme="dark"] .para-empty h4 {
-    color: #e5eaf3;
-}
+        html[data-app-theme="dark"] .para-empty-icon {
+            color: #93c5fd;
+            background: #1e3a5f;
+        }
 
-html[data-app-theme="dark"] .para-empty p {
-    color: #a4b0c3;
-}
+        html[data-app-theme="dark"] .para-empty h4 {
+            color: #e5eaf3;
+        }
 
-/* =========================================================
-   THÈME ULTRA PRO
-   ========================================================= */
-html[data-app-theme="ultra-pro"] .para-page,
-html[data-app-theme="ultra-pro"] .para-modal {
-    --p-primary: #60a5fa;
-}
+        html[data-app-theme="dark"] .para-empty p {
+            color: #a4b0c3;
+        }
 
-/* =========================================================
-   THÈME ÉMERAUDE
-   ========================================================= */
-html[data-app-theme="emerald"] .para-page,
-html[data-app-theme="emerald"] .para-modal {
-    --p-primary: #059669;
-}
+        /* =========================================================
+       THÈME ULTRA PRO
+       ========================================================= */
+        html[data-app-theme="ultra-pro"] .para-page,
+        html[data-app-theme="ultra-pro"] .para-modal {
+            --p-primary: #60a5fa;
+        }
 
-/* =========================================================
-   THÈME CRÈME PRESTIGE
-   ========================================================= */
-html[data-app-theme="warm"] .para-page,
-html[data-app-theme="warm"] .para-modal {
-    --p-primary: #d97706;
-}
+        /* =========================================================
+       THÈME ÉMERAUDE
+       ========================================================= */
+        html[data-app-theme="emerald"] .para-page,
+        html[data-app-theme="emerald"] .para-modal {
+            --p-primary: #059669;
+        }
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
-@media(max-width:900px) {
-    .para-activities-grid {
-        grid-template-columns: 1fr;
-    }
-}
+        /* =========================================================
+       THÈME CRÈME PRESTIGE
+       ========================================================= */
+        html[data-app-theme="warm"] .para-page,
+        html[data-app-theme="warm"] .para-modal {
+            --p-primary: #d97706;
+        }
 
-@media(max-width:650px) {
-    .para-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
+        /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+        @media(max-width:900px) {
+            .para-activities-grid {
+                grid-template-columns: 1fr;
+            }
+        }
 
-    .para-header-actions {
-        width: 100%;
-        flex-direction: column;
-    }
+        @media(max-width:650px) {
+            .para-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
 
-    .para-header-actions > * {
-        width: 100%;
-    }
+            .para-header-actions {
+                width: 100%;
+                flex-direction: column;
+            }
 
-    .para-stats {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
+            .para-header-actions>* {
+                width: 100%;
+            }
 
-    .para-stat-card {
-        min-height: 75px;
-    }
+            .para-stats {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
 
-    .para-form-grid {
-        grid-template-columns: 1fr;
-    }
+            .para-stat-card {
+                min-height: 75px;
+            }
 
-    .para-field-full {
-        grid-column: auto;
-    }
+            .para-form-grid {
+                grid-template-columns: 1fr;
+            }
 
-    .para-modal {
-        max-height: 94vh;
-    }
+            .para-field-full {
+                grid-column: auto;
+            }
 
-    .para-modal-content {
-        padding: 16px;
-    }
+            .para-modal {
+                max-height: 94vh;
+            }
 
-    .para-activity-actions {
-        flex-direction: row;
-    }
+            .para-modal-content {
+                padding: 16px;
+            }
 
-    .para-action-btn {
-        flex: 1 1 auto;
-    }
+            .para-activity-actions {
+                flex-direction: row;
+            }
 
-    .para-activity-actions form {
-        flex: 1 1 auto;
-    }
+            .para-action-btn {
+                flex: 1 1 auto;
+            }
 
-    .para-activity-actions form button {
-        width: 100%;
-    }
-}
+            .para-activity-actions form {
+                flex: 1 1 auto;
+            }
+
+            .para-activity-actions form button {
+                width: 100%;
+            }
+        }
 
 
         /* RESPONSIVE */

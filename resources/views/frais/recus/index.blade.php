@@ -249,7 +249,7 @@
 
                                             <div class="rec-avatar">
                                                 @if ($eleve->photo)
-                                                    <img src="{{ asset('storage/' . $eleve->photo) }}" alt="Photo élève">
+                                                    <img src="{{ $eleve->photo_url }}" alt="Photo élève">
                                                 @else
                                                     <i class="bi bi-person-fill"></i>
                                                 @endif

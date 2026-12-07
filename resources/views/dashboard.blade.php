@@ -101,8 +101,8 @@
 
     <style>
         /* =====================================================
-               EDUMANAGE PREMIUM MAX — DASHBOARD
-            ===================================================== */
+                   EDUMANAGE PREMIUM MAX — DASHBOARD
+                ===================================================== */
 
         .dashboard-page {
             --db-bg: #f2f5fa;
@@ -1147,8 +1147,8 @@
         }
 
         /* =====================================================
-               THEMES — adaptation automatique
-            ===================================================== */
+                   THEMES — adaptation automatique
+                ===================================================== */
 
         html[data-app-theme="dark"] .dashboard-page {
             --db-bg: #111c2e;
@@ -1399,9 +1399,7 @@
                     <div class="db-activities-list">
                         @forelse ($activitesParascolaires as $activite)
                             @php
-                                $activityImage = $activite->image
-                                    ? asset('storage/' . ltrim($activite->image, '/'))
-                                    : null;
+                                $activityImage = $activite->image_url;
                             @endphp
 
                             <div class="db-activity-card"

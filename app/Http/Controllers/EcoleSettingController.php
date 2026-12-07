@@ -2,8 +2,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\EcoleSetting;
+use App\Services\ImageStorageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class EcoleSettingController extends Controller
 {
@@ -14,8 +14,10 @@ class EcoleSettingController extends Controller
         return view('config.ecole-identite', compact('ecole'));
     }
 
-    public function update(Request $request)
-    {
+    public function update(
+        Request $request,
+        ImageStorageService $imageStorage
+    ) {
         $request->validate([
             'nom_ecole'                    => 'nullable|string|max:255',
             'adresse'                      => 'nullable|string|max:255',
@@ -31,59 +33,76 @@ class EcoleSettingController extends Controller
 
         $ecole = EcoleSetting::firstOrCreate([]);
 
-        $ecole->nom_ecole = $request->nom_ecole;
-        $ecole->adresse   = $request->adresse;
-        $ecole->telephone = $request->telephone;
-        $ecole->email     = $request->email;
-
-        // LOGO : remplacement ou suppression
         $ancienLogo = $ecole->logo;
-
-        if ($request->hasFile('logo')) {
-            $nouveauLogo = $request->file('logo')->store('ecole', 'public');
-
-            if ($nouveauLogo) {
-                $ecole->logo = $nouveauLogo;
-            }
-        } elseif ($request->boolean('supprimer_logo')) {
-            $ecole->logo = null;
-        }
-
-        // IMAGE DE FOND : remplacement ou suppression
         $ancienneImageFond = $ecole->image_fond_contenu;
 
-        if ($request->hasFile('image_fond_contenu')) {
-            $nouvelleImageFond = $request->file('image_fond_contenu')
-                ->store('ecole/fonds', 'public');
+        $nouveauLogo = null;
+        $nouvelleImageFond = null;
+
+        try {
+            $ecole->nom_ecole = $request->nom_ecole;
+            $ecole->adresse   = $request->adresse;
+            $ecole->telephone = $request->telephone;
+            $ecole->email     = $request->email;
+
+            // LOGO
+            if ($request->hasFile('logo')) {
+                $nouveauLogo = $imageStorage->store(
+                    $request->file('logo'),
+                    'ecole'
+                );
+
+                $ecole->logo = $nouveauLogo;
+
+            } elseif ($request->boolean('supprimer_logo')) {
+                $ecole->logo = null;
+            }
+
+            // IMAGE DE FOND
+            if ($request->hasFile('image_fond_contenu')) {
+                $nouvelleImageFond = $imageStorage->store(
+                    $request->file('image_fond_contenu'),
+                    'ecole/fonds'
+                );
+
+                $ecole->image_fond_contenu = $nouvelleImageFond;
+
+            } elseif ($request->boolean('supprimer_image_fond_contenu')) {
+                $ecole->image_fond_contenu = null;
+            }
+
+            $ecole->save();
+
+        } catch (\Throwable $e) {
+            // Nettoyage des nouvelles images si la sauvegarde échoue.
+            if ($nouveauLogo) {
+                $imageStorage->delete($nouveauLogo);
+            }
 
             if ($nouvelleImageFond) {
-                $ecole->image_fond_contenu = $nouvelleImageFond;
+                $imageStorage->delete($nouvelleImageFond);
             }
-        } elseif ($request->boolean('supprimer_image_fond_contenu')) {
-            $ecole->image_fond_contenu = null;
+
+            throw $e;
         }
 
-        $ecole->save();
-
-        // Supprimer les anciens fichiers seulement après l'enregistrement
-        if (
-            $ancienLogo &&
-            $ancienLogo !== $ecole->logo &&
-            Storage::disk('public')->exists($ancienLogo)
-        ) {
-            Storage::disk('public')->delete($ancienLogo);
+        // Supprimer les anciennes images seulement après sauvegarde réussie.
+        if ($ancienLogo && $ancienLogo !== $ecole->logo) {
+            $imageStorage->delete($ancienLogo);
         }
 
         if (
             $ancienneImageFond &&
-            $ancienneImageFond !== $ecole->image_fond_contenu &&
-            Storage::disk('public')->exists($ancienneImageFond)
+            $ancienneImageFond !== $ecole->image_fond_contenu
         ) {
-            Storage::disk('public')->delete($ancienneImageFond);
+            $imageStorage->delete($ancienneImageFond);
         }
 
         return redirect()
             ->route('config.ecole-identite')
-            ->with('success', "Les informations de l'école ont été mises à jour avec succès.");
+            ->with(
+                'success',
+                "Les informations de l'école ont été mises à jour avec succès."
+            );
     }
 }

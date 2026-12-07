@@ -2,8 +2,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Enseignant;
+use App\Services\ImageStorageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class EnseignantController extends Controller
@@ -54,7 +54,7 @@ class EnseignantController extends Controller
     | ENREGISTRER
     |--------------------------------------------------------------------------
     */
-    public function store(Request $request)
+    public function store(Request $request, ImageStorageService $imageStorage)
     {
         abort_unless(auth()->user()->aPermission('enseignants.creer'), 403);
 
@@ -66,7 +66,7 @@ class EnseignantController extends Controller
             'telephone'        => ['nullable', 'string', 'max:30'],
             'email'            => ['nullable', 'email', 'max:255', 'unique:enseignants,email'],
             'adresse'          => ['nullable', 'string', 'max:2000'],
-            'diplome'          => ['nullable', 'string', 'max:255'],
+            'diplome'           => ['nullable', 'string', 'max:255'],
             'specialite'       => ['nullable', 'string', 'max:255'],
             'date_recrutement' => ['nullable', 'date', 'before_or_equal:today'],
             'statut'           => ['required', Rule::in(['actif', 'inactif'])],
@@ -81,12 +81,27 @@ class EnseignantController extends Controller
             'photo.max'                        => 'La photo ne doit pas dépasser 2 Mo.',
         ]);
 
-        if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')
-                ->store('enseignants', 'public');
-        }
+        $photoPath = null;
 
-        $enseignant = Enseignant::create($validated);
+        try {
+            if ($request->hasFile('photo')) {
+                $photoPath = $imageStorage->store(
+                    $request->file('photo'),
+                    'enseignants'
+                );
+
+                $validated['photo'] = $photoPath;
+            }
+
+            $enseignant = Enseignant::create($validated);
+
+        } catch (\Throwable $e) {
+            if ($photoPath) {
+                $imageStorage->delete($photoPath);
+            }
+
+            throw $e;
+        }
 
         return redirect()
             ->route('enseignants.show', $enseignant)
@@ -122,8 +137,11 @@ class EnseignantController extends Controller
     | METTRE A JOUR
     |--------------------------------------------------------------------------
     */
-    public function update(Request $request, Enseignant $enseignant)
-    {
+    public function update(
+        Request $request,
+        Enseignant $enseignant,
+        ImageStorageService $imageStorage
+    ) {
         abort_unless(auth()->user()->aPermission('enseignants.modifier'), 403);
 
         $validated = $request->validate([
@@ -139,7 +157,7 @@ class EnseignantController extends Controller
                 Rule::unique('enseignants', 'email')->ignore($enseignant->id),
             ],
             'adresse'          => ['nullable', 'string', 'max:2000'],
-            'diplome'          => ['nullable', 'string', 'max:255'],
+            'diplome'           => ['nullable', 'string', 'max:255'],
             'specialite'       => ['nullable', 'string', 'max:255'],
             'date_recrutement' => ['nullable', 'date', 'before_or_equal:today'],
             'statut'           => ['required', Rule::in(['actif', 'inactif'])],
@@ -148,16 +166,33 @@ class EnseignantController extends Controller
 
         unset($validated['matricule']);
 
-        if ($request->hasFile('photo')) {
-            if ($enseignant->photo) {
-                Storage::disk('public')->delete($enseignant->photo);
+        $anciennePhoto = $enseignant->photo;
+        $nouvellePhoto = null;
+
+        try {
+            if ($request->hasFile('photo')) {
+                $nouvellePhoto = $imageStorage->store(
+                    $request->file('photo'),
+                    'enseignants'
+                );
+
+                $validated['photo'] = $nouvellePhoto;
             }
 
-            $validated['photo'] = $request->file('photo')
-                ->store('enseignants', 'public');
+            $enseignant->update($validated);
+
+        } catch (\Throwable $e) {
+            if ($nouvellePhoto) {
+                $imageStorage->delete($nouvellePhoto);
+            }
+
+            throw $e;
         }
 
-        $enseignant->update($validated);
+        // Supprimer l'ancienne photo uniquement après la mise à jour réussie.
+        if ($nouvellePhoto && $anciennePhoto) {
+            $imageStorage->delete($anciennePhoto);
+        }
 
         return redirect()
             ->route('enseignants.show', $enseignant)
@@ -169,15 +204,19 @@ class EnseignantController extends Controller
     | SUPPRIMER
     |--------------------------------------------------------------------------
     */
-    public function destroy(Enseignant $enseignant)
-    {
+    public function destroy(
+        Enseignant $enseignant,
+        ImageStorageService $imageStorage
+    ) {
         abort_unless(auth()->user()->aPermission('enseignants.supprimer'), 403);
 
-        if ($enseignant->photo) {
-            Storage::disk('public')->delete($enseignant->photo);
-        }
+        $anciennePhoto = $enseignant->photo;
 
         $enseignant->delete();
+
+        if ($anciennePhoto) {
+            $imageStorage->delete($anciennePhoto);
+        }
 
         return redirect()
             ->route('enseignants.index')

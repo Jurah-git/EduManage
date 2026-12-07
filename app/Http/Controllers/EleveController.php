@@ -1,11 +1,10 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Classe;
 use App\Models\Eleve;
+use App\Services\ImageStorageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class EleveController extends Controller
 {
@@ -49,7 +48,7 @@ class EleveController extends Controller
 
         $this->appliquerFiltres($query, $request);
 
-        $eleves = $query->get();
+        $eleves  = $query->get();
         $classes = Classe::all();
 
         return view('eleves.index', compact('eleves', 'classes'));
@@ -136,41 +135,61 @@ class EleveController extends Controller
         $this->verifierPermission('eleves.creer');
 
         $request->validate([
-            'nom'       => 'required',
-            'prenom'    => 'required',
-            'classe_id' => 'required',
+            'nom'       => 'required|string|max:255',
+            'prenom'    => 'required|string|max:255',
+            'classe_id' => 'required|exists:classes,id',
+            'photo'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $imageStorage = app(ImageStorageService::class);
 
         $photoPath = null;
 
+        // Enregistrer d'abord la photo sur B2.
         if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('eleves', 'public');
+            $photoPath = $imageStorage->store(
+                $request->file('photo'),
+                'eleves'
+            );
         }
 
-        $lastEleve = Eleve::latest()->first();
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use (
+                $request,
+                $photoPath
+            ) {
+                $lastEleve = Eleve::latest()->first();
 
-        $nextId = $lastEleve ? $lastEleve->id + 1 : 1;
+                $nextId = $lastEleve ? $lastEleve->id + 1 : 1;
 
-        $matricule = 'ELV-' . date('Y') . '-' .
-            str_pad($nextId, 4, '0', STR_PAD_LEFT);
+                $matricule = 'ELV-' . date('Y') . '-' .
+                str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
-        $lastNumero = Eleve::where(
-            'classe_id',
-            $request->classe_id
-        )->max('numero_classe');
+                $lastNumero = Eleve::where(
+                    'classe_id',
+                    $request->classe_id
+                )->max('numero_classe');
 
-        $numeroClasse = $lastNumero ? $lastNumero + 1 : 1;
+                $numeroClasse = $lastNumero ? $lastNumero + 1 : 1;
 
-        Eleve::create([
-            'nom'            => $request->nom,
-            'prenom'         => $request->prenom,
-            'matricule'      => $matricule,
-            'sexe'           => $request->sexe,
-            'date_naissance' => $request->date_naissance,
-            'classe_id'      => $request->classe_id,
-            'numero_classe'  => $numeroClasse,
-            'photo'          => $photoPath,
-        ]);
+                Eleve::create([
+                    'nom'            => $request->nom,
+                    'prenom'         => $request->prenom,
+                    'matricule'      => $matricule,
+                    'sexe'           => $request->sexe,
+                    'date_naissance' => $request->date_naissance,
+                    'classe_id'      => $request->classe_id,
+                    'numero_classe'  => $numeroClasse,
+                    'photo'          => $photoPath,
+                ]);
+            });
+
+        } catch (\Throwable $e) {
+            // Si la création échoue, supprimer la nouvelle photo B2.
+            $imageStorage->delete($photoPath);
+
+            throw $e;
+        }
 
         return redirect()
             ->route('eleves.index')
@@ -205,57 +224,83 @@ class EleveController extends Controller
         $this->verifierPermission('eleves.modifier');
 
         $request->validate([
-            'nom'       => 'required',
-            'prenom'    => 'required',
-            'classe_id' => 'required',
+            'nom'       => 'required|string|max:255',
+            'prenom'    => 'required|string|max:255',
+            'classe_id' => 'required|exists:classes,id',
+            'photo'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $photoPath = $eleve->photo;
+        $imageStorage = app(\App\Services\ImageStorageService::class);
 
+        $anciennePhoto = $eleve->photo;
+        $nouvellePhoto = null;
+        $photoPath     = $anciennePhoto;
+
+        // 1. Envoyer la nouvelle photo sur B2 sans supprimer l'ancienne.
         if ($request->hasFile('photo')) {
-            if (
-                $eleve->photo &&
-                Storage::disk('public')->exists($eleve->photo)
+            $nouvellePhoto = $imageStorage->store(
+                $request->file('photo'),
+                'eleves'
+            );
+
+            $photoPath = $nouvellePhoto;
+        }
+
+        try {
+            // 2. Mettre à jour l'élève et les numéros dans une transaction.
+            \Illuminate\Support\Facades\DB::transaction(function () use (
+                $request,
+                $eleve,
+                $photoPath
             ) {
-                Storage::disk('public')->delete($eleve->photo);
-            }
+                $ancienneClasse = $eleve->classe_id;
 
-            $photoPath = $request->file('photo')->store('eleves', 'public');
-        }
+                if ($ancienneClasse != $request->classe_id) {
+                    $anciens = Eleve::where('classe_id', $ancienneClasse)
+                        ->where('id', '!=', $eleve->id)
+                        ->orderBy('numero_classe')
+                        ->get();
 
-        $ancienneClasse = $eleve->classe_id;
+                    foreach ($anciens as $index => $e) {
+                        $e->update([
+                            'numero_classe' => $index + 1,
+                        ]);
+                    }
 
-        if ($ancienneClasse != $request->classe_id) {
-            $anciens = Eleve::where('classe_id', $ancienneClasse)
-                ->where('id', '!=', $eleve->id)
-                ->orderBy('numero_classe')
-                ->get();
+                    $lastNumero = Eleve::where(
+                        'classe_id',
+                        $request->classe_id
+                    )->max('numero_classe');
 
-            foreach ($anciens as $index => $e) {
-                $e->update([
-                    'numero_classe' => $index + 1,
+                    $nouveauNumero = $lastNumero ? $lastNumero + 1 : 1;
+                } else {
+                    $nouveauNumero = $eleve->numero_classe;
+                }
+
+                $eleve->update([
+                    'nom'            => $request->nom,
+                    'prenom'         => $request->prenom,
+                    'sexe'           => $request->sexe,
+                    'date_naissance' => $request->date_naissance,
+                    'classe_id'      => $request->classe_id,
+                    'numero_classe'  => $nouveauNumero,
+                    'photo'          => $photoPath,
                 ]);
+            });
+
+        } catch (\Throwable $e) {
+            // 3. En cas d'échec, supprimer uniquement la nouvelle photo.
+            if ($nouvellePhoto) {
+                $imageStorage->delete($nouvellePhoto);
             }
 
-            $lastNumero = Eleve::where(
-                'classe_id',
-                $request->classe_id
-            )->max('numero_classe');
-
-            $nouveauNumero = $lastNumero ? $lastNumero + 1 : 1;
-        } else {
-            $nouveauNumero = $eleve->numero_classe;
+            throw $e;
         }
 
-        $eleve->update([
-            'nom'            => $request->nom,
-            'prenom'         => $request->prenom,
-            'sexe'           => $request->sexe,
-            'date_naissance' => $request->date_naissance,
-            'classe_id'      => $request->classe_id,
-            'numero_classe'  => $nouveauNumero,
-            'photo'          => $photoPath,
-        ]);
+        // 4. L'ancienne photo est supprimée seulement après le succès.
+        if ($nouvellePhoto && $anciennePhoto) {
+            $imageStorage->delete($anciennePhoto);
+        }
 
         return redirect()
             ->route('eleves.index')
@@ -273,25 +318,32 @@ class EleveController extends Controller
         $this->interdireParent();
         $this->verifierPermission('eleves.supprimer');
 
-        $classeId = $eleve->classe_id;
+        $imageStorage = app(\App\Services\ImageStorageService::class);
 
-        if (
-            $eleve->photo &&
-            Storage::disk('public')->exists($eleve->photo)
+        $classeId      = $eleve->classe_id;
+        $anciennePhoto = $eleve->photo;
+
+        // Supprimer l'élève et réorganiser les numéros dans une transaction.
+        \Illuminate\Support\Facades\DB::transaction(function () use (
+            $eleve,
+            $classeId
         ) {
-            Storage::disk('public')->delete($eleve->photo);
-        }
+            $eleve->delete();
 
-        $eleve->delete();
+            $eleves = Eleve::where('classe_id', $classeId)
+                ->orderBy('numero_classe')
+                ->get();
 
-        $eleves = Eleve::where('classe_id', $classeId)
-            ->orderBy('numero_classe')
-            ->get();
+            foreach ($eleves as $index => $e) {
+                $e->update([
+                    'numero_classe' => $index + 1,
+                ]);
+            }
+        });
 
-        foreach ($eleves as $index => $e) {
-            $e->update([
-                'numero_classe' => $index + 1,
-            ]);
+        // Supprimer la photo seulement si la transaction a réussi.
+        if ($anciennePhoto) {
+            $imageStorage->delete($anciennePhoto);
         }
 
         return back()->with('success', 'Élève supprimé');

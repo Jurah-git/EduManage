@@ -74,17 +74,27 @@ class Eleve extends Model
         return $this->hasMany(Inscription::class, 'eleve_id');
     }
 
-public function inscriptionsActivites(): HasMany
-{
-    return $this->hasMany(
-        InscriptionActivite::class,
-        'eleve_id'
-    );
-}
-
+    public function inscriptionsActivites(): HasMany
+    {
+        return $this->hasMany(
+            InscriptionActivite::class,
+            'eleve_id'
+        );
+    }
 
     public function emprunts(): HasMany
     {
         return $this->hasMany(Emprunt::class, 'eleve_id');
     }
+
+    /**
+     * URL d'affichage de la photo de l'élève.
+     * Compatible avec Backblaze B2 et les anciennes photos locales.
+     */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        return app(\App\Services\ImageStorageService::class)
+            ->url($this->photo);
+    }
+
 }

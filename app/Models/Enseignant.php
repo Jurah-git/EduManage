@@ -29,6 +29,16 @@ class Enseignant extends Model
         ];
     }
 
+    /**
+     * URL d'affichage de la photo de l'enseignant.
+     * Compatible avec B2 et les anciennes photos locales.
+     */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        return app(\App\Services\ImageStorageService::class)
+            ->url($this->photo);
+    }
+
     protected static function booted(): void
     {
         static::created(function (Enseignant $enseignant) {

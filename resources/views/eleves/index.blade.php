@@ -280,9 +280,8 @@
 
                                      {{-- PHOTO --}}
                                      <td class="eleves-photo-cell">
-                                         @if ($eleve->photo)
-                                             <img src="{{ asset('storage/' . $eleve->photo) }}"
-                                                 class="eleves-student-photo"
+                                         @if ($eleve->photo_url)
+                                             <img src="{{ $eleve->photo_url }}" class="eleves-student-photo"
                                                  alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}">
                                          @else
                                              <div class="eleves-photo-placeholder">
@@ -463,9 +462,9 @@
 
      <style>
          /* =========================================================
-               EDUMANAGE — GESTION DES ÉLÈVES
-               Design premium inspiré de la page Bibliothèque
-            ========================================================= */
+                   EDUMANAGE — GESTION DES ÉLÈVES
+                   Design premium inspiré de la page Bibliothèque
+                ========================================================= */
 
          .eleves-index-page {
              --ei-navy: #0b1933;
@@ -1202,8 +1201,8 @@
          }
 
          /* =========================================================
-               THÈME SOMBRE
-            ========================================================= */
+                   THÈME SOMBRE
+                ========================================================= */
 
          html[data-app-theme="dark"] .eleves-index-page {
              --ei-text: #e7edf7;
@@ -1324,8 +1323,8 @@
          }
 
          /* =========================================================
-               THÈME ULTRA PRO
-            ========================================================= */
+                   THÈME ULTRA PRO
+                ========================================================= */
 
          html[data-app-theme="ultra-pro"] .eleves-index-page {
              --ei-blue: #3478f6;
@@ -1342,8 +1341,8 @@
          }
 
          /* =========================================================
-               THÈME ÉMERAUDE
-            ========================================================= */
+                   THÈME ÉMERAUDE
+                ========================================================= */
 
          html[data-app-theme="emerald"] .eleves-index-page {
              --ei-blue: #0d936c;
@@ -1381,8 +1380,8 @@
          }
 
          /* =========================================================
-               THÈME CRÈME / PRESTIGE
-            ========================================================= */
+                   THÈME CRÈME / PRESTIGE
+                ========================================================= */
 
          html[data-app-theme="warm"] .eleves-index-page {
              --ei-text: #443626;
@@ -1430,8 +1429,8 @@
          }
 
          /* =========================================================
-               RESPONSIVE
-            ========================================================= */
+                   RESPONSIVE
+                ========================================================= */
 
          @media (max-width: 1100px) {
              .eleves-filter-form {

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
 
@@ -816,7 +816,7 @@
         }
 
         /* =====================================================
-               ÉMERAUDE
+               Ã‰MERAUDE
             ===================================================== */
 
         html[data-app-theme="emerald"] .enseignants-page {
@@ -947,7 +947,7 @@
 
                 <div class="ens-hero-label">
                     <i class="bi bi-mortarboard-fill"></i>
-                    GESTION DU PERSONNEL PÉDAGOGIQUE
+                    GESTION DU PERSONNEL PÃ‰DAGOGIQUE
                 </div>
 
                 <h3>
@@ -956,7 +956,7 @@
                 </h3>
 
                 <p>
-                    Gérez les informations, les spécialités et les statuts des enseignants de votre établissement.
+                    GÃ©rez les informations, les spÃ©cialitÃ©s et les statuts des enseignants de votre Ã©tablissement.
                 </p>
 
             </div>
@@ -1037,7 +1037,7 @@
 
         <div class="ens-card">
 
-            {{-- EN-TÊTE --}}
+            {{-- EN-TÃŠTE --}}
             <div class="ens-card-header">
 
                 <div class="ens-card-title">
@@ -1047,8 +1047,8 @@
                     </div>
 
                     <div>
-                        <h5>Enseignants enregistrés</h5>
-                        <p>Consultez et gérez les fiches des enseignants.</p>
+                        <h5>Enseignants enregistrÃ©s</h5>
+                        <p>Consultez et gÃ©rez les fiches des enseignants.</p>
                     </div>
 
                 </div>
@@ -1069,7 +1069,7 @@
                         <i class="bi bi-search"></i>
 
                         <input type="text" name="search"
-                            placeholder="Rechercher par nom, prénom, matricule, spécialité..."
+                            placeholder="Rechercher par nom, prÃ©nom, matricule, spÃ©cialitÃ©..."
                             value="{{ request('search') }}">
                     </div>
 
@@ -1080,7 +1080,7 @@
 
                     <a href="{{ route('enseignants.index') }}" class="ens-reset-btn">
                         <i class="bi bi-arrow-counterclockwise"></i>
-                        Réinitialiser
+                        RÃ©initialiser
                     </a>
 
                 </form>
@@ -1096,9 +1096,9 @@
                         <tr>
                             <th class="text-center">Photo</th>
                             <th>Matricule</th>
-                            <th>Nom et prénom</th>
-                            <th>Spécialité</th>
-                            <th>Téléphone</th>
+                            <th>Nom et prÃ©nom</th>
+                            <th>SpÃ©cialitÃ©</th>
+                            <th>TÃ©lÃ©phone</th>
                             <th>Statut</th>
 
                             @if ($afficherActions)
@@ -1116,7 +1116,7 @@
                                 <td class="text-center">
 
                                     @if ($enseignant->photo)
-                                        <img src="{{ asset('storage/' . $enseignant->photo) }}"
+                                        <img src="{{ $enseignant->photo_url }}"
                                             alt="Photo de {{ $enseignant->nom }}" class="ens-photo">
                                     @else
                                         <div class="ens-avatar-placeholder">
@@ -1133,7 +1133,7 @@
                                     </span>
                                 </td>
 
-                                {{-- IDENTITÉ --}}
+                                {{-- IDENTITÃ‰ --}}
                                 <td>
                                     <div class="ens-identity">
                                         <span class="ens-identity-name">
@@ -1142,7 +1142,7 @@
                                     </div>
                                 </td>
 
-                                {{-- SPÉCIALITÉ --}}
+                                {{-- SPÃ‰CIALITÃ‰ --}}
                                 <td>
 
                                     @if ($enseignant->specialite)
@@ -1151,12 +1151,12 @@
                                             {{ $enseignant->specialite }}
                                         </span>
                                     @else
-                                        <span class="ens-dash">—</span>
+                                        <span class="ens-dash">â€”</span>
                                     @endif
 
                                 </td>
 
-                                {{-- TÉLÉPHONE --}}
+                                {{-- TÃ‰LÃ‰PHONE --}}
                                 <td>
 
                                     @if ($enseignant->telephone)
@@ -1165,7 +1165,7 @@
                                             {{ $enseignant->telephone }}
                                         </span>
                                     @else
-                                        <span class="ens-dash">—</span>
+                                        <span class="ens-dash">â€”</span>
                                     @endif
 
                                 </td>
@@ -1241,13 +1241,13 @@
                                         <i class="bi bi-people"></i>
                                     </div>
 
-                                    <strong>Aucun enseignant trouvé</strong>
+                                    <strong>Aucun enseignant trouvÃ©</strong>
 
                                     <span>
                                         @if (request('search'))
-                                            Aucun résultat ne correspond à votre recherche.
+                                            Aucun rÃ©sultat ne correspond Ã  votre recherche.
                                         @else
-                                            Aucun enseignant n'est encore enregistré dans votre établissement.
+                                            Aucun enseignant n'est encore enregistrÃ© dans votre Ã©tablissement.
                                         @endif
                                     </span>
 
@@ -1274,7 +1274,7 @@
 
                         <strong>{{ $enseignants->firstItem() }}</strong>
 
-                        à
+                        Ã 
 
                         <strong>{{ $enseignants->lastItem() }}</strong>
 
@@ -1288,30 +1288,30 @@
 
                     <div class="ens-pagination-controls">
 
-                        {{-- PREMIÈRE PAGE --}}
+                        {{-- PREMIÃˆRE PAGE --}}
                         @if ($enseignants->onFirstPage())
-                            <span class="disabled" title="Première page">
+                            <span class="disabled" title="PremiÃ¨re page">
                                 <i class="bi bi-chevron-double-left"></i>
                             </span>
                         @else
-                            <a href="{{ $enseignants->url(1) }}" title="Première page" aria-label="Première page">
+                            <a href="{{ $enseignants->url(1) }}" title="PremiÃ¨re page" aria-label="PremiÃ¨re page">
                                 <i class="bi bi-chevron-double-left"></i>
                             </a>
                         @endif
 
-                        {{-- PAGE PRÉCÉDENTE --}}
+                        {{-- PAGE PRÃ‰CÃ‰DENTE --}}
                         @if ($enseignants->onFirstPage())
-                            <span class="disabled" title="Page précédente">
+                            <span class="disabled" title="Page prÃ©cÃ©dente">
                                 <i class="bi bi-chevron-left"></i>
                             </span>
                         @else
-                            <a href="{{ $enseignants->previousPageUrl() }}" title="Page précédente"
-                                aria-label="Page précédente">
+                            <a href="{{ $enseignants->previousPageUrl() }}" title="Page prÃ©cÃ©dente"
+                                aria-label="Page prÃ©cÃ©dente">
                                 <i class="bi bi-chevron-left"></i>
                             </a>
                         @endif
 
-                        {{-- NUMÉROS DE PAGE --}}
+                        {{-- NUMÃ‰ROS DE PAGE --}}
                         @foreach ($enseignants->getUrlRange(max(1, $enseignants->currentPage() - 2), min($enseignants->lastPage(), $enseignants->currentPage() + 2)) as $page => $url)
                             @if ($page == $enseignants->currentPage())
                                 <span class="active">
@@ -1336,14 +1336,14 @@
                             </span>
                         @endif
 
-                        {{-- DERNIÈRE PAGE --}}
+                        {{-- DERNIÃˆRE PAGE --}}
                         @if ($enseignants->hasMorePages())
-                            <a href="{{ $enseignants->url($enseignants->lastPage()) }}" title="Dernière page"
-                                aria-label="Dernière page">
+                            <a href="{{ $enseignants->url($enseignants->lastPage()) }}" title="DerniÃ¨re page"
+                                aria-label="DerniÃ¨re page">
                                 <i class="bi bi-chevron-double-right"></i>
                             </a>
                         @else
-                            <span class="disabled" title="Dernière page">
+                            <span class="disabled" title="DerniÃ¨re page">
                                 <i class="bi bi-chevron-double-right"></i>
                             </span>
                         @endif
@@ -1358,12 +1358,12 @@
 
                 <div class="ens-footer-note">
                     <i class="bi bi-shield-check"></i>
-                    Gestion sécurisée des enseignants
+                    Gestion sÃ©curisÃ©e des enseignants
                 </div>
 
                 <div class="ens-footer-note">
                     <i class="bi bi-database-check"></i>
-                    {{ $totalEnseignants }} enseignant(s) enregistré(s)
+                    {{ $totalEnseignants }} enseignant(s) enregistrÃ©(s)
                 </div>
 
             </div>
@@ -1373,3 +1373,5 @@
     </div>
 
 @endsection
+
+

@@ -175,7 +175,7 @@
                     @foreach ($activites as $activite)
                         <article class="parent-activity-card"
                             style="--parent-activity-bg:
-                        {{ $activite->image ? "url('" . asset('storage/' . $activite->image) . "')" : 'none' }}">
+                        {{ $activite->image_url ? "url('" . $activite->image_url . "')" : 'none' }}">
 
                             <div class="parent-card-overlay"></div>
 

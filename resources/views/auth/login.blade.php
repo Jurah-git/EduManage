@@ -561,7 +561,7 @@
                 <div class="logo-box">
 
                     @if (isset($ecole) && $ecole && $ecole->logo)
-                        <img src="{{ asset('storage/' . $ecole->logo) }}" alt="Logo de l'école" class="app-logo">
+                        <img src="{{ $ecole->logo_url }}" alt="Logo de l'école" class="app-logo">
                     @else
                         <div class="app-logo d-flex align-items-center justify-content-center"
                             style="background: linear-gradient(135deg, #34495e, #1abc9c);

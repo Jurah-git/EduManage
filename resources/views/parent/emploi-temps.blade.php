@@ -37,7 +37,7 @@
                 $photo = $eleve->photo
                     ? (str_starts_with($eleve->photo, 'http')
                         ? $eleve->photo
-                        : asset('storage/' . $eleve->photo))
+                        : $eleve->photo_url)
                     : 'https://ui-avatars.com/api/?name=' .
                         urlencode($eleve->nom . ' ' . $eleve->prenom) .
                         '&background=1e3a8a&color=ffffff&size=160';

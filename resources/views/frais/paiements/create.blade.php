@@ -782,7 +782,7 @@
                                     data-classe="{{ $eleve->classe_id ?? '' }}">
 
                                     @if ($eleve->photo)
-                                        <img src="{{ asset('storage/' . $eleve->photo) }}" alt="Photo de l'élève">
+                                        <img src="{{ $eleve->photo_url }}" alt="Photo de l'élève">
                                     @else
                                         <div class="pc-avatar">
                                             <i class="bi bi-person-fill"></i>
@@ -814,7 +814,7 @@
                                         data-id="{{ $eleve->id }}" data-nom="{{ $eleve->nom }}"
                                         data-prenom="{{ $eleve->prenom }}" data-matricule="{{ $eleve->matricule }}"
                                         data-classe-nom="{{ $eleve->classe->nom ?? 'Sans classe' }}"
-                                        data-photo="{{ $eleve->photo ? asset('storage/' . $eleve->photo) : '' }}">
+                                        data-photo="{{ $eleve->photo ? $eleve->photo_url : '' }}">
                                         Choisir
                                     </button>
 
@@ -855,7 +855,7 @@
                     <div class="pc-student">
 
                         @if ($eleveSelectionne->photo)
-                            <img src="{{ asset('storage/' . $eleveSelectionne->photo) }}" alt="Photo de l'élève"
+                            <img src="{{ $eleveSelectionne->photo_url }}" alt="Photo de l'élève"
                                 class="pc-student-photo">
                         @else
                             <div class="pc-student-avatar">

@@ -10,7 +10,6 @@ use App\Models\Periode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class BulletinController extends Controller
 {
@@ -68,8 +67,8 @@ class BulletinController extends Controller
             if (
                 $parent &&
                 $parent->eleves()
-                    ->where('eleves.id', $bulletin->eleve_id)
-                    ->exists()
+                ->where('eleves.id', $bulletin->eleve_id)
+                ->exists()
             ) {
                 return;
             }
@@ -378,7 +377,7 @@ class BulletinController extends Controller
         $logoEcole = null;
 
         if ($ecole && ! empty($ecole->logo)) {
-            $logoEcole = Storage::disk('public')->url($ecole->logo);
+            $logoEcole = $ecole->logo_url;
         }
 
         return view(

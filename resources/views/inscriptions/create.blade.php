@@ -1482,13 +1482,13 @@
                                                         data-id="{{ $eleve->id }}" data-nom="{{ $eleve->nom }}"
                                                         data-prenom="{{ $eleve->prenom }}"
                                                         data-matricule="{{ $eleve->matricule }}"
-                                                        data-photo="{{ $eleve->photo ? asset('storage/' . $eleve->photo) : '' }}"
+                                                        data-photo="{{ $eleve->photo ? $eleve->photo_url : '' }}"
                                                         data-deja-inscrit="{{ in_array($eleve->id, $elevesAvecHistorique) ? 'oui' : 'non' }}"
                                                         data-recherche="{{ strtolower($eleve->nom . ' ' . $eleve->prenom . ' ' . $eleve->matricule . ' ' . ($eleve->classe->nom ?? '')) }}">
 
                                                         <td>
                                                             @if ($eleve->photo)
-                                                                <img src="{{ asset('storage/' . $eleve->photo) }}"
+                                                                <img src="{{ $eleve->photo_url }}"
                                                                     class="ins-modal-avatar" alt="Photo de l'élève">
                                                             @else
                                                                 <div class="ins-modal-avatar ins-modal-initial">

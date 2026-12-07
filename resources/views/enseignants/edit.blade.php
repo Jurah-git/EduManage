@@ -616,7 +616,7 @@
 
                     <div class="teacher-avatar">
                         @if ($enseignant->photo)
-                            <img src="{{ asset('storage/' . $enseignant->photo) }}"
+                            <img src="{{ $enseignant->photo_url }}"
                                 alt="Photo de {{ $enseignant->prenom }} {{ $enseignant->nom }}">
                         @else
                             <i class="bi bi-person-fill"></i>

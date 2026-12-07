@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
     <div class="container-fluid px-3 px-md-4 py-4 ecole-identite-page">
@@ -68,8 +68,8 @@
                             </div>
 
                             <div>
-                                <h5 class="mb-0">Informations de l'établissement</h5>
-                                <small>Coordonnées et identité officielle</small>
+                                <h5 class="mb-0">Informations de l'Ã©tablissement</h5>
+                                <small>CoordonnÃ©es et identitÃ© officielle</small>
                             </div>
                         </div>
                     </div>
@@ -85,12 +85,12 @@
                             <div class="ecole-form-group mb-4">
                                 <label for="nom_ecole" class="ecole-label">
                                     <i class="bi bi-building"></i>
-                                    Nom de l'école
+                                    Nom de l'Ã©cole
                                 </label>
 
                                 <input type="text" name="nom_ecole" id="nom_ecole" class="form-control ecole-input"
                                     value="{{ old('nom_ecole', $ecole->nom_ecole ?? '') }}"
-                                    placeholder="Ex : EPP / CEG / Lycée ...">
+                                    placeholder="Ex : EPP / CEG / LycÃ©e ...">
                             </div>
 
                             {{-- ADRESSE --}}
@@ -102,14 +102,14 @@
 
                                 <input type="text" name="adresse" id="adresse" class="form-control ecole-input"
                                     value="{{ old('adresse', $ecole->adresse ?? '') }}"
-                                    placeholder="Adresse de l'établissement">
+                                    placeholder="Adresse de l'Ã©tablissement">
                             </div>
 
-                            {{-- TÉLÉPHONE --}}
+                            {{-- TÃ‰LÃ‰PHONE --}}
                             <div class="ecole-form-group mb-4">
                                 <label for="telephone" class="ecole-label">
                                     <i class="bi bi-telephone"></i>
-                                    Téléphone
+                                    TÃ©lÃ©phone
                                 </label>
 
                                 <input type="text" name="telephone" id="telephone" class="form-control ecole-input"
@@ -131,7 +131,7 @@
                             <div class="ecole-form-group mb-4">
                                 <label for="logo" class="ecole-label">
                                     <i class="bi bi-image"></i>
-                                    Logo de l'école
+                                    Logo de l'Ã©cole
                                 </label>
 
                                 <input type="file" name="logo" id="logo" class="form-control ecole-input"
@@ -139,7 +139,7 @@
 
                                 <div class="ecole-field-help">
                                     <i class="bi bi-info-circle"></i>
-                                    Formats acceptés : JPG, PNG, WEBP. Taille maximale : 2 Mo.
+                                    Formats acceptÃ©s : JPG, PNG, WEBP. Taille maximale : 2 Mo.
                                 </div>
 
                                 {{-- SUPPRESSION LOGO --}}
@@ -159,11 +159,11 @@
                             </div>
 
 
-                            {{-- IMAGE DE FOND DE LA BARRE SUPÉRIEURE --}}
+                            {{-- IMAGE DE FOND DE LA BARRE SUPÃ‰RIEURE --}}
                             <div class="ecole-form-group mb-4">
                                 <label for="image_fond_contenu" class="ecole-label">
                                     <i class="bi bi-image-fill"></i>
-                                    Photo d'arrière-plan de la barre supérieure
+                                    Photo d'arriÃ¨re-plan de la barre supÃ©rieure
                                 </label>
 
                                 <input type="file" name="image_fond_contenu" id="image_fond_contenu"
@@ -171,9 +171,9 @@
 
                                 <div class="ecole-field-help">
                                     <i class="bi bi-info-circle"></i>
-                                    Formats acceptés : JPG, PNG, WEBP. Taille maximale : 4 Mo.
-                                    Cette photo sera affichée derrière le nom de l'école,
-                                    ses coordonnées, les notifications et le profil utilisateur.
+                                    Formats acceptÃ©s : JPG, PNG, WEBP. Taille maximale : 4 Mo.
+                                    Cette photo sera affichÃ©e derriÃ¨re le nom de l'Ã©cole,
+                                    ses coordonnÃ©es, les notifications et le profil utilisateur.
                                 </div>
 
                                 @if (!empty($ecole?->image_fond_contenu))
@@ -197,7 +197,7 @@
                             <div class="ecole-form-actions">
                                 <button type="reset" class="btn ecole-reset-btn">
                                     <i class="bi bi-arrow-counterclockwise"></i>
-                                    Réinitialiser
+                                    RÃ©initialiser
                                 </button>
 
                                 <button type="submit" class="btn ecole-save-btn">
@@ -211,7 +211,7 @@
                 </div>
             </div>
 
-            {{-- APERÇU DU LOGO --}}
+            {{-- APERÃ‡U DU LOGO --}}
             <div class="col-lg-4">
                 <div class="ecole-card ecole-preview-card h-100">
 
@@ -222,8 +222,8 @@
                             </div>
 
                             <div>
-                                <h5 class="mb-0">Aperçu du logo</h5>
-                                <small>Identité visuelle de l'école</small>
+                                <h5 class="mb-0">AperÃ§u du logo</h5>
+                                <small>IdentitÃ© visuelle de l'Ã©cole</small>
                             </div>
                         </div>
                     </div>
@@ -233,15 +233,15 @@
                         <div class="ecole-logo-container" id="logoPreviewContainer">
 
                             @if (!empty($ecole?->logo))
-                                <img src="{{ asset('storage/' . $ecole->logo) }}" alt="Logo de l'école" id="logoPreview"
+                                <img src="{{ $ecole->logo_url }}" alt="Logo de l'Ã©cole" id="logoPreview"
                                     class="ecole-logo-preview">
                             @else
                                 <div class="ecole-logo-empty" id="logoEmpty">
                                     <i class="bi bi-building"></i>
-                                    <span>Aucun logo enregistré</span>
+                                    <span>Aucun logo enregistrÃ©</span>
                                 </div>
 
-                                <img src="" alt="Aperçu du nouveau logo" id="logoPreview"
+                                <img src="" alt="AperÃ§u du nouveau logo" id="logoPreview"
                                     class="ecole-logo-preview d-none">
                             @endif
 
@@ -251,12 +251,12 @@
 
                         <div class="ecole-school-identity">
                             <div class="ecole-school-name" id="previewNom">
-                                {{ $ecole->nom_ecole ?? 'Nom de votre école' }}
+                                {{ $ecole->nom_ecole ?? 'Nom de votre Ã©cole' }}
                             </div>
 
                             <div class="ecole-school-address" id="previewAdresse">
                                 <i class="bi bi-geo-alt"></i>
-                                {{ $ecole->adresse ?? 'Adresse de l’établissement' }}
+                                {{ $ecole->adresse ?? 'Adresse de lâ€™Ã©tablissement' }}
                             </div>
 
                             @if (!empty($ecole?->telephone))
@@ -276,8 +276,8 @@
 
                         <div class="ecole-preview-note">
                             <i class="bi bi-lightbulb"></i>
-                            Le logo et les informations enregistrés peuvent être utilisés dans les documents de
-                            l'établissement.
+                            Le logo et les informations enregistrÃ©s peuvent Ãªtre utilisÃ©s dans les documents de
+                            l'Ã©tablissement.
                         </div>
 
 
@@ -286,21 +286,21 @@
                         <div class="w-100 text-start">
                             <div class="ecole-label mb-2">
                                 <i class="bi bi-image"></i>
-                                Aperçu de l'image de fond
+                                AperÃ§u de l'image de fond
                             </div>
 
                             <div class="ecole-background-preview-container">
                                 @if (!empty($ecole?->image_fond_contenu))
-                                    <img src="{{ asset('storage/' . $ecole->image_fond_contenu) }}"
+                                    <img src="{{ $ecole->image_fond_contenu_url }}"
                                         alt="Image de fond actuelle" id="fondContenuPreview"
                                         class="ecole-background-preview">
                                 @else
                                     <div id="fondContenuEmpty" class="ecole-background-empty">
                                         <i class="bi bi-images"></i>
-                                        <span>Aucune image de fond enregistrée</span>
+                                        <span>Aucune image de fond enregistrÃ©e</span>
                                     </div>
 
-                                    <img src="" alt="Aperçu de la nouvelle image de fond" id="fondContenuPreview"
+                                    <img src="" alt="AperÃ§u de la nouvelle image de fond" id="fondContenuPreview"
                                         class="ecole-background-preview d-none">
                                 @endif
                             </div>
@@ -316,7 +316,7 @@
 
     <style>
         /* =====================================================
-                           IDENTITÉ DE L'ÉCOLE — STYLE PRINCIPAL
+                           IDENTITÃ‰ DE L'Ã‰COLE â€” STYLE PRINCIPAL
                         ===================================================== */
 
         .ecole-identite-page {
@@ -339,7 +339,7 @@
             color: var(--ecole-text);
         }
 
-        /* EN-TÊTE */
+        /* EN-TÃŠTE */
 
         .ecole-header {
             padding: 25px 28px;
@@ -611,7 +611,7 @@
             box-shadow: 0 6px 15px rgba(37, 99, 235, .3);
         }
 
-        /* APERÇU */
+        /* APERÃ‡U */
 
         .ecole-preview-header {
             background: linear-gradient(120deg, #111827, #334155);
@@ -714,7 +714,7 @@
         }
 
         /* =====================================================
-                           THÈME SOMBRE
+                           THÃˆME SOMBRE
                         ===================================================== */
 
         html[data-app-theme="dark"] .ecole-identite-page {
@@ -863,7 +863,7 @@
         }
 
         /* =====================================================
-                           ÉMERAUDE
+                           Ã‰MERAUDE
                         ===================================================== */
 
         html[data-app-theme="emerald"] .ecole-identite-page {
@@ -899,7 +899,7 @@
         }
 
         /* =====================================================
-                           CRÈME PRESTIGE
+                           CRÃˆME PRESTIGE
                         ===================================================== */
 
         html[data-app-theme="warm"] .ecole-identite-page {
@@ -967,7 +967,7 @@
         }
 
 
-        /* APERÇU DE L'IMAGE DE FOND */
+        /* APERÃ‡U DE L'IMAGE DE FOND */
 
         .ecole-background-preview-container {
             width: 100%;
@@ -1006,7 +1006,7 @@
         document.addEventListener('DOMContentLoaded', function() {
 
 
-            // Aperçu de l'image de fond sélectionnée
+            // AperÃ§u de l'image de fond sÃ©lectionnÃ©e
             const fondInput = document.getElementById('image_fond_contenu');
             const fondPreview = document.getElementById('fondContenuPreview');
             const fondEmpty = document.getElementById('fondContenuEmpty');
@@ -1039,7 +1039,7 @@
             }
 
 
-            // Aperçu du logo sélectionné
+            // AperÃ§u du logo sÃ©lectionnÃ©
             const logoInput = document.getElementById('logo');
             const logoPreview = document.getElementById('logoPreview');
             const logoEmpty = document.getElementById('logoEmpty');
@@ -1072,17 +1072,17 @@
                 });
             }
 
-            // Aperçu instantané du nom
+            // AperÃ§u instantanÃ© du nom
             const nomInput = document.getElementById('nom_ecole');
             const previewNom = document.getElementById('previewNom');
 
             if (nomInput && previewNom) {
                 nomInput.addEventListener('input', function() {
-                    previewNom.textContent = this.value.trim() || 'Nom de votre école';
+                    previewNom.textContent = this.value.trim() || 'Nom de votre Ã©cole';
                 });
             }
 
-            // Aperçu instantané de l'adresse
+            // AperÃ§u instantanÃ© de l'adresse
             const adresseInput = document.getElementById('adresse');
             const previewAdresse = document.getElementById('previewAdresse');
 
@@ -1095,7 +1095,7 @@
                     previewAdresse.appendChild(icon);
                     previewAdresse.appendChild(
                         document.createTextNode(' ' + (this.value.trim() ||
-                            'Adresse de l’établissement'))
+                            'Adresse de lâ€™Ã©tablissement'))
                     );
                 });
             }
@@ -1103,3 +1103,4 @@
         });
     </script>
 @endsection
+

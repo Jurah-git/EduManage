@@ -27,7 +27,7 @@
              <div class="receipt-header">
                  <div class="school-info">
                      @if ($ecole && !empty($ecole->logo))
-                         <img src="{{ asset('storage/' . $ecole->logo) }}" alt="Logo de l'établissement"
+                         <img src="{{ $ecole->logo_url }}" alt="Logo de l'établissement"
                              class="school-logo">
                      @endif
 

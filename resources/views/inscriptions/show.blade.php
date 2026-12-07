@@ -859,7 +859,7 @@
                     <div class="student-profile">
 
                         @if ($inscription->eleve && $inscription->eleve->photo)
-                            <img src="{{ asset('storage/' . $inscription->eleve->photo) }}" class="student-photo"
+                            <img src="{{ $inscription->eleve->photo_url }}" class="student-photo"
                                 alt="Photo de l'élève">
                         @else
                             <div class="student-initial">

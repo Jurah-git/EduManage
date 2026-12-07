@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -24,9 +23,15 @@ class ActiviteParascolaire extends Model
 
     protected $casts = [
         'tarif_indicatif' => 'decimal:2',
-        'jours' => 'array',
-        'actif' => 'boolean',
+        'jours'           => 'array',
+        'actif'           => 'boolean',
     ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return app(\App\Services\ImageStorageService::class)
+            ->url($this->image);
+    }
 
     /*
     |--------------------------------------------------------------------------

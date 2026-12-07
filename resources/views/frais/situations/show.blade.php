@@ -34,7 +34,7 @@
             <div class="student-profile-card mb-4">
                 <div class="student-profile-photo">
                     @if ($eleve->photo)
-                        <img src="{{ asset('storage/' . $eleve->photo) }}"
+                        <img src="{{ $eleve->photo_url }}"
                             alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
                             onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8';">
                     @else

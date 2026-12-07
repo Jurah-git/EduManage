@@ -210,7 +210,7 @@
 
                                             <div class="avatar-eleve">
                                                 @if ($eleve->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($eleve->photo))
-                                                    <img src="{{ asset('storage/' . $eleve->photo) }}"
+                                                    <img src="{{ $eleve->photo_url }}"
                                                         alt="Photo de {{ $nomComplet }}" class="photo-eleve"
                                                         loading="lazy"
                                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">

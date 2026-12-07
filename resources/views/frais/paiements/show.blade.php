@@ -5,7 +5,7 @@
     @php
         $estValide = $paiement->statut === 'valide';
         $eleve = $paiement->eleve;
-        $photoEleve = $eleve?->photo ? asset('storage/' . $eleve->photo) : null;
+        $photoEleve = $eleve?->photo ? $eleve->photo_url : null;
     @endphp
 
     <style>

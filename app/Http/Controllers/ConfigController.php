@@ -11,6 +11,7 @@ use App\Models\ParentEleve;
 use App\Models\TarifFrais;
 use App\Models\TypeFrais;
 use App\Models\User;
+use App\Services\ImageStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -291,72 +292,72 @@ class ConfigController extends Controller
     */
 
     public function usersUpdate(Request $request, User $user)
-{
-    $request->validate([
-        'name'           => 'required|string|max:255',
-        'email'          => 'required|email|unique:users,email,' . $user->id,
+    {
+        $request->validate([
+            'name'           => 'required|string|max:255',
+            'email'          => 'required|email|unique:users,email,' . $user->id,
 
-        'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        'telephone'      => 'nullable|string|max:50',
-        'sexe'           => 'nullable|in:Masculin,Féminin',
-        'date_naissance' => 'nullable|date',
-        'adresse'        => 'nullable|string|max:1000',
-        'fonction'       => 'nullable|string|max:255',
-        'statut'         => 'required|boolean',
+            'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'telephone'      => 'nullable|string|max:50',
+            'sexe'           => 'nullable|in:Masculin,Féminin',
+            'date_naissance' => 'nullable|date',
+            'adresse'        => 'nullable|string|max:1000',
+            'fonction'       => 'nullable|string|max:255',
+            'statut'         => 'required|boolean',
 
-        'password'       => 'nullable|string|min:8|confirmed',
-    ]);
+            'password'       => 'nullable|string|min:8|confirmed',
+        ]);
 
-    $anciennePhoto = $user->photo;
-    $nouvellePhoto = null;
+        $anciennePhoto = $user->photo;
+        $nouvellePhoto = null;
 
-    $user->name           = $request->name;
-    $user->email          = $request->email;
-    $user->telephone      = $request->telephone;
-    $user->sexe           = $request->sexe;
-    $user->date_naissance = $request->date_naissance;
-    $user->adresse        = $request->adresse;
-    $user->fonction       = $request->fonction;
-    $user->statut         = $request->statut;
+        $user->name           = $request->name;
+        $user->email          = $request->email;
+        $user->telephone      = $request->telephone;
+        $user->sexe           = $request->sexe;
+        $user->date_naissance = $request->date_naissance;
+        $user->adresse        = $request->adresse;
+        $user->fonction       = $request->fonction;
+        $user->statut         = $request->statut;
 
-    if ($request->filled('password')) {
-        $user->password = Hash::make($request->password);
-    }
-
-    // Enregistrer la nouvelle photo sur Backblaze B2
-    if ($request->hasFile('photo')) {
-        $chemin = $request->file('photo')->store('users', 'b2');
-
-        if (!$chemin) {
-            throw new \RuntimeException(
-                'Impossible d’enregistrer la photo sur Backblaze B2.'
-            );
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->password);
         }
 
-        $nouvellePhoto = 'b2:' . $chemin;
-        $user->photo = $nouvellePhoto;
-    }
+        // Enregistrer la nouvelle photo sur Backblaze B2
+        if ($request->hasFile('photo')) {
+            $chemin = $request->file('photo')->store('users', 'b2');
 
-    try {
-        $user->save();
-    } catch (\Throwable $e) {
-        // Si la sauvegarde échoue, supprimer uniquement la nouvelle photo.
-        if ($nouvellePhoto) {
-            $this->supprimerPhotoUtilisateur($nouvellePhoto);
+            if (! $chemin) {
+                throw new \RuntimeException(
+                    'Impossible d’enregistrer la photo sur Backblaze B2.'
+                );
+            }
+
+            $nouvellePhoto = 'b2:' . $chemin;
+            $user->photo   = $nouvellePhoto;
         }
 
-        throw $e;
-    }
+        try {
+            $user->save();
+        } catch (\Throwable $e) {
+            // Si la sauvegarde échoue, supprimer uniquement la nouvelle photo.
+            if ($nouvellePhoto) {
+                $this->supprimerPhotoUtilisateur($nouvellePhoto);
+            }
 
-    // Supprimer l'ancienne photo seulement après la sauvegarde réussie.
-    if ($nouvellePhoto && $anciennePhoto) {
-        $this->supprimerPhotoUtilisateur($anciennePhoto);
-    }
+            throw $e;
+        }
 
-    return redirect()
-        ->route('config.users.edit', $user)
-        ->with('success', 'Modifications enregistrées avec succès.');
-}
+        // Supprimer l'ancienne photo seulement après la sauvegarde réussie.
+        if ($nouvellePhoto && $anciennePhoto) {
+            $this->supprimerPhotoUtilisateur($anciennePhoto);
+        }
+
+        return redirect()
+            ->route('config.users.edit', $user)
+            ->with('success', 'Modifications enregistrées avec succès.');
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -786,8 +787,10 @@ class ConfigController extends Controller
             );
     }
 
-    public function parascolairesStore(Request $request)
-    {
+    public function parascolairesStore(
+        Request $request,
+        ImageStorageService $imageStorage
+    ) {
         $this->verifierPermission('parascolaires.creer');
 
         $data = $request->validate([
@@ -819,11 +822,27 @@ class ConfigController extends Controller
                 ->withInput();
         }
 
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('activites', 'public');
-        }
+        $nouvelleImage = null;
 
-        ActiviteParascolaire::create($data);
+        try {
+            if ($request->hasFile('image')) {
+                $nouvelleImage = $imageStorage->store(
+                    $request->file('image'),
+                    'activites'
+                );
+
+                $data['image'] = $nouvelleImage;
+            }
+
+            ActiviteParascolaire::create($data);
+
+        } catch (\Throwable $e) {
+            if ($nouvelleImage) {
+                $imageStorage->delete($nouvelleImage);
+            }
+
+            throw $e;
+        }
 
         return redirect()
             ->route('config.parascolaires')
@@ -847,9 +866,13 @@ class ConfigController extends Controller
         ]);
     }
 
-    public function parascolairesUpdate(Request $request, ActiviteParascolaire $activite)
-    {
+    public function parascolairesUpdate(
+        Request $request,
+        ActiviteParascolaire $activite,
+        ImageStorageService $imageStorage
+    ) {
         $this->verifierPermission('parascolaires.modifier');
+
         $data = $request->validate([
             'nom'             => 'required|string|max:150',
             'categorie'       => 'required|string|max:100',
@@ -879,15 +902,33 @@ class ConfigController extends Controller
                 ->withInput();
         }
 
-        if ($request->hasFile('image')) {
-            if ($activite->image) {
-                Storage::disk('public')->delete($activite->image);
+        $ancienneImage = $activite->image;
+        $nouvelleImage = null;
+
+        try {
+            if ($request->hasFile('image')) {
+                $nouvelleImage = $imageStorage->store(
+                    $request->file('image'),
+                    'activites'
+                );
+
+                $data['image'] = $nouvelleImage;
             }
 
-            $data['image'] = $request->file('image')->store('activites', 'public');
+            $activite->update($data);
+
+        } catch (\Throwable $e) {
+            if ($nouvelleImage) {
+                $imageStorage->delete($nouvelleImage);
+            }
+
+            throw $e;
         }
 
-        $activite->update($data);
+        // Supprimer l'ancienne image uniquement après la mise à jour réussie.
+        if ($nouvelleImage && $ancienneImage) {
+            $imageStorage->delete($ancienneImage);
+        }
 
         return redirect()
             ->route('config.parascolaires')
@@ -906,10 +947,19 @@ class ConfigController extends Controller
             ->with('success', 'Statut de l’activité modifié avec succès.');
     }
 
-    public function parascolairesDestroy(ActiviteParascolaire $activite)
-    {
+    public function parascolairesDestroy(
+        ActiviteParascolaire $activite,
+        ImageStorageService $imageStorage
+    ) {
         $this->verifierPermission('parascolaires.supprimer');
+
+        $ancienneImage = $activite->image;
+
         $activite->delete();
+
+        if ($ancienneImage) {
+            $imageStorage->delete($ancienneImage);
+        }
 
         return redirect()
             ->route('config.parascolaires')
