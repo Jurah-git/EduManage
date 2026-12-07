@@ -81,15 +81,15 @@ WORKDIR /var/www/html
 
 COPY --chown=www-data:www-data . .
 
-# Copie explicite des icônes PWA
-COPY --chown=www-data:www-data public/icons/ ./public/icons/
+# Copie explicite des icÃ´nes PWA
+COPY --chown=www-data:www-data public/pwa-icons/ ./public/pwa-icons/
 
-# Vérification des fichiers PWA pendant la construction
+# VÃ©rification des fichiers PWA pendant la construction
 RUN echo "=== VERIFICATION DES ICONES PWA ===" \
-    && ls -lah public/icons/ \
-    && test -s public/icons/icon-192.png \
-    && test -s public/icons/icon-512.png \
-    && test -s public/icons/icon-maskable-512.png
+    && ls -lah public/pwa-icons/ \
+    && test -s public/pwa-icons/icon-192.png \
+    && test -s public/pwa-icons/icon-512.png \
+    && test -s public/pwa-icons/icon-maskable-512.png
 
 COPY --from=vendor /var/www/html/vendor ./vendor
 
@@ -103,11 +103,11 @@ RUN echo "========== CONFIGURATION APACHE ==========" \
     && echo "========== DOSSIER PUBLIC ==========" \
     && ls -ld /var/www/html/public \
     && echo "========== DOSSIER ICONES FINAL ==========" \
-    && ls -lah /var/www/html/public/icons/ \
+    && ls -lah /var/www/html/public/pwa-icons/ \
     && echo "========== VERIFICATION ==========" \
-    && test -s /var/www/html/public/icons/icon-192.png \
-    && test -s /var/www/html/public/icons/icon-512.png \
-    && test -s /var/www/html/public/icons/icon-maskable-512.png
+    && test -s /var/www/html/public/pwa-icons/icon-192.png \
+    && test -s /var/www/html/public/pwa-icons/icon-512.png \
+    && test -s /var/www/html/public/pwa-icons/icon-maskable-512.png
 
 RUN mkdir -p \
     storage/framework/cache \
@@ -121,4 +121,4 @@ RUN mkdir -p \
     && chmod -R ug+rwx storage bootstrap/cache \
     && php artisan storage:link
 
-CMD ["sh", "-c", "echo '========== DIAGNOSTIC AU DEMARRAGE =========='; echo 'DOSSIER PUBLIC'; ls -ld /var/www/html/public; echo 'DOSSIER ICONES'; ls -lah /var/www/html/public/icons/; echo 'VERIFICATION FICHIERS'; for f in icon-192.png icon-512.png icon-maskable-512.png; do if test -s /var/www/html/public/icons/$f; then echo \"$f : PRESENT\"; else echo \"$f : ABSENT\"; fi; done; echo 'CONFIGURATION APACHE'; grep -n 'DocumentRoot\\|VirtualHost' /etc/apache2/sites-enabled/000-default.conf; echo '========== RECHERCHE ALIAS APACHE ICONS =========='; grep -RniE '^[[:space:]]*Alias[[:space:]]+/icons/' /etc/apache2 || true; echo '========== FIN DIAGNOSTIC ALIAS =========='; php artisan migrate --path=database/migrations/2026_12_01_180115_add_soft_deletes_to_users_table.php --force && exec apache2-foreground"]
+CMD ["sh", "-c", "echo '========== DIAGNOSTIC AU DEMARRAGE =========='; echo 'DOSSIER PUBLIC'; ls -ld /var/www/html/public; echo 'DOSSIER ICONES'; ls -lah /var/www/html/public/pwa-icons/; echo 'VERIFICATION FICHIERS'; for f in icon-192.png icon-512.png icon-maskable-512.png; do if test -s /var/www/html/public/pwa-icons/$f; then echo \"$f : PRESENT\"; else echo \"$f : ABSENT\"; exit 1; fi; done; echo 'CONFIGURATION APACHE'; grep -n 'DocumentRoot\\|VirtualHost' /etc/apache2/sites-enabled/000-default.conf; echo '========== RECHERCHE ALIAS APACHE =========='; grep -RniE '^[[:space:]]*Alias[[:space:]]+/pwa-icons/' /etc/apache2 || true; echo '========== MIGRATIONS LARAVEL =========='; php artisan migrate --path=database/migrations/2026_12_01_180115_add_soft_deletes_to_users_table.php --force && exec apache2-foreground"]

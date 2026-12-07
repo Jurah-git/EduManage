@@ -4,7 +4,7 @@ const CACHE_NAME = 'edumanage-public-v1';
 const OFFLINE_URL = '/offline.html';
 
 const PUBLIC_ASSET_PREFIXES = [
-    '/icons/',
+    '/pwa-icons/',
     '/build/'
 ];
 
