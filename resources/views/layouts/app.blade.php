@@ -3041,10 +3041,21 @@
             const installButton = document.getElementById('installPwaButton');
             let deferredPrompt = null;
 
+            const INSTALL_STORAGE_KEY = 'edumanage_pwa_installed';
+
+            function wasPreviouslyInstalled() {
+                try {
+                    return localStorage.getItem(INSTALL_STORAGE_KEY) === 'true';
+                } catch (error) {
+                    return false;
+                }
+            }
+
             function isAppInstalled() {
                 return window.matchMedia('(display-mode: standalone)').matches ||
                     window.matchMedia('(display-mode: minimal-ui)').matches ||
-                    window.navigator.standalone === true;
+                    window.navigator.standalone === true ||
+                    wasPreviouslyInstalled();
             }
 
             function hideInstallButton() {
@@ -3117,7 +3128,15 @@
             // Installation confirmée par le navigateur
             window.addEventListener('appinstalled', function() {
                 deferredPrompt = null;
+
+                try {
+                    localStorage.setItem(INSTALL_STORAGE_KEY, 'true');
+                } catch (error) {
+                    console.warn('EduManage : mémorisation impossible.', error);
+                }
+
                 hideInstallButton();
+
                 console.info('EduManage est installé.');
             });
 
@@ -3241,6 +3260,62 @@
                 header.appendChild(button);
             }
 
+
+            async function refreshNotificationPanel() {
+                try {
+                    const pageResponse = await fetch(window.location.href, {
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!pageResponse.ok) return;
+
+                    const html = await pageResponse.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                    const newList = doc.querySelector('.notification-list');
+                    const currentList = document.querySelector('.notification-list');
+
+                    if (!newList || !currentList) return;
+
+                    currentList.innerHTML = newList.innerHTML;
+
+                    const newHeaderCount = doc.querySelector('.notification-header span');
+                    const currentHeaderCount = document.querySelector('.notification-header span');
+
+                    if (newHeaderCount && currentHeaderCount) {
+                        currentHeaderCount.textContent = newHeaderCount.textContent;
+                    }
+
+                    const bell = document.getElementById('notificationBell');
+                    let badge = bell?.querySelector('.notification-count');
+
+                    const total = parseInt(
+                        doc.querySelector('.notification-header span')?.textContent || '0',
+                        10
+                    );
+
+                    if (bell) {
+                        if (total > 0) {
+                            if (!badge) {
+                                badge = document.createElement('span');
+                                badge.className = 'notification-count';
+                                bell.appendChild(badge);
+                            }
+
+                            badge.textContent = total > 99 ? '99+' : total;
+                        } else if (badge) {
+                            badge.remove();
+                        }
+                    }
+
+                } catch (error) {
+                    console.warn('Actualisation du panneau impossible.');
+                }
+            }
             async function checkNotifications() {
                 try {
                     const response = await fetch(CHECK_URL, {
@@ -3256,6 +3331,10 @@
                     if (!response.ok) return;
 
                     const data = await response.json();
+
+                    if (data.total !== previous.total) {
+                        await refreshNotificationPanel();
+                    }
 
                     if (data.messages > previous.messages) {
                         playSound('message');
@@ -3287,158 +3366,7 @@
         })();
     </script>
 
-    <script>
-        (function() {
-            'use strict';
-
-            const CHECK_URL = @json(route('notifications.sound.check'));
-            const STORAGE_KEY = 'edumanage_notification_sound';
-
-            let enabled = localStorage.getItem(STORAGE_KEY) !== 'false';
-            let audioContext = null;
-            let previous = {
-                messages: {{ $notificationMessageCount }},
-                total: {{ $notificationCount }}
-            };
-
-            function unlockAudio() {
-                if (!audioContext) {
-                    const AudioContextClass =
-                        window.AudioContext || window.webkitAudioContext;
-
-                    if (AudioContextClass) {
-                        audioContext = new AudioContextClass();
-                    }
-                }
-
-                if (audioContext?.state === 'suspended') {
-                    audioContext.resume();
-                }
-            }
-
-            document.addEventListener('click', unlockAudio, {
-                once: true
-            });
-            document.addEventListener('keydown', unlockAudio, {
-                once: true
-            });
-
-            function playSound(type = 'notification') {
-                if (!enabled || !audioContext ||
-                    audioContext.state !== 'running') return;
-
-                const notes = type === 'message' ?
-                    [660, 880] :
-                    [880, 660];
-
-                notes.forEach((frequency, index) => {
-                    const oscillator = audioContext.createOscillator();
-                    const gain = audioContext.createGain();
-
-                    const start = audioContext.currentTime + index * 0.16;
-
-                    oscillator.type = 'sine';
-                    oscillator.frequency.value = frequency;
-
-                    gain.gain.setValueAtTime(0.0001, start);
-                    gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
-
-                    oscillator.connect(gain);
-                    gain.connect(audioContext.destination);
-
-                    oscillator.start(start);
-                    oscillator.stop(start + 0.14);
-                });
-            }
-
-            // Bouton pour activer/désactiver les sons
-            function createSoundButton() {
-                const header = document.querySelector('.notification-header');
-
-                if (!header || document.getElementById('edumanageSoundToggle')) {
-                    return;
-                }
-
-                const button = document.createElement('button');
-
-                button.id = 'edumanageSoundToggle';
-                button.type = 'button';
-                button.style.cssText =
-                    'border:0;background:transparent;padding:6px 10px;' +
-                    'cursor:pointer;font-size:18px;color:inherit;';
-
-                function updateButton() {
-                    button.innerHTML = enabled ?
-                        '<i class="bi bi-volume-up-fill"></i>' :
-                        '<i class="bi bi-volume-mute-fill"></i>';
-
-                    button.title = enabled ?
-                        'Désactiver les sons' :
-                        'Activer les sons';
-
-                    button.setAttribute('aria-label', button.title);
-                }
-
-                button.addEventListener('click', function() {
-                    enabled = !enabled;
-
-                    localStorage.setItem(STORAGE_KEY, String(enabled));
-
-                    if (enabled) unlockAudio();
-
-                    updateButton();
-                });
-
-                updateButton();
-                header.appendChild(button);
-            }
-
-            async function checkNotifications() {
-                try {
-                    const response = await fetch(CHECK_URL, {
-                        method: 'GET',
-                        credentials: 'same-origin',
-                        cache: 'no-store',
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    });
-
-                    if (!response.ok) return;
-
-                    const data = await response.json();
-
-                    if (data.messages > previous.messages) {
-                        playSound('message');
-                    } else if (data.total > previous.total) {
-                        playSound('notification');
-                    }
-
-                    previous.messages = data.messages;
-                    previous.total = data.total;
-
-                } catch (error) {
-                    console.warn('Vérification des notifications impossible.');
-                }
-            }
-
-            function initialize() {
-                createSoundButton();
-
-                // Vérification toutes les 15 secondes
-                setInterval(checkNotifications, 15000);
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initialize);
-            } else {
-                initialize();
-            }
-
-        })();
-    </script>
+    
 
 </body>
 

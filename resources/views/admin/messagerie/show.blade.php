@@ -1323,6 +1323,89 @@
                 }
 
             });
-        </script>
+        
+        // ACTUALISATION AUTOMATIQUE DES MESSAGES SANS RECHARGER LA PAGE
+        (function () {
+            const chat = document.getElementById('chatMessages');
+
+            if (!chat || window.__eduManageChatPollingStarted) return;
+
+            window.__eduManageChatPollingStarted = true;
+
+            let requeteEnCours = false;
+
+            async function actualiserMessages() {
+                if (document.visibilityState !== 'visible') return;
+                if (requeteEnCours) return;
+
+                // Ne pas interrompre une modification ou un menu ouvert.
+                if (document.querySelector('.modal.show')) return;
+                if (chat.querySelector('.dropdown-menu.show')) return;
+
+                requeteEnCours = true;
+
+                try {
+                    const reponse = await fetch(window.location.href, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html'
+                        }
+                    });
+
+                    if (!reponse.ok) return;
+
+                    const html = await reponse.text();
+                    const documentActualise = new DOMParser()
+                        .parseFromString(html, 'text/html');
+
+                    const nouveauChat =
+                        documentActualise.getElementById('chatMessages');
+
+                    if (!nouveauChat) return;
+
+                    if (nouveauChat.innerHTML === chat.innerHTML) return;
+
+                    const procheDuBas =
+                        chat.scrollHeight - chat.scrollTop - chat.clientHeight < 100;
+
+                    const anciennePosition = chat.scrollTop;
+
+                    chat.innerHTML = nouveauChat.innerHTML;
+
+                    if (procheDuBas) {
+                        chat.scrollTop = chat.scrollHeight;
+                    } else {
+                        chat.scrollTop = anciennePosition;
+                    }
+
+                } catch (erreur) {
+                    console.warn(
+                        'Actualisation de la messagerie impossible.',
+                        erreur
+                    );
+                } finally {
+                    requeteEnCours = false;
+                }
+            }
+
+            // Vérification toutes les 5 secondes.
+            const intervalle = setInterval(actualiserMessages, 5000);
+
+            // Actualiser dès que l'utilisateur revient sur l'onglet.
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') {
+                    actualiserMessages();
+                }
+            });
+
+            window.addEventListener('beforeunload', function () {
+                clearInterval(intervalle);
+            }, { once: true });
+
+        })();
+</script>
 
     @endsection
