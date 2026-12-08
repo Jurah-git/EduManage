@@ -2827,15 +2827,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                                <li>
-                                                                                                                                                                                    <button type="button"
-                                                                                                                                                                                        class="dropdown-item"
-                                                                                                                                                                                        data-theme="${theme.id}">
-                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                                        <span>${theme.label}</span>
-                                                                                                                                                                                    </button>
-                                                                                                                                                                                </li>
-                                                                                                                                                                            `).join('')}
+                                                                                                                                                                                        <li>
+                                                                                                                                                                                            <button type="button"
+                                                                                                                                                                                                class="dropdown-item"
+                                                                                                                                                                                                data-theme="${theme.id}">
+                                                                                                                                                                                                <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                                <span>${theme.label}</span>
+                                                                                                                                                                                            </button>
+                                                                                                                                                                                        </li>
+                                                                                                                                                                                    `).join('')}
             </ul>
         `;
 
@@ -2885,69 +2885,10 @@
         })();
     </script>
 
-    <!-- notification-script -->
-    <script>
-        (function() {
-            function initNotifications() {
-                const bell = document.getElementById('notificationBell');
-                const panel = document.getElementById('notificationPanel');
-
-                if (!bell || !panel || bell.dataset.initialized === 'true') {
-                    return;
-                }
-
-                bell.dataset.initialized = 'true';
-
-                function closePanel() {
-                    panel.classList.remove('show');
-                    bell.setAttribute('aria-expanded', 'false');
-                }
-
-                function togglePanel() {
-                    const isOpen = panel.classList.toggle('show');
-                    bell.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                }
-
-                bell.addEventListener('click', function(event) {
-                    event.stopPropagation();
-                    togglePanel();
-                });
-
-                panel.addEventListener('click', function(event) {
-                    event.stopPropagation();
-                });
-
-                document.addEventListener('click', function(event) {
-                    if (!panel.contains(event.target) && !bell.contains(event.target)) {
-                        closePanel();
-                    }
-                });
-
-                document.addEventListener('keydown', function(event) {
-                    if (event.key === 'Escape') {
-                        closePanel();
-                    }
-                });
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initNotifications, {
-                    once: true
-                });
-            } else {
-                initNotifications();
-            }
-
-            window.addEventListener('pageshow', initNotifications);
-        })();
-    </script>
-
-
-
     <script>
         /* ==========================================
-                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                                ========================================== */
+                                                                                                           SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                        ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';
@@ -3034,6 +2975,7 @@
         })();
     </script>
 
+
     <script id="edumanage-pwa-registration">
         (function() {
             'use strict';
@@ -3041,21 +2983,10 @@
             const installButton = document.getElementById('installPwaButton');
             let deferredPrompt = null;
 
-            const INSTALL_STORAGE_KEY = 'edumanage_pwa_installed';
-
-            function wasPreviouslyInstalled() {
-                try {
-                    return localStorage.getItem(INSTALL_STORAGE_KEY) === 'true';
-                } catch (error) {
-                    return false;
-                }
-            }
-
             function isAppInstalled() {
                 return window.matchMedia('(display-mode: standalone)').matches ||
                     window.matchMedia('(display-mode: minimal-ui)').matches ||
-                    window.navigator.standalone === true ||
-                    wasPreviouslyInstalled();
+                    window.navigator.standalone === true;
             }
 
             function hideInstallButton() {
@@ -3072,24 +3003,23 @@
                 }
             }
 
-            // Vérifier si EduManage est déjà installé
+            // Vérification du mode d'affichage
             if (isAppInstalled()) {
                 hideInstallButton();
             }
 
-            // Enregistrement du service worker
+            // Enregistrement du Service Worker
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
                     navigator.serviceWorker.register('/sw.js', {
-                            scope: '/'
-                        })
-                        .catch(function(error) {
-                            console.warn('EduManage PWA : enregistrement impossible.', error);
-                        });
+                        scope: '/'
+                    }).catch(function(error) {
+                        console.warn('EduManage PWA : enregistrement impossible.', error);
+                    });
                 });
             }
 
-            // Détection de la possibilité d'installation
+            // Détection de la disponibilité de l'installation
             window.addEventListener('beforeinstallprompt', function(event) {
                 event.preventDefault();
 
@@ -3102,7 +3032,7 @@
                 showInstallButton();
             });
 
-            // Installation après clic volontaire
+            // Installation après clic
             if (installButton) {
                 installButton.addEventListener('click', async function() {
                     if (!deferredPrompt) {
@@ -3125,33 +3055,29 @@
                 });
             }
 
-            // Installation confirmée par le navigateur
+            // Confirmation de l'installation
             window.addEventListener('appinstalled', function() {
                 deferredPrompt = null;
-
-                try {
-                    localStorage.setItem(INSTALL_STORAGE_KEY, 'true');
-                } catch (error) {
-                    console.warn('EduManage : mémorisation impossible.', error);
-                }
-
                 hideInstallButton();
 
                 console.info('EduManage est installé.');
             });
 
-            // Mise à jour lors d'un changement de mode d'affichage
+            // Surveillance du mode d'affichage
             const displayMode = window.matchMedia('(display-mode: standalone)');
 
             if (displayMode.addEventListener) {
-                displayMode.addEventListener('change', function() {
-                    if (isAppInstalled()) {
+                displayMode.addEventListener('change', function(event) {
+                    if (event.matches) {
                         hideInstallButton();
+                    } else {
+                        showInstallButton();
                     }
                 });
             }
         })();
     </script>
+
 
     <script>
         (function() {
@@ -3193,9 +3119,7 @@
                 if (!enabled || !audioContext ||
                     audioContext.state !== 'running') return;
 
-                const notes = type === 'message' ?
-                    [660, 880] :
-                    [880, 660];
+                const notes = type === 'message' ? [660, 880] : [880, 660];
 
                 notes.forEach((frequency, index) => {
                     const oscillator = audioContext.createOscillator();
@@ -3366,7 +3290,7 @@
         })();
     </script>
 
-    
+
 
 </body>
 
