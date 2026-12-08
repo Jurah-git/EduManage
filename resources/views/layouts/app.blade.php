@@ -2439,7 +2439,7 @@
             <div class="topbar-right">
 
 
-                <button type="button" id="installPwaButton" aria-label="Installer EduManage"
+                <button type="button" id="installPwaButton" hidden aria-label="Installer EduManage"
                     title="Installer EduManage"
                     style="min-height:43px;padding:0 13px;border:1px solid #ffc928;border-radius:9px;background:#ffc928;color:#0b1933;font-weight:700;cursor:pointer;">
 
@@ -2827,15 +2827,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                                        <li>
-                                                                                                                                                                                            <button type="button"
-                                                                                                                                                                                                class="dropdown-item"
-                                                                                                                                                                                                data-theme="${theme.id}">
-                                                                                                                                                                                                <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                                                <span>${theme.label}</span>
-                                                                                                                                                                                            </button>
-                                                                                                                                                                                        </li>
-                                                                                                                                                                                    `).join('')}
+                                                                                                                                                                                                <li>
+                                                                                                                                                                                                    <button type="button"
+                                                                                                                                                                                                        class="dropdown-item"
+                                                                                                                                                                                                        data-theme="${theme.id}">
+                                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                                        <span>${theme.label}</span>
+                                                                                                                                                                                                    </button>
+                                                                                                                                                                                                </li>
+                                                                                                                                                                                            `).join('')}
             </ul>
         `;
 
@@ -2887,8 +2887,8 @@
 
     <script>
         /* ==========================================
-                                                                                                           SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                                        ========================================== */
+                                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                                ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';
@@ -2981,13 +2981,10 @@
             'use strict';
 
             const installButton = document.getElementById('installPwaButton');
-            let deferredPrompt = null;
+            const manifestUrl = '/manifest.webmanifest';
 
-            function isAppInstalled() {
-                return window.matchMedia('(display-mode: standalone)').matches ||
-                    window.matchMedia('(display-mode: minimal-ui)').matches ||
-                    window.navigator.standalone === true;
-            }
+            let deferredPrompt = null;
+            let installed = false;
 
             function hideInstallButton() {
                 if (installButton) {
@@ -2997,15 +2994,56 @@
             }
 
             function showInstallButton() {
-                if (installButton && !isAppInstalled()) {
+                if (installButton && !installed) {
                     installButton.hidden = false;
                     installButton.style.display = '';
                 }
             }
 
-            // Vérification du mode d'affichage
-            if (isAppInstalled()) {
-                hideInstallButton();
+            async function isAppInstalled() {
+                // Application ouverte depuis son icône
+                if (
+                    window.matchMedia('(display-mode: standalone)').matches ||
+                    window.matchMedia('(display-mode: minimal-ui)').matches ||
+                    window.navigator.standalone === true
+                ) {
+                    return true;
+                }
+
+                // Application installée, mais site ouvert dans Edge
+                if (typeof navigator.getInstalledRelatedApps === 'function') {
+                    try {
+                        const apps = await navigator.getInstalledRelatedApps();
+
+                        const manifest = new URL(manifestUrl, location.origin).href;
+
+                        const expectedId = new URL('/', location.origin).href;
+
+                        return apps.some(app =>
+                            app.platform === 'webapp' &&
+                            (
+                                app.id === expectedId ||
+                                app.url === manifest
+                            )
+                        );
+                    } catch (error) {
+                        console.warn('EduManage : détection installation impossible.', error);
+                    }
+                }
+
+                return false;
+            }
+
+            async function checkInstallation() {
+                installed = await isAppInstalled();
+
+                if (installed) {
+                    hideInstallButton();
+                } else {
+                    showInstallButton();
+                }
+
+                console.info('EduManage PWA :', installed ? 'Installée' : 'Non installée');
             }
 
             // Enregistrement du Service Worker
@@ -3014,17 +3052,22 @@
                     navigator.serviceWorker.register('/sw.js', {
                         scope: '/'
                     }).catch(function(error) {
-                        console.warn('EduManage PWA : enregistrement impossible.', error);
+                        console.warn('EduManage : erreur Service Worker.', error);
                     });
                 });
             }
 
-            // Détection de la disponibilité de l'installation
-            window.addEventListener('beforeinstallprompt', function(event) {
+            // Vérification initiale
+            hideInstallButton();
+            checkInstallation();
+
+            // Détection de la possibilité d'installation
+            window.addEventListener('beforeinstallprompt', async function(event) {
                 event.preventDefault();
 
-                if (isAppInstalled()) {
-                    hideInstallButton();
+                await checkInstallation();
+
+                if (installed) {
                     return;
                 }
 
@@ -3035,9 +3078,14 @@
             // Installation après clic
             if (installButton) {
                 installButton.addEventListener('click', async function() {
+                    if (installed) {
+                        hideInstallButton();
+                        return;
+                    }
+
                     if (!deferredPrompt) {
                         window.alert(
-                            'Pour installer EduManage, utilisez le menu de votre navigateur et recherchez l’option d’installation.'
+                            'Pour installer EduManage, utilisez le menu de votre navigateur et choisissez Installer EduManage.'
                         );
                         return;
                     }
@@ -3048,36 +3096,33 @@
                     deferredPrompt = null;
 
                     if (choice.outcome === 'accepted') {
+                        installed = true;
                         hideInstallButton();
                     }
 
-                    console.info('EduManage PWA :', choice.outcome);
+                    console.info('EduManage installation :', choice.outcome);
                 });
             }
 
-            // Confirmation de l'installation
+            // Confirmation d'installation
             window.addEventListener('appinstalled', function() {
+                installed = true;
                 deferredPrompt = null;
                 hideInstallButton();
 
                 console.info('EduManage est installé.');
             });
 
-            // Surveillance du mode d'affichage
+            // Surveillance du mode application
             const displayMode = window.matchMedia('(display-mode: standalone)');
 
             if (displayMode.addEventListener) {
-                displayMode.addEventListener('change', function(event) {
-                    if (event.matches) {
-                        hideInstallButton();
-                    } else {
-                        showInstallButton();
-                    }
+                displayMode.addEventListener('change', function() {
+                    checkInstallation();
                 });
             }
         })();
     </script>
-
 
     <script>
         (function() {
