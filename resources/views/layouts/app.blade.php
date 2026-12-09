@@ -2827,15 +2827,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                                                <li>
-                                                                                                                                                                                                    <button type="button"
-                                                                                                                                                                                                        class="dropdown-item"
-                                                                                                                                                                                                        data-theme="${theme.id}">
-                                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                                                        <span>${theme.label}</span>
-                                                                                                                                                                                                    </button>
-                                                                                                                                                                                                </li>
-                                                                                                                                                                                            `).join('')}
+                                                                                                                                                                                                    <li>
+                                                                                                                                                                                                        <button type="button"
+                                                                                                                                                                                                            class="dropdown-item"
+                                                                                                                                                                                                            data-theme="${theme.id}">
+                                                                                                                                                                                                            <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                                            <span>${theme.label}</span>
+                                                                                                                                                                                                        </button>
+                                                                                                                                                                                                    </li>
+                                                                                                                                                                                                `).join('')}
             </ul>
         `;
 
@@ -2887,8 +2887,8 @@
 
     <script>
         /* ==========================================
-                                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                                                ========================================== */
+                                                                                                                       SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                                    ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';
@@ -3130,6 +3130,36 @@
 
             const CHECK_URL = @json(route('notifications.sound.check'));
             const STORAGE_KEY = 'edumanage_notification_sound';
+
+            // Ouverture / fermeture du panneau des notifications
+            const notificationBell = document.getElementById('notificationBell');
+            const notificationPanel = document.getElementById('notificationPanel');
+
+            if (notificationBell && notificationPanel) {
+                notificationBell.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const isOpen = notificationPanel.classList.toggle('show');
+                    notificationBell.setAttribute('aria-expanded', String(isOpen));
+                });
+
+                // Fermer le panneau en cliquant à l'extérieur
+                document.addEventListener('click', function(event) {
+                    if (
+                        !notificationPanel.contains(event.target) &&
+                        !notificationBell.contains(event.target)
+                    ) {
+                        notificationPanel.classList.remove('show');
+                        notificationBell.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                // Empêcher la fermeture lors d'un clic à l'intérieur du panneau
+                notificationPanel.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                });
+            }
 
             let enabled = localStorage.getItem(STORAGE_KEY) !== 'false';
             let audioContext = null;
