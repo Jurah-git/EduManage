@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Bulletin;
@@ -94,14 +93,40 @@ class EspaceEleveController extends Controller
     {
         $eleve = $this->eleveConnecte($request);
 
+        // Vérifier que le bulletin appartient à l'élève connecté.
         $bulletin = Bulletin::where('eleve_id', $eleve->id)
             ->findOrFail($bulletin);
 
+        // Préparer l'image et les périodes du bulletin.
         $this->preparerBulletin($bulletin);
 
+        // Récupérer les identifiants des périodes du bulletin.
+        $periodeIds = array_filter(
+            array_map(
+                'intval',
+                explode(',', (string) $bulletin->periodes_ids)
+            ),
+            fn($id) => $id > 0
+        );
+
+        // Récupérer les notes de cet élève.
+        // Si le bulletin possède des périodes, limiter les notes à celles-ci.
+        $notes = Note::with(['matiere', 'periode'])
+            ->where('eleve_id', $eleve->id)
+            ->when(
+                ! empty($periodeIds),
+                fn($query) => $query->whereIn('periode_id', $periodeIds)
+            )
+            ->orderBy('periode_id')
+            ->orderBy('matiere_id')
+            ->orderBy('type')
+            ->get();
+
+        // Transmettre toutes les données nécessaires à la vue.
         return view('espace-eleve.bulletin', compact(
             'eleve',
-            'bulletin'
+            'bulletin',
+            'notes'
         ));
     }
 
@@ -162,7 +187,7 @@ class EspaceEleveController extends Controller
      */
     private function preparerBulletin(Bulletin $bulletin): void
     {
-        $bulletin->image_src = null;
+        $bulletin->image_src    = null;
         $bulletin->periode_noms = [];
 
         $image = $bulletin->image_base64;
@@ -187,7 +212,7 @@ class EspaceEleveController extends Controller
                 'intval',
                 explode(',', (string) $bulletin->periodes_ids)
             ),
-            fn ($id) => $id > 0
+            fn($id) => $id > 0
         );
 
         if (! empty($ids)) {

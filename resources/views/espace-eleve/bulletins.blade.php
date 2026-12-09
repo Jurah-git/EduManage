@@ -1,198 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="eleve-bulletins-page">
-
-        {{-- HERO --}}
-        <section class="eleve-bulletins-hero">
-            <div class="eleve-bulletins-decoration decoration-one"></div>
-            <div class="eleve-bulletins-decoration decoration-two"></div>
-
-            <div class="eleve-bulletins-hero-content">
-                <div>
-                    <div class="eleve-bulletins-eyebrow">
-                        <i class="bi bi-mortarboard-fill me-2"></i>
-                        ESPACE SCOLAIRE
-                    </div>
-
-                    <h1>
-                        <i class="bi bi-file-earmark-medical me-2"></i>
-                        Mes bulletins scolaires
-                    </h1>
-
-                    <p>
-                        Retrouvez et consultez les bulletins enregistrés dans votre dossier scolaire.
-                    </p>
-
-                    <div class="eleve-bulletins-hero-info">
-                        <i class="bi bi-folder2-open me-2"></i>
-                        {{ $bulletins->count() }} bulletin(s) enregistré(s)
-                    </div>
-                </div>
-
-                <div class="eleve-bulletins-hero-icon">
-                    <i class="bi bi-files"></i>
-                </div>
-            </div>
-        </section>
-
-        {{-- LISTE DES BULLETINS --}}
-        @if ($bulletins->isEmpty())
-            <section class="eleve-bulletins-empty-panel">
-                <div class="eleve-bulletins-empty-icon">
-                    <i class="bi bi-file-earmark-x"></i>
-                </div>
-
-                <h3>Aucun bulletin disponible</h3>
-
-                <p>
-                    Aucun bulletin scolaire n'a encore été enregistré dans votre dossier.
-                    Vos bulletins apparaîtront ici dès leur publication.
-                </p>
-            </section>
-        @else
-            <div class="eleve-bulletins-section-heading">
-                <div class="eleve-bulletins-section-title">
-                    <div class="eleve-bulletins-section-icon">
-                        <i class="bi bi-collection"></i>
-                    </div>
-
-                    <div>
-                        <h3>Mes documents scolaires</h3>
-                        <p>Consultez vos bulletins disponibles</p>
-                    </div>
-                </div>
-
-                <div class="eleve-bulletins-counter">
-                    {{ $bulletins->count() }} document(s)
-                </div>
-            </div>
-
-            <div class="row g-4">
-
-                @foreach ($bulletins as $bulletin)
-                    <div class="col-12 col-md-6 col-xl-4">
-
-                        <article class="eleve-bulletin-card">
-
-                            {{-- EN-TÊTE DE LA CARTE --}}
-                            <div class="eleve-bulletin-card-header">
-                                <div class="eleve-bulletin-card-reference">
-                                    <div class="eleve-bulletin-card-icon">
-                                        <i class="bi bi-file-earmark-pdf"></i>
-                                    </div>
-
-                                    <div>
-                                        <span class="eleve-bulletin-card-label">
-                                            DOCUMENT SCOLAIRE
-                                        </span>
-
-                                        
-                                    </div>
-                                </div>
-
-                                <span class="eleve-bulletin-available">
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    Disponible
-                                </span>
-                            </div>
-
-                            {{-- PÉRIODES --}}
-                            <div class="eleve-bulletin-card-periods">
-                                <div class="eleve-bulletin-card-period-label">
-                                    <i class="bi bi-calendar3 me-1"></i>
-                                    Période(s)
-                                </div>
-
-                                <div class="eleve-bulletin-card-period-list">
-                                    @forelse($bulletin->periode_noms as $periodeNom)
-                                        <span class="eleve-bulletin-period-tag">
-                                            {{ $periodeNom }}
-                                        </span>
-                                    @empty
-                                        <span class="eleve-bulletin-period-empty">
-                                            Période non précisée
-                                        </span>
-                                    @endforelse
-                                </div>
-                            </div>
-
-                            {{-- APERÇU DU BULLETIN --}}
-                            <div class="eleve-bulletin-card-preview">
-
-                                @if ($bulletin->image_src)
-                                    <a href="{{ route('eleve.bulletins.show', $bulletin->id) }}"
-                                        class="eleve-bulletin-image-link"
-                                        aria-label="Consulter le bulletin numéro {{ $bulletin->id }}">
-
-                                        <img src="{{ $bulletin->image_src }}"
-                                            alt="Bulletin scolaire numéro {{ $bulletin->id }}"
-                                            class="eleve-bulletin-thumbnail" loading="lazy">
-
-                                        <div class="eleve-bulletin-image-overlay">
-                                            <span>
-                                                <i class="bi bi-eye me-2"></i>
-                                                Aperçu du bulletin
-                                            </span>
-                                        </div>
-                                    </a>
-                                @else
-                                    <div class="eleve-bulletin-image-unavailable">
-                                        <div>
-                                            <i class="bi bi-file-earmark-x"></i>
-                                        </div>
-
-                                        <strong>Image indisponible</strong>
-
-                                        <span>
-                                            L'aperçu de ce bulletin n'est pas disponible.
-                                        </span>
-                                    </div>
-                                @endif
-
-                            </div>
-
-                            {{-- ACTION --}}
-                            <div class="eleve-bulletin-card-footer">
-
-                                @if ($bulletin->image_src)
-                                    <a href="{{ route('eleve.bulletins.show', $bulletin->id) }}"
-                                        class="eleve-bulletin-consult-button">
-                                        <i class="bi bi-eye"></i>
-                                        Consulter le bulletin
-                                        <i class="bi bi-arrow-right ms-auto"></i>
-                                    </a>
-                                @else
-                                    <button type="button" class="eleve-bulletin-disabled-button" disabled>
-                                        <i class="bi bi-eye-slash"></i>
-                                        Bulletin indisponible
-                                    </button>
-                                @endif
-
-                                <div class="eleve-bulletin-created">
-                                    <i class="bi bi-clock-history me-1"></i>
-                                    Enregistré le :
-                                    <strong>
-                                        {{ $bulletin->created_at?->format('d/m/Y') ?? 'Date inconnue' }}
-                                    </strong>
-                                </div>
-
-                            </div>
-
-                        </article>
-
-                    </div>
-                @endforeach
-
-            </div>
-        @endif
-
-    </div>
 
     <style>
         /* =========================================================
-       ESPACE ÉLÈVE — LISTE DES BULLETINS
-    ========================================================= */
+           ESPACE ÉLÈVE — BULLETINS SCOLAIRES
+           CSS placé avant le HTML pour éviter l'affichage sans style
+        ========================================================= */
 
         .eleve-bulletins-page {
             --el-navy: #0b1933;
@@ -208,6 +22,13 @@
             color: var(--el-text);
             padding: 24px;
             max-width: 100%;
+            width: 100%;
+        }
+
+        .eleve-bulletins-page *,
+        .eleve-bulletins-page *::before,
+        .eleve-bulletins-page *::after {
+            box-sizing: border-box;
         }
 
         /* HERO */
@@ -215,10 +36,7 @@
         .eleve-bulletins-hero {
             position: relative;
             overflow: hidden;
-            background: linear-gradient(115deg,
-                    #0b1933 0%,
-                    #142e56 58%,
-                    #1d4b85 100%);
+            background: linear-gradient(115deg, #0b1933 0%, #142e56 58%, #1d4b85 100%);
             border-radius: 22px;
             padding: 34px 38px;
             margin-bottom: 27px;
@@ -247,6 +65,7 @@
             font-size: 27px;
             font-weight: 800;
             margin: 0 0 10px;
+            line-height: 1.3;
         }
 
         .eleve-bulletins-hero p {
@@ -254,6 +73,7 @@
             font-size: 14px;
             margin: 0 0 14px;
             max-width: 650px;
+            line-height: 1.6;
         }
 
         .eleve-bulletins-hero-info {
@@ -322,6 +142,7 @@
         .eleve-bulletins-section-icon {
             width: 43px;
             height: 43px;
+            min-width: 43px;
             border-radius: 13px;
             display: flex;
             align-items: center;
@@ -355,7 +176,14 @@
             white-space: nowrap;
         }
 
-        /* CARTES BULLETINS */
+        /* GRILLE */
+
+        .eleve-bulletins-page .row {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* CARTES */
 
         .eleve-bulletin-card {
             height: 100%;
@@ -414,13 +242,6 @@
             margin-bottom: 4px;
         }
 
-        .eleve-bulletin-card-reference h4 {
-            color: var(--el-text);
-            font-size: 15px;
-            font-weight: 800;
-            margin: 0;
-        }
-
         .eleve-bulletin-available {
             display: inline-flex;
             align-items: center;
@@ -473,7 +294,7 @@
             font-size: 11px;
         }
 
-        /* APERÇU IMAGE */
+        /* APERÇU */
 
         .eleve-bulletin-card-preview {
             padding: 16px 19px 0;
@@ -660,9 +481,7 @@
             margin: 0 auto;
         }
 
-        /* =========================================================
-       THÈME SOMBRE
-    ========================================================= */
+        /* THÈME SOMBRE */
 
         html[data-app-theme="dark"] .eleve-bulletins-page {
             --el-text: #e6edf7;
@@ -712,9 +531,7 @@
             border-color: #2a3b54;
         }
 
-        /* =========================================================
-       THÈME ULTRA PRO
-    ========================================================= */
+        /* THÈME ULTRA PRO */
 
         html[data-app-theme="ultra-pro"] .eleve-bulletins-page {
             --el-navy: #071426;
@@ -727,9 +544,7 @@
             --el-soft: #f3f6fb;
         }
 
-        /* =========================================================
-       THÈME ÉMERAUDE
-    ========================================================= */
+        /* THÈME ÉMERAUDE */
 
         html[data-app-theme="emerald"] .eleve-bulletins-page {
             --el-navy: #063d35;
@@ -751,9 +566,7 @@
             background: linear-gradient(135deg, #059669, #047857);
         }
 
-        /* =========================================================
-       THÈME CRÈME PRESTIGE
-    ========================================================= */
+        /* THÈME CRÈME PRESTIGE */
 
         html[data-app-theme="warm"] .eleve-bulletins-page {
             --el-navy: #493b2d;
@@ -775,9 +588,7 @@
             background: linear-gradient(135deg, #a8793f, #89602f);
         }
 
-        /* =========================================================
-       RESPONSIVE
-    ========================================================= */
+        /* RESPONSIVE */
 
         @media (max-width: 768px) {
             .eleve-bulletins-page {
@@ -852,5 +663,222 @@
                 padding: 42px 18px;
             }
         }
+
+        /* ACCESSIBILITÉ */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .eleve-bulletin-card,
+            .eleve-bulletin-thumbnail,
+            .eleve-bulletin-image-overlay,
+            .eleve-bulletin-consult-button {
+                transition: none !important;
+            }
+        }
     </style>
+
+
+    <div class="eleve-bulletins-page">
+
+        {{-- HERO --}}
+        <section class="eleve-bulletins-hero">
+            <div class="eleve-bulletins-decoration decoration-one"></div>
+            <div class="eleve-bulletins-decoration decoration-two"></div>
+
+            <div class="eleve-bulletins-hero-content">
+                <div>
+                    <div class="eleve-bulletins-eyebrow">
+                        <i class="bi bi-mortarboard-fill me-2"></i>
+                        ESPACE SCOLAIRE
+                    </div>
+
+                    <h1>
+                        <i class="bi bi-file-earmark-medical me-2"></i>
+                        Mes bulletins scolaires
+                    </h1>
+
+                    <p>
+                        Retrouvez et consultez les bulletins enregistrés dans votre dossier scolaire.
+                    </p>
+
+                    <div class="eleve-bulletins-hero-info">
+                        <i class="bi bi-folder2-open me-2"></i>
+                        {{ $bulletins->count() }} bulletin(s) enregistré(s)
+                    </div>
+                </div>
+
+                <div class="eleve-bulletins-hero-icon">
+                    <i class="bi bi-files"></i>
+                </div>
+            </div>
+        </section>
+
+        {{-- LISTE DES BULLETINS --}}
+        @if ($bulletins->isEmpty())
+            <section class="eleve-bulletins-empty-panel">
+                <div class="eleve-bulletins-empty-icon">
+                    <i class="bi bi-file-earmark-x"></i>
+                </div>
+
+                <h3>Aucun bulletin disponible</h3>
+
+                <p>
+                    Aucun bulletin scolaire n'a encore été enregistré dans votre dossier.
+                    Vos bulletins apparaîtront ici dès leur publication.
+                </p>
+            </section>
+        @else
+            <div class="eleve-bulletins-section-heading">
+                <div class="eleve-bulletins-section-title">
+                    <div class="eleve-bulletins-section-icon">
+                        <i class="bi bi-collection"></i>
+                    </div>
+
+                    <div>
+                        <h3>Mes documents scolaires</h3>
+                        <p>Consultez vos bulletins disponibles</p>
+                    </div>
+                </div>
+
+                <div class="eleve-bulletins-counter">
+                    {{ $bulletins->count() }} document(s)
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                @foreach ($bulletins as $bulletin)
+                    <div class="col-12 col-md-6 col-xl-4">
+
+                        <article class="eleve-bulletin-card">
+
+                            {{-- EN-TÊTE DE LA CARTE --}}
+                            <div class="eleve-bulletin-card-header">
+
+                                <div class="eleve-bulletin-card-reference">
+                                    <div class="eleve-bulletin-card-icon">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </div>
+
+                                    <div>
+                                        <span class="eleve-bulletin-card-label">
+                                            DOCUMENT SCOLAIRE
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <span class="eleve-bulletin-available">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Disponible
+                                </span>
+
+                            </div>
+
+                            {{-- PÉRIODES --}}
+                            <div class="eleve-bulletin-card-periods">
+
+                                <div class="eleve-bulletin-card-period-label">
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    Période(s)
+                                </div>
+
+                                <div class="eleve-bulletin-card-period-list">
+
+                                    @forelse($bulletin->periode_noms as $periodeNom)
+                                        <span class="eleve-bulletin-period-tag">
+                                            {{ $periodeNom }}
+                                        </span>
+
+                                    @empty
+
+                                        <span class="eleve-bulletin-period-empty">
+                                            Période non précisée
+                                        </span>
+                                    @endforelse
+
+                                </div>
+                            </div>
+
+                            {{-- APERÇU DU BULLETIN --}}
+                            <div class="eleve-bulletin-card-preview">
+
+                                @if ($bulletin->image_src)
+                                    <a href="{{ route('eleve.bulletins.show', $bulletin->id) }}"
+                                        class="eleve-bulletin-image-link"
+                                        aria-label="Consulter le bulletin numéro {{ $bulletin->id }}">
+
+                                        <img src="{{ $bulletin->image_src }}"
+                                            alt="Bulletin scolaire numéro {{ $bulletin->id }}"
+                                            class="eleve-bulletin-thumbnail" loading="lazy" decoding="async">
+
+                                        <div class="eleve-bulletin-image-overlay">
+                                            <span>
+                                                <i class="bi bi-eye me-2"></i>
+                                                Aperçu du bulletin
+                                            </span>
+                                        </div>
+
+                                    </a>
+                                @else
+                                    <div class="eleve-bulletin-image-unavailable">
+
+                                        <div>
+                                            <i class="bi bi-file-earmark-x"></i>
+                                        </div>
+
+                                        <strong>Image indisponible</strong>
+
+                                        <span>
+                                            L'aperçu de ce bulletin n'est pas disponible.
+                                        </span>
+
+                                    </div>
+                                @endif
+
+                            </div>
+
+                            {{-- ACTION --}}
+                            <div class="eleve-bulletin-card-footer">
+
+                                @if ($bulletin->image_src)
+                                    <a href="{{ route('eleve.bulletins.show', $bulletin->id) }}"
+                                        class="eleve-bulletin-consult-button">
+
+                                        <i class="bi bi-eye"></i>
+                                        Consulter le bulletin
+                                        <i class="bi bi-arrow-right ms-auto"></i>
+
+                                    </a>
+                                @else
+                                    <button type="button" class="eleve-bulletin-disabled-button" disabled>
+
+                                        <i class="bi bi-eye-slash"></i>
+                                        Bulletin indisponible
+
+                                    </button>
+                                @endif
+
+                                <div class="eleve-bulletin-created">
+
+                                    <i class="bi bi-clock-history me-1"></i>
+                                    Enregistré le :
+
+                                    <strong>
+                                        {{ $bulletin->created_at?->format('d/m/Y') ?? 'Date inconnue' }}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+                @endforeach
+
+            </div>
+        @endif
+
+    </div>
+
 @endsection
