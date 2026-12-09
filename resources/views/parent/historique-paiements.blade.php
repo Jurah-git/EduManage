@@ -15,7 +15,7 @@
         <div class="history-hero mb-4">
             <div class="history-hero-content">
                 <div class="history-icon">
-                    <i class="fas fa-receipt"></i>
+                    <i class="bi bi-receipt"></i>
                 </div>
 
                 <div>
@@ -26,7 +26,7 @@
             </div>
 
             <a href="{{ route('parent.dashboard') }}" class="history-back">
-                <i class="fas fa-arrow-left me-2"></i> Retour
+                <i class="bi bi-arrow-left me-2"></i> Retour
             </a>
         </div>
 
@@ -35,7 +35,7 @@
 
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="history-stat">
-                    <div class="stat-icon blue"><i class="fas fa-receipt"></i></div>
+                    <div class="stat-icon blue"><i class="bi bi-receipt"></i></div>
                     <div>
                         <span>Nombre de paiements</span>
                         <h3>{{ $paiements->count() }}</h3>
@@ -46,7 +46,7 @@
 
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="history-stat">
-                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
                     <div>
                         <span>Paiements validés</span>
                         <h3>{{ $paiementsValides->count() }}</h3>
@@ -57,7 +57,7 @@
 
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="history-stat">
-                    <div class="stat-icon emerald"><i class="fas fa-wallet"></i></div>
+                    <div class="stat-icon emerald"><i class="bi bi-wallet2"></i></div>
                     <div>
                         <span>Total validé</span>
                         <h3 class="stat-amount">
@@ -70,7 +70,7 @@
 
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="history-stat">
-                    <div class="stat-icon red"><i class="fas fa-ban"></i></div>
+                    <div class="stat-icon red"><i class="bi bi-slash-circle"></i></div>
                     <div>
                         <span>Total annulé</span>
                         <h3 class="stat-amount text-danger">
@@ -89,7 +89,7 @@
             <div class="history-card-header">
                 <div class="d-flex align-items-center gap-3">
                     <div class="history-header-icon">
-                        <i class="fas fa-history"></i>
+                        <i class="bi bi-clock-history"></i>
                     </div>
                     <div>
                         <h5>Détail de l'historique</h5>
@@ -117,13 +117,13 @@
 
                             <div class="child-identity">
                                 <div class="child-avatar">
-                                    <i class="fas fa-user-graduate"></i>
+                                    <i class="bi bi-mortarboard-fill"></i>
                                 </div>
 
                                 <div>
                                     <h6>{{ $eleve->nom }} {{ $eleve->prenom }}</h6>
                                     <span>
-                                        <i class="fas fa-school me-1"></i>
+                                        <i class="bi bi-building me-1"></i>
                                         {{ $eleve->classe->nom ?? 'Classe non renseignée' }}
                                     </span>
                                 </div>
@@ -131,7 +131,7 @@
 
                             <div class="child-payment-summary">
                                 <span class="child-count">
-                                    <i class="fas fa-receipt me-1"></i>
+                                    <i class="bi bi-receipt me-1"></i>
                                     {{ $paiementsEleve->count() }} paiement(s)
                                 </span>
 
@@ -149,7 +149,7 @@
                         @if ($paiementsEleve->isEmpty())
                             <div class="history-empty-child">
                                 <div class="empty-icon">
-                                    <i class="fas fa-receipt"></i>
+                                    <i class="bi bi-receipt"></i>
                                 </div>
                                 <div>
                                     <strong>Aucun paiement enregistré</strong>
@@ -183,7 +183,7 @@
 
                                                 <td>
                                                     <span class="payment-date">
-                                                        <i class="far fa-calendar-alt me-1"></i>
+                                                        <i class="bi bi-calendar3 me-1"></i>
                                                         {{ $paiement->date_paiement ? $paiement->date_paiement->format('d/m/Y H:i') : '—' }}
                                                     </span>
                                                 </td>
@@ -197,7 +197,7 @@
 
                                                 <td>
                                                     <span class="payment-mode">
-                                                        <i class="fas fa-wallet me-1"></i>
+                                                        <i class="bi bi-wallet2 me-1"></i>
                                                         {{ $paiement->mode_paiement ? ucfirst(str_replace('_', ' ', $paiement->mode_paiement)) : '—' }}
                                                     </span>
                                                 </td>
@@ -223,12 +223,12 @@
                                                 <td>
                                                     @if ($paiement->statut === 'valide')
                                                         <span class="payment-status validated">
-                                                            <i class="fas fa-check-circle"></i>
+                                                            <i class="bi bi-check-circle-fill"></i>
                                                             Validé
                                                         </span>
                                                     @else
                                                         <span class="payment-status cancelled">
-                                                            <i class="fas fa-times-circle"></i>
+                                                            <i class="bi bi-x-circle-fill"></i>
                                                             Annulé
                                                         </span>
                                                     @endif
@@ -252,7 +252,7 @@
 
                     <div class="history-empty">
                         <div class="empty-icon-large">
-                            <i class="fas fa-user-graduate"></i>
+                            <i class="bi bi-mortarboard-fill"></i>
                         </div>
                         <h5>Aucun enfant associé</h5>
                         <p>Aucun enfant n'est actuellement lié à votre compte parent.</p>
@@ -265,7 +265,7 @@
         {{-- INFORMATION --}}
         <div class="history-information mt-4">
             <div class="information-icon">
-                <i class="fas fa-info-circle"></i>
+                <i class="bi bi-info-circle-fill"></i>
             </div>
             <div>
                 <strong>Information importante</strong>
@@ -280,8 +280,8 @@
 
     <style>
         /* =====================================================
-       BASE
-    ===================================================== */
+               BASE
+            ===================================================== */
 
         .parent-historique-page {
             --h-bg: #f5f7fb;
@@ -600,9 +600,7 @@
             margin: 27px 0;
         }
 
-        /* =====================================================
-       TABLEAU : FONDS ET TEXTES EXPLICITEMENT CONTRÔLÉS
-    ===================================================== */
+        /* TABLEAU */
 
         .parent-historique-page .history-table-wrapper {
             width: 100%;
@@ -845,9 +843,7 @@
             line-height: 1.6;
         }
 
-        /* =====================================================
-       MODE SOMBRE : FORCER TOUS LES FONDS
-    ===================================================== */
+        /* MODE SOMBRE */
 
         html[data-app-theme="dark"] .parent-historique-page {
             --h-bg: #111c2d;
@@ -972,9 +968,7 @@
             color: #b3c8e3 !important;
         }
 
-        /* =====================================================
-       ULTRA PRO
-    ===================================================== */
+        /* ULTRA PRO */
 
         html[data-app-theme="ultra-pro"] .parent-historique-page {
             --h-bg: #111b2c;
@@ -1070,9 +1064,7 @@
             color: #c0cad8 !important;
         }
 
-        /* =====================================================
-       ÉMERAUDE
-    ===================================================== */
+        /* ÉMERAUDE */
 
         html[data-app-theme="emerald"] .parent-historique-page {
             --h-primary: #07856d;
@@ -1114,9 +1106,7 @@
             color: #477565;
         }
 
-        /* =====================================================
-       CRÈME PRESTIGE
-    ===================================================== */
+        /* CRÈME PRESTIGE */
 
         html[data-app-theme="warm"] .parent-historique-page {
             --h-bg: #f8f3e9;

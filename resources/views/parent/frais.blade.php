@@ -9,14 +9,14 @@
             <div>
                 <span class="frais-eyebrow">ESPACE PARENT</span>
                 <h2>
-                    <i class="fas fa-wallet"></i>
+                    <i class="bi bi-wallet-fill"></i>
                     Frais et écolages
                 </h2>
                 <p>Consultez la situation financière de vos enfants.</p>
             </div>
 
             <a href="{{ route('parent.dashboard') }}" class="frais-back">
-                <i class="fas fa-arrow-left"></i>
+                <i class="bi bi-arrow-left"></i>
                 Retour au tableau de bord
             </a>
         </div>
@@ -62,12 +62,12 @@
 
                             <div class="frais-eleve-meta">
                                 <span>
-                                    <i class="fas fa-id-card"></i>
+                                    <i class="bi bi-person-vcard"></i>
                                     {{ $eleve->matricule ?? 'Non renseigné' }}
                                 </span>
 
                                 <span>
-                                    <i class="fas fa-graduation-cap"></i>
+                                    <i class="bi bi-mortarboard-fill"></i>
                                     {{ $eleve->classe->nom ?? 'Classe non renseignée' }}
                                 </span>
                             </div>
@@ -75,7 +75,7 @@
                     </div>
 
                     <div class="frais-eleve-count">
-                        <i class="fas fa-file-invoice-dollar"></i>
+                        <i class="bi bi-receipt-cutoff"></i>
                         <div>
                             <strong>{{ $lignes->count() }}</strong>
                             <span>Frais enregistrés</span>
@@ -93,7 +93,7 @@
                             <div class="summary-top">
                                 <span>Total dû</span>
                                 <div class="summary-icon">
-                                    <i class="fas fa-file-invoice"></i>
+                                    <i class="bi bi-file-earmark-text"></i>
                                 </div>
                             </div>
 
@@ -109,7 +109,7 @@
                             <div class="summary-top">
                                 <span>Total payé</span>
                                 <div class="summary-icon">
-                                    <i class="fas fa-check-circle"></i>
+                                    <i class="bi bi-check-circle-fill"></i>
                                 </div>
                             </div>
 
@@ -125,7 +125,7 @@
                             <div class="summary-top">
                                 <span>Reste à payer</span>
                                 <div class="summary-icon">
-                                    <i class="fas fa-hourglass-half"></i>
+                                    <i class="bi bi-hourglass-split"></i>
                                 </div>
                             </div>
 
@@ -147,7 +147,7 @@
                     <div class="frais-progress-card">
                         <div class="progress-heading">
                             <div>
-                                <i class="fas fa-chart-pie"></i>
+                                <i class="bi bi-pie-chart-fill"></i>
                                 Progression des paiements
                             </div>
                             <strong>{{ number_format($progression, 1, ',', ' ') }} %</strong>
@@ -159,7 +159,7 @@
 
                         <div class="progress-footer">
                             <span>
-                                <i class="fas fa-check-circle"></i>
+                                <i class="bi bi-check-circle-fill"></i>
                                 {{ number_format($totalPaye, 0, ',', ' ') }} Ar réglés
                             </span>
 
@@ -173,7 +173,7 @@
                     <div class="frais-detail-heading">
                         <div class="frais-detail-title">
                             <div class="detail-icon">
-                                <i class="fas fa-list-alt"></i>
+                                <i class="bi bi-list-ul"></i>
                             </div>
 
                             <div>
@@ -184,7 +184,7 @@
 
                         @if ($nombreRetards > 0)
                             <span class="retard-count">
-                                <i class="fas fa-exclamation-circle"></i>
+                                <i class="bi bi-exclamation-circle-fill"></i>
                                 {{ $nombreRetards }} en retard
                             </span>
                         @endif
@@ -192,7 +192,7 @@
 
                     @if ($lignes->isEmpty())
                         <div class="frais-empty">
-                            <i class="fas fa-folder-open"></i>
+                            <i class="bi bi-folder2-open"></i>
                             <strong>Aucun frais enregistré</strong>
                             <p>Aucun frais n'est actuellement enregistré pour cet enfant.</p>
                         </div>
@@ -227,7 +227,7 @@
                                             <td>
                                                 <div class="frais-libelle">
                                                     <div class="libelle-icon">
-                                                        <i class="fas fa-receipt"></i>
+                                                        <i class="bi bi-receipt"></i>
                                                     </div>
 
                                                     <div>
@@ -244,7 +244,7 @@
 
                                             <td>
                                                 <span class="echeance-value">
-                                                    <i class="far fa-calendar-alt"></i>
+                                                    <i class="bi bi-calendar3"></i>
                                                     {{ $ligne->date_echeance ? $ligne->date_echeance->format('d/m/Y') : '—' }}
                                                 </span>
                                             </td>
@@ -268,22 +268,22 @@
 
                                                 @if ($ligne->statut_reel === 'paye')
                                                     <span class="frais-status status-paye">
-                                                        <i class="fas fa-check-circle"></i>
+                                                        <i class="bi bi-check-circle-fill"></i>
                                                         Payé
                                                     </span>
                                                 @elseif($enRetard)
                                                     <span class="frais-status status-retard">
-                                                        <i class="fas fa-exclamation-circle"></i>
+                                                        <i class="bi bi-exclamation-circle-fill"></i>
                                                         En retard
                                                     </span>
                                                 @elseif($ligne->statut_reel === 'partiel')
                                                     <span class="frais-status status-partiel">
-                                                        <i class="fas fa-adjust"></i>
+                                                        <i class="bi bi-circle-half"></i>
                                                         Partiel
                                                     </span>
                                                 @else
                                                     <span class="frais-status status-impaye">
-                                                        <i class="fas fa-clock"></i>
+                                                        <i class="bi bi-clock-fill"></i>
                                                         Impayé
                                                     </span>
                                                 @endif
@@ -333,7 +333,7 @@
 
             <div class="frais-no-child">
                 <div class="empty-icon">
-                    <i class="fas fa-user-graduate"></i>
+                    <i class="bi bi-mortarboard-fill"></i>
                 </div>
 
                 <h3>Aucun enfant associé</h3>
@@ -345,7 +345,7 @@
         {{-- INFORMATION --}}
         <div class="frais-information">
             <div class="information-icon">
-                <i class="fas fa-info-circle"></i>
+                <i class="bi bi-info-circle-fill"></i>
             </div>
 
             <div>
@@ -362,8 +362,8 @@
 
     <style>
         /* =========================================
-       PAGE FRAIS ET ÉCOLAGES
-    ========================================= */
+               PAGE FRAIS ET ÉCOLAGES
+            ========================================= */
 
         .parent-frais-page {
             --frais-primary: #2563eb;
@@ -1008,8 +1008,8 @@
         }
 
         /* =========================================
-       RESPONSIVE
-    ========================================= */
+               RESPONSIVE
+            ========================================= */
 
         @media (max-width: 750px) {
             .frais-summary-grid {
@@ -1078,8 +1078,8 @@
         }
 
         /* =========================================
-       THEME SOMBRE
-    ========================================= */
+               THEME SOMBRE
+            ========================================= */
 
         html[data-app-theme="dark"] .parent-frais-page {
             --frais-bg: #172338;
@@ -1160,8 +1160,8 @@
         }
 
         /* =========================================
-       THEME ULTRA PRO
-    ========================================= */
+               THEME ULTRA PRO
+            ========================================= */
 
         html[data-app-theme="ultra-pro"] .parent-frais-page {
             --frais-primary: #60a5fa;
@@ -1204,8 +1204,8 @@
         }
 
         /* =========================================
-       THEME ÉMERAUDE
-    ========================================= */
+               THEME ÉMERAUDE
+            ========================================= */
 
         html[data-app-theme="emerald"] .parent-frais-page {
             --frais-primary: #059669;
@@ -1226,8 +1226,8 @@
         }
 
         /* =========================================
-       THEME CRÈME PRESTIGE
-    ========================================= */
+               THEME CRÈME PRESTIGE
+            ========================================= */
 
         html[data-app-theme="warm"] .parent-frais-page {
             --frais-primary: #a87932;

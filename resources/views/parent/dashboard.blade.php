@@ -7,12 +7,12 @@
         <div class="dashboard-hero mb-4">
             <div class="hero-content">
                 <div class="hero-label">
-                    <i class="fas fa-graduation-cap me-2"></i>
+                    <i class="bi bi-mortarboard-fill me-2"></i>
                     ESPACE PERSONNEL
                 </div>
 
                 <h2 class="hero-title">
-                    <i class="fas fa-user-circle me-2"></i>
+                    <i class="bi bi-person-circle me-2"></i>
                     Espace Parent
                 </h2>
 
@@ -23,7 +23,7 @@
             </div>
 
             <div class="hero-decoration">
-                <i class="fas fa-school"></i>
+                <i class="bi bi-building"></i>
             </div>
         </div>
 
@@ -33,7 +33,7 @@
             <div class="col-md-4">
                 <div class="dashboard-stat stat-blue">
                     <div class="stat-icon">
-                        <i class="fas fa-user-graduate"></i>
+                        <i class="bi bi-mortarboard-fill"></i>
                     </div>
                     <div class="stat-content">
                         <span class="stat-label">Mes enfants</span>
@@ -46,7 +46,7 @@
             <div class="col-md-4">
                 <div class="dashboard-stat stat-green">
                     <div class="stat-icon">
-                        <i class="fas fa-user-check"></i>
+                        <i class="bi bi-person-check-fill"></i>
                     </div>
                     <div class="stat-content">
                         <span class="stat-label">Statut du compte</span>
@@ -59,7 +59,7 @@
             <div class="col-md-4">
                 <div class="dashboard-stat stat-gold">
                     <div class="stat-icon">
-                        <i class="fas fa-school"></i>
+                        <i class="bi bi-building"></i>
                     </div>
                     <div class="stat-content">
                         <span class="stat-label">Plateforme</span>
@@ -76,7 +76,7 @@
 
             <div class="panel-heading">
                 <div class="panel-heading-icon">
-                    <i class="fas fa-id-card"></i>
+                    <i class="bi bi-person-vcard"></i>
                 </div>
                 <div>
                     <h5>Mes informations</h5>
@@ -88,7 +88,7 @@
 
                 <div class="col-md-6">
                     <div class="info-item">
-                        <span class="info-icon"><i class="fas fa-user"></i></span>
+                        <span class="info-icon"><i class="bi bi-person"></i></span>
                         <div>
                             <small>Nom</small>
                             <strong>{{ $parent->nom }}</strong>
@@ -98,7 +98,7 @@
 
                 <div class="col-md-6">
                     <div class="info-item">
-                        <span class="info-icon"><i class="fas fa-user"></i></span>
+                        <span class="info-icon"><i class="bi bi-person"></i></span>
                         <div>
                             <small>Prénom</small>
                             <strong>{{ $parent->prenom }}</strong>
@@ -108,7 +108,7 @@
 
                 <div class="col-md-6">
                     <div class="info-item">
-                        <span class="info-icon"><i class="fas fa-phone"></i></span>
+                        <span class="info-icon"><i class="bi bi-telephone"></i></span>
                         <div>
                             <small>Téléphone</small>
                             <strong>{{ $parent->telephone ?? 'Non renseigné' }}</strong>
@@ -118,7 +118,7 @@
 
                 <div class="col-md-6">
                     <div class="info-item">
-                        <span class="info-icon"><i class="fas fa-envelope"></i></span>
+                        <span class="info-icon"><i class="bi bi-envelope"></i></span>
                         <div>
                             <small>Adresse email</small>
                             <strong>{{ $parent->email ?? 'Non renseigné' }}</strong>
@@ -134,7 +134,7 @@
             <div>
                 <span class="section-eyebrow">VOTRE ESPACE</span>
                 <h4>
-                    <i class="fas fa-th-large me-2"></i>
+                    <i class="bi bi-grid-fill me-2"></i>
                     Mes services scolaires
                 </h4>
                 <p>Accédez rapidement aux différents services de l'établissement.</p>
@@ -147,12 +147,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.enfants') }}" class="parent-service-card service-blue">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-users"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-people-fill"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Mes enfants</h6>
                     <p>Consulter les informations de mes enfants inscrits.</p>
-                    <span class="service-link">Consulter <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Consulter <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -160,12 +160,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.emploi-temps') }}" class="parent-service-card service-green">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-calendar-alt"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-calendar-week"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Emploi du temps</h6>
                     <p>Consulter les horaires et les matières de chaque enfant.</p>
-                    <span class="service-link">Consulter <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Consulter <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -173,12 +173,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.notes.index') }}" class="parent-service-card service-indigo">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-graduation-cap"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-mortarboard-fill"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Notes et bulletins</h6>
                     <p>Consulter les résultats scolaires et les bulletins de mes enfants.</p>
-                    <span class="service-link">Consulter <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Consulter <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -186,12 +186,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.frais') }}" class="parent-service-card service-green">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-wallet"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-wallet2"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Frais et écolages</h6>
                     <p>Consulter les frais scolaires, les montants payés et les soldes.</p>
-                    <span class="service-link">Consulter <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Consulter <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -199,12 +199,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.paiements.historique') }}" class="parent-service-card service-blue">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-receipt"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-receipt"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Historique des paiements</h6>
                     <p>Consulter les paiements et les reçus enregistrés pour vos enfants.</p>
-                    <span class="service-link">Consulter <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Consulter <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -212,12 +212,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.annonces.index') }}" class="parent-service-card service-gold">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-bullhorn"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-megaphone-fill"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Annonces et communications</h6>
                     <p>Lire les informations et annonces de l'établissement.</p>
-                    <span class="service-link">Consulter <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Consulter <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -225,12 +225,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.messagerie.index') }}" class="parent-service-card service-indigo">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-comments"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-chat-dots-fill"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Discussion avec l'administration</h6>
                     <p>Envoyer un message et consulter les réponses de l'établissement.</p>
-                    <span class="service-link">Ouvrir la discussion <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Ouvrir la discussion <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -238,12 +238,12 @@
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('parent.activites.index') }}" class="parent-service-card service-green">
                     <div class="service-top">
-                        <div class="service-icon"><i class="fas fa-running"></i></div>
-                        <span class="service-arrow"><i class="fas fa-arrow-up"></i></span>
+                        <div class="service-icon"><i class="bi bi-trophy-fill"></i></div>
+                        <span class="service-arrow"><i class="bi bi-arrow-up-right"></i></span>
                     </div>
                     <h6>Activités parascolaires</h6>
                     <p>Découvrir les activités proposées par l'école.</p>
-                    <span class="service-link">Consulter <i class="fas fa-arrow-right ms-1"></i></span>
+                    <span class="service-link">Consulter <i class="bi bi-arrow-right ms-1"></i></span>
                 </a>
             </div>
 
@@ -255,7 +255,7 @@
             <div class="children-heading">
                 <div class="panel-heading mb-0">
                     <div class="panel-heading-icon">
-                        <i class="fas fa-user-graduate"></i>
+                        <i class="bi bi-mortarboard-fill"></i>
                     </div>
                     <div>
                         <h5>Mes enfants inscrits</h5>
@@ -275,7 +275,7 @@
                     <div class="child-item">
 
                         <div class="child-avatar">
-                            <i class="fas fa-user-graduate"></i>
+                            <i class="bi bi-person-badge-fill"></i>
                         </div>
 
                         <div class="child-information">
@@ -283,24 +283,24 @@
 
                             <div class="child-details">
                                 <span>
-                                    <i class="fas fa-id-badge"></i>
+                                    <i class="bi bi-card-text"></i>
                                     {{ $eleve->matricule ?? 'Matricule non renseigné' }}
                                 </span>
 
                                 <span>
-                                    <i class="fas fa-school"></i>
+                                    <i class="bi bi-building"></i>
                                     {{ $eleve->classe->nom ?? 'Classe non renseignée' }}
                                 </span>
 
                                 <span>
-                                    <i class="fas fa-users"></i>
+                                    <i class="bi bi-people"></i>
                                     {{ $eleve->pivot->lien_parente ?? 'Lien non renseigné' }}
                                 </span>
                             </div>
                         </div>
 
                         <span class="child-status">
-                            <i class="fas fa-check-circle me-1"></i>
+                            <i class="bi bi-check-circle-fill me-1"></i>
                             Élève associé
                         </span>
 
@@ -310,7 +310,7 @@
 
                     <div class="empty-children">
                         <div class="empty-icon">
-                            <i class="fas fa-user-graduate"></i>
+                            <i class="bi bi-person-x-fill"></i>
                         </div>
                         <h6>Aucun enfant associé</h6>
                         <p>Aucun enfant n'est actuellement associé à votre compte.</p>
@@ -321,9 +321,9 @@
 
             <div class="children-footer">
                 <a href="{{ route('parent.enfants') }}" class="btn-children">
-                    <i class="fas fa-eye me-2"></i>
+                    <i class="bi bi-eye-fill me-2"></i>
                     Voir tous mes enfants
-                    <i class="fas fa-arrow-right ms-2"></i>
+                    <i class="bi bi-arrow-right ms-2"></i>
                 </a>
             </div>
 
@@ -331,7 +331,7 @@
 
         {{-- PIED DE PAGE --}}
         <div class="dashboard-security">
-            <i class="fas fa-shield-alt"></i>
+            <i class="bi bi-shield-lock-fill"></i>
             <span>Espace sécurisé — Consultation des informations scolaires uniquement.</span>
         </div>
 
@@ -339,8 +339,8 @@
 
     <style>
         /* =========================================================
-       DASHBOARD PARENT - EDUMANAGE PREMIUM
-    ========================================================= */
+               DASHBOARD PARENT - EDUMANAGE PREMIUM
+            ========================================================= */
 
         .parent-dashboard {
             --parent-primary: #2563eb;
@@ -356,8 +356,20 @@
             color: var(--parent-text);
         }
 
-        /* EN-TÊTE */
+        /* CORRECTION POLICE DES ICÔNES */
+        .parent-dashboard i.bi,
+        .parent-dashboard .bi::before {
+            font-family: "bootstrap-icons" !important;
+            font-style: normal !important;
+            font-weight: normal !important;
+        }
 
+        .parent-dashboard i.bi::before {
+            display: inline-block;
+            line-height: 1;
+        }
+
+        /* EN-TÊTE */
         .parent-dashboard .dashboard-hero {
             position: relative;
             overflow: hidden;
@@ -412,7 +424,6 @@
         }
 
         /* STATISTIQUES */
-
         .parent-dashboard .dashboard-stat {
             position: relative;
             display: flex;
@@ -491,7 +502,6 @@
         }
 
         /* PANNEAUX */
-
         .parent-dashboard .dashboard-panel {
             padding: 25px;
             background: var(--parent-surface);
@@ -534,7 +544,6 @@
         }
 
         /* INFORMATIONS */
-
         .parent-dashboard .info-item {
             display: flex;
             align-items: center;
@@ -574,7 +583,6 @@
         }
 
         /* TITRES DE SECTION */
-
         .parent-dashboard .section-heading {
             display: flex;
             justify-content: space-between;
@@ -606,7 +614,6 @@
         }
 
         /* CARTES SERVICES */
-
         .parent-dashboard .parent-service-card {
             display: flex;
             flex-direction: column;
@@ -723,7 +730,6 @@
         }
 
         /* ENFANTS */
-
         .parent-dashboard .children-panel {
             padding: 0;
             overflow: hidden;
@@ -845,7 +851,6 @@
         }
 
         /* AUCUN ENFANT */
-
         .parent-dashboard .empty-children {
             padding: 35px 15px;
             text-align: center;
@@ -876,7 +881,6 @@
         }
 
         /* SÉCURITÉ */
-
         .parent-dashboard .dashboard-security {
             display: flex;
             justify-content: center;
@@ -893,10 +897,7 @@
             font-size: 14px;
         }
 
-        /* =========================================================
-       THÈME SOMBRE
-    ========================================================= */
-
+        /* THÈME SOMBRE */
         html[data-app-theme="dark"] .parent-dashboard,
         html[data-app-theme="ultra-pro"] .parent-dashboard {
             --parent-text: #edf3ff;
@@ -927,10 +928,7 @@
             background: rgba(255, 255, 255, .08);
         }
 
-        /* =========================================================
-       THÈME ÉMERAUDE
-    ========================================================= */
-
+        /* THÈME ÉMERAUDE */
         html[data-app-theme="emerald"] .parent-dashboard {
             --parent-primary: #059669;
             --parent-primary-dark: #047857;
@@ -951,10 +949,7 @@
             background: linear-gradient(110deg, #059669, #047857);
         }
 
-        /* =========================================================
-       THÈME CRÈME PRESTIGE
-    ========================================================= */
-
+        /* THÈME CRÈME PRESTIGE */
         html[data-app-theme="warm"] .parent-dashboard {
             --parent-text: #493a2c;
             --parent-muted: #8c7b68;
@@ -978,7 +973,6 @@
         }
 
         /* RESPONSIVE */
-
         @media (max-width: 767px) {
             .parent-dashboard .dashboard-hero {
                 padding: 25px 21px;

@@ -2,6 +2,9 @@
 
 @section('content')
 
+    {{-- Chargement des icônes Font Awesome --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
     <div class="parent-notes-page">
 
         {{-- EN-TÊTE --}}
@@ -85,10 +88,7 @@
                 <p>Aucun élève n'est actuellement associé à votre compte parent.</p>
             </div>
         @else
-            {{-- =====================================
-             RÉSULTATS SCOLAIRES
-        ====================================== --}}
-
+            {{-- RÉSULTATS SCOLAIRES --}}
             <section class="notes-section">
 
                 <div class="section-heading">
@@ -202,10 +202,7 @@
 
             </section>
 
-            {{-- =====================================
-             BULLETINS SCOLAIRES
-        ====================================== --}}
-
+            {{-- BULLETINS SCOLAIRES --}}
             <section class="notes-section bulletins-section">
 
                 <div class="section-heading">
@@ -266,9 +263,7 @@
                                                 <span class="period-tag">
                                                     {{ $periodeNom }}
                                                 </span>
-
                                             @empty
-
                                                 <span class="period-not-defined">
                                                     Période non précisée
                                                 </span>
@@ -283,6 +278,7 @@
                                         @if ($bulletin->image_src)
                                             <a href="{{ $bulletin->image_src }}" target="_blank" rel="noopener noreferrer"
                                                 class="bulletin-image-link" title="Ouvrir le bulletin">
+
                                                 <img src="{{ $bulletin->image_src }}" alt="Bulletin scolaire"
                                                     class="bulletin-image" loading="lazy">
 
@@ -290,6 +286,7 @@
                                                     <i class="fas fa-search-plus"></i>
                                                     Agrandir le bulletin
                                                 </span>
+
                                             </a>
                                         @else
                                             <div class="bulletin-unavailable">
@@ -332,10 +329,6 @@
     </div>
 
     <style>
-        /* =========================================
-       PAGE NOTES ET BULLETINS
-    ========================================= */
-
         .parent-notes-page {
             --notes-primary: #2563eb;
             --notes-navy: #10213f;
@@ -345,14 +338,16 @@
             --notes-text: #1e293b;
             --notes-muted: #64748b;
             --notes-border: #e5eaf2;
-
             padding: 8px 4px 30px;
             color: var(--notes-text);
         }
 
-        /* EN-TÊTE */
+        .parent-notes-page i {
+            font-family: "Font Awesome 6 Free";
+            font-style: normal;
+        }
 
-        .notes-hero {
+        .parent-notes-page .notes-hero {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -405,8 +400,6 @@
             color: var(--notes-gold);
             font-size: 28px;
         }
-
-        /* SÉLECTION */
 
         .notes-selection-card {
             margin-bottom: 22px;
@@ -541,8 +534,6 @@
             white-space: nowrap;
         }
 
-        /* SECTIONS */
-
         .notes-section {
             margin-bottom: 22px;
             overflow: hidden;
@@ -609,8 +600,6 @@
             padding: 18px 20px;
         }
 
-        /* PÉRIODES */
-
         .periode-block+.periode-block {
             margin-top: 22px;
         }
@@ -647,8 +636,6 @@
             color: var(--notes-muted);
             font-size: 10px;
         }
-
-        /* TABLEAU NOTES */
 
         .notes-table-wrapper {
             overflow-x: auto;
@@ -764,8 +751,6 @@
             font-weight: 800;
             text-align: center;
         }
-
-        /* BULLETINS */
 
         .bulletins-grid {
             display: grid;
@@ -994,8 +979,6 @@
             filter: brightness(.92);
         }
 
-        /* ÉTATS VIDES */
-
         .notes-empty,
         .notes-empty-inline {
             padding: 35px 18px;
@@ -1048,10 +1031,6 @@
             color: var(--notes-text);
             font-size: 13px;
         }
-
-        /* =========================================
-       RESPONSIVE
-    ========================================= */
 
         @media (max-width: 800px) {
             .bulletins-grid {
@@ -1119,10 +1098,7 @@
             }
         }
 
-        /* =========================================
-       THEME SOMBRE
-    ========================================= */
-
+        /* THÈME SOMBRE */
         html[data-app-theme="dark"] .parent-notes-page {
             --notes-bg: #172338;
             --notes-card: #111c2e;
@@ -1160,10 +1136,7 @@
             color: #86efac;
         }
 
-        /* =========================================
-       THEME ULTRA PRO
-    ========================================= */
-
+        /* THÈME ULTRA PRO */
         html[data-app-theme="ultra-pro"] .parent-notes-page {
             --notes-primary: #60a5fa;
             --notes-bg: #17243a;
@@ -1187,10 +1160,7 @@
             color: #86efac;
         }
 
-        /* =========================================
-       THEME ÉMERAUDE
-    ========================================= */
-
+        /* THÈME ÉMERAUDE */
         html[data-app-theme="emerald"] .parent-notes-page {
             --notes-primary: #059669;
             --notes-navy: #064e3b;
@@ -1211,10 +1181,7 @@
             color: #047857;
         }
 
-        /* =========================================
-       THEME CRÈME PRESTIGE
-    ========================================= */
-
+        /* THÈME CRÈME PRESTIGE */
         html[data-app-theme="warm"] .parent-notes-page {
             --notes-primary: #a87932;
             --notes-navy: #594126;

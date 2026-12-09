@@ -2,14 +2,16 @@
 
 @section('content')
 
+    @php
+        $nombreDemandes = $demandes->count();
+    @endphp
+
     <style>
         .parent-demandes-page {
             --dem-primary: #2563eb;
-            --dem-primary-dark: #173f91;
-            --dem-gold: #e7b84b;
             --dem-text: #24324a;
             --dem-muted: #718096;
-            --dem-surface: #ffffff;
+            --dem-surface: #fff;
             --dem-soft: #f4f7fc;
             --dem-border: #e3eaf3;
             --dem-shadow: 0 10px 30px rgba(15, 35, 70, .07);
@@ -52,6 +54,7 @@
             color: #f8d77d;
             background: rgba(255, 255, 255, .13);
             font-size: 23px;
+            flex-shrink: 0;
         }
 
         .parent-demandes-page .dem-hero h2 {
@@ -64,6 +67,7 @@
         .parent-demandes-page .dem-hero p {
             color: rgba(255, 255, 255, .78);
             margin: 7px 0 0;
+            font-size: 13px;
         }
 
         .parent-demandes-page .dem-btn {
@@ -107,7 +111,9 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 8px 11px;
+            width: 100%;
+            padding: 9px 12px;
+            margin-top: 9px;
             border: 1px solid #fecaca;
             border-radius: 9px;
             background: #fff1f2;
@@ -116,6 +122,7 @@
             font-weight: 800;
             transition: .2s ease;
             white-space: nowrap;
+            cursor: pointer;
         }
 
         .parent-demandes-page .dem-btn-cancel:hover {
@@ -219,14 +226,15 @@
 
         .parent-demandes-page .dem-activity-icon {
             display: inline-flex;
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             align-items: center;
             justify-content: center;
             border-radius: 10px;
             background: rgba(37, 99, 235, .10);
             color: var(--dem-primary);
             flex-shrink: 0;
+            font-size: 16px;
         }
 
         .parent-demandes-page .dem-price {
@@ -271,11 +279,7 @@
         }
 
         .parent-demandes-page .dem-action-cell {
-            min-width: 145px;
-        }
-
-        .parent-demandes-page .dem-action-cell form {
-            margin-top: 9px;
+            min-width: 160px;
         }
 
         .parent-demandes-page .dem-empty {
@@ -395,7 +399,7 @@
                 padding: 16px;
             }
 
-            .parent-demandes-page .dem-btn {
+            .parent-demandes-page .dem-hero .dem-btn {
                 width: 100%;
             }
 
@@ -410,9 +414,10 @@
         {{-- EN-TÊTE --}}
         <div class="dem-hero">
             <div class="dem-hero-content d-flex flex-wrap justify-content-between align-items-center gap-4">
+
                 <div class="d-flex align-items-center gap-3">
                     <div class="dem-icon">
-                        <i class="fas fa-clipboard-list"></i>
+                        <i class="bi bi-clipboard-check-fill"></i>
                     </div>
 
                     <div>
@@ -425,16 +430,17 @@
                 </div>
 
                 <a href="{{ route('parent.activites.index') }}" class="dem-btn dem-btn-primary">
-                    <i class="fas fa-futbol"></i>
+                    <i class="bi bi-stars"></i>
                     Découvrir les activités
                 </a>
+
             </div>
         </div>
 
         {{-- MESSAGE DE SUCCÈS --}}
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show shadow-sm dem-alert">
-                <i class="fas fa-check-circle me-2"></i>
+                <i class="bi bi-check-circle-fill me-2"></i>
                 {{ session('success') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -443,7 +449,7 @@
         {{-- MESSAGE D'ERREUR --}}
         @if (session('error'))
             <div class="alert alert-danger alert-dismissible fade show shadow-sm dem-alert">
-                <i class="fas fa-exclamation-circle me-2"></i>
+                <i class="bi bi-exclamation-circle-fill me-2"></i>
                 {{ session('error') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -453,7 +459,7 @@
         @if ($errors->any())
             <div class="alert alert-danger shadow-sm dem-alert">
                 <div class="fw-bold mb-1">
-                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     Impossible d'effectuer cette opération.
                 </div>
 
@@ -470,12 +476,12 @@
 
             <div class="dem-card-header">
                 <h5>
-                    <i class="fas fa-list me-2"></i>
+                    <i class="bi bi-list-check me-2"></i>
                     Historique de mes demandes
                 </h5>
 
                 <span class="dem-count">
-                    {{ $demandes->count() }} demande(s)
+                    {{ $nombreDemandes }} demande(s)
                 </span>
             </div>
 
@@ -497,7 +503,30 @@
                             </thead>
 
                             <tbody>
+
                                 @foreach ($demandes as $demande)
+                                    @php
+                                        // Normalisation du statut pour éviter les différences
+                                        // de majuscules et les espaces accidentels.
+                                        $statut = strtolower(trim((string) $demande->statut));
+
+                                        $estEnAttente = in_array(
+                                            $statut,
+                                            ['en_attente', 'en attente', 'pending'],
+                                            true,
+                                        );
+
+                                        $estAcceptee = in_array($statut, ['acceptee', 'acceptée', 'accepted'], true);
+
+                                        $estRefusee = in_array($statut, ['refusee', 'refusée', 'refused'], true);
+
+                                        $estAnnulee = in_array(
+                                            $statut,
+                                            ['annulee', 'annulée', 'cancelled', 'canceled'],
+                                            true,
+                                        );
+                                    @endphp
+
                                     <tr>
 
                                         {{-- ENFANT --}}
@@ -511,13 +540,15 @@
                                         {{-- ACTIVITÉ --}}
                                         <td>
                                             <div class="dem-activity">
+
                                                 <span class="dem-activity-icon">
-                                                    <i class="fas fa-futbol"></i>
+                                                    <i class="bi bi-trophy-fill"></i>
                                                 </span>
 
                                                 <span>
                                                     {{ $demande->activite->nom ?? 'Activité indisponible' }}
                                                 </span>
+
                                             </div>
                                         </td>
 
@@ -528,13 +559,13 @@
 
                                         {{-- DATE --}}
                                         <td>
-                                            {{ $demande->date_demande?->format('d/m/Y') ?? '-' }}
+                                            {{ $demande->date_demande ? \Illuminate\Support\Carbon::parse($demande->date_demande)->format('d/m/Y') : '-' }}
                                         </td>
 
                                         {{-- TARIF --}}
                                         <td>
                                             <span class="dem-price">
-                                                {{ number_format((float) $demande->tarif_applique, 0, ',', ' ') }}
+                                                {{ number_format((float) ($demande->tarif_applique ?? 0), 0, ',', ' ') }}
                                                 Ar
                                             </span>
                                         </td>
@@ -542,41 +573,44 @@
                                         {{-- STATUT ET ACTION --}}
                                         <td class="dem-action-cell">
 
-                                            @if ($demande->statut === 'en_attente')
+                                            @if ($estEnAttente)
                                                 <span class="dem-status status-pending">
-                                                    <i class="fas fa-clock"></i>
+                                                    <i class="bi bi-clock-fill"></i>
                                                     En attente
                                                 </span>
 
+                                                {{-- BOUTON ANNULER --}}
                                                 <form method="POST"
                                                     action="{{ route('parent.activites.annuler', $demande->id) }}"
-                                                    onsubmit="return confirm('Voulez-vous vraiment annuler cette demande d’inscription ? Cette action est irréversible.');">
+                                                    onsubmit="return confirm('Voulez-vous vraiment annuler cette demande d’inscription ?');">
+
                                                     @csrf
                                                     @method('PATCH')
 
                                                     <button type="submit" class="dem-btn-cancel">
-                                                        <i class="fas fa-ban"></i>
+                                                        <i class="bi bi-x-circle-fill"></i>
                                                         Annuler ma demande
                                                     </button>
+
                                                 </form>
-                                            @elseif ($demande->statut === 'acceptee')
+                                            @elseif ($estAcceptee)
                                                 <span class="dem-status status-accepted">
-                                                    <i class="fas fa-check-circle"></i>
+                                                    <i class="bi bi-check-circle-fill"></i>
                                                     Acceptée
                                                 </span>
-                                            @elseif ($demande->statut === 'refusee')
+                                            @elseif ($estRefusee)
                                                 <span class="dem-status status-refused">
-                                                    <i class="fas fa-times-circle"></i>
+                                                    <i class="bi bi-x-circle-fill"></i>
                                                     Refusée
                                                 </span>
-                                            @elseif ($demande->statut === 'annulee')
+                                            @elseif ($estAnnulee)
                                                 <span class="dem-status status-cancelled">
-                                                    <i class="fas fa-ban"></i>
+                                                    <i class="bi bi-slash-circle-fill"></i>
                                                     Annulée
                                                 </span>
                                             @else
                                                 <span class="dem-status status-other">
-                                                    {{ $demande->statut }}
+                                                    {{ $demande->statut ?: 'Statut inconnu' }}
                                                 </span>
                                             @endif
 
@@ -584,6 +618,7 @@
 
                                     </tr>
                                 @endforeach
+
                             </tbody>
 
                         </table>
@@ -591,8 +626,9 @@
                 @else
                     {{-- AUCUNE DEMANDE --}}
                     <div class="dem-empty">
+
                         <div class="dem-empty-icon">
-                            <i class="fas fa-inbox"></i>
+                            <i class="bi bi-inbox-fill"></i>
                         </div>
 
                         <h5>Aucune demande pour le moment</h5>
@@ -604,9 +640,12 @@
 
                         <a href="{{ route('parent.activites.index') }}" class="dem-btn dem-btn-primary"
                             style="background:#2563eb;color:#fff;border-color:#2563eb;">
-                            <i class="fas fa-futbol"></i>
+
+                            <i class="bi bi-stars"></i>
                             Découvrir les activités
+
                         </a>
+
                     </div>
                 @endif
 
@@ -616,7 +655,7 @@
         {{-- RETOUR --}}
         <div class="dem-back">
             <a href="{{ route('parent.activites.index') }}" class="dem-btn dem-btn-outline">
-                <i class="fas fa-arrow-left"></i>
+                <i class="bi bi-arrow-left"></i>
                 Retour aux activités
             </a>
         </div>
