@@ -2827,15 +2827,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                                                    <li>
-                                                                                                                                                                                                        <button type="button"
-                                                                                                                                                                                                            class="dropdown-item"
-                                                                                                                                                                                                            data-theme="${theme.id}">
-                                                                                                                                                                                                            <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                                                            <span>${theme.label}</span>
-                                                                                                                                                                                                        </button>
-                                                                                                                                                                                                    </li>
-                                                                                                                                                                                                `).join('')}
+                                                                                                                                                                                                                <li>
+                                                                                                                                                                                                                    <button type="button"
+                                                                                                                                                                                                                        class="dropdown-item"
+                                                                                                                                                                                                                        data-theme="${theme.id}">
+                                                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                                                        <span>${theme.label}</span>
+                                                                                                                                                                                                                    </button>
+                                                                                                                                                                                                                </li>
+                                                                                                                                                                                                            `).join('')}
             </ul>
         `;
 
@@ -2859,6 +2859,85 @@
 
                 // Ajouter le bouton dans la barre supérieure
                 topbarRight.prepend(wrapper);
+
+
+                // ==========================================
+                // MENU NOTIFICATION PUSH - EDUMANAGE
+                // ==========================================
+
+                const pushWrapper = document.createElement('div');
+                pushWrapper.className = 'dropdown theme-dropdown';
+                pushWrapper.id = 'edumanage-push-dropdown';
+
+                pushWrapper.innerHTML = `
+    <button type="button"
+        class="theme-btn dropdown-toggle"
+        data-bs-toggle="dropdown"
+        aria-expanded="false">
+
+        <i class="bi bi-bell-fill"></i>
+        <span>Notification Push</span>
+
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end theme-menu">
+        <li>
+            <button type="button"
+                class="dropdown-item"
+                data-push-action="enable">
+                <i class="bi bi-bell-fill text-success"></i>
+                <span>Activer les notifications Push</span>
+            </button>
+        </li>
+
+        <li>
+            <button type="button"
+                class="dropdown-item"
+                data-push-action="disable">
+                <i class="bi bi-bell-slash-fill text-danger"></i>
+                <span>Désactiver les notifications Push</span>
+            </button>
+        </li>
+    </ul>
+`;
+
+                // Placer juste à côté d'Apparence
+                wrapper.after(pushWrapper);
+
+                // Gestion des actions
+                pushWrapper.querySelectorAll('[data-push-action]').forEach(item => {
+                    item.addEventListener('click', async function() {
+
+                        const action = this.dataset.pushAction;
+
+                        try {
+                            if (!window.EduManagePush) {
+                                alert('Le système de notifications Push est indisponible.');
+                                return;
+                            }
+
+                            if (action === 'enable') {
+                                await window.EduManagePush.enable();
+                            }
+
+                            if (action === 'disable') {
+                                await window.EduManagePush.disable();
+                            }
+
+                        } catch (error) {
+                            console.error('Erreur Notification Push :', error);
+                            alert(
+                                'Une erreur est survenue lors de la configuration des notifications.');
+                        }
+
+                        const toggle = pushWrapper.querySelector('.theme-btn');
+
+                        if (window.bootstrap && toggle) {
+                            bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+                        }
+                    });
+                });
+
 
                 // Restaurer le thème sauvegardé
                 applyTheme(getSavedTheme());
@@ -2887,8 +2966,8 @@
 
     <script>
         /* ==========================================
-                                                                                                                       SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                                                    ========================================== */
+                                                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                                                ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';
@@ -2981,10 +3060,28 @@
             'use strict';
 
             const installButton = document.getElementById('installPwaButton');
-            const manifestUrl = '/manifest.webmanifest';
+            const INSTALL_STATE_KEY = 'edumanage_pwa_installed_v2';
 
             let deferredPrompt = null;
             let installed = false;
+
+            function isStandalone() {
+                return (
+                    (window.matchMedia &&
+                        window.matchMedia('(display-mode: standalone)').matches) ||
+                    (window.matchMedia &&
+                        window.matchMedia('(display-mode: minimal-ui)').matches) ||
+                    window.navigator.standalone === true
+                );
+            }
+
+            function wasInstalled() {
+                try {
+                    return localStorage.getItem(INSTALL_STATE_KEY) === 'true';
+                } catch (error) {
+                    return false;
+                }
+            }
 
             function hideInstallButton() {
                 if (installButton) {
@@ -2996,57 +3093,32 @@
             function showInstallButton() {
                 if (installButton && !installed) {
                     installButton.hidden = false;
-                    installButton.style.display = '';
+                    installButton.style.display = 'inline-flex';
                 }
             }
 
-            async function isAppInstalled() {
-                // Application ouverte depuis son icône
-                if (
-                    window.matchMedia('(display-mode: standalone)').matches ||
-                    window.matchMedia('(display-mode: minimal-ui)').matches ||
-                    window.navigator.standalone === true
-                ) {
-                    return true;
+            function saveInstalledState() {
+                try {
+                    localStorage.setItem(INSTALL_STATE_KEY, 'true');
+                } catch (error) {
+                    console.warn('EduManage : stockage indisponible.');
                 }
-
-                // Application installée, mais site ouvert dans Edge
-                if (typeof navigator.getInstalledRelatedApps === 'function') {
-                    try {
-                        const apps = await navigator.getInstalledRelatedApps();
-
-                        const manifest = new URL(manifestUrl, location.origin).href;
-
-                        const expectedId = new URL('/', location.origin).href;
-
-                        return apps.some(app =>
-                            app.platform === 'webapp' &&
-                            (
-                                app.id === expectedId ||
-                                app.url === manifest
-                            )
-                        );
-                    } catch (error) {
-                        console.warn('EduManage : détection installation impossible.', error);
-                    }
-                }
-
-                return false;
             }
 
-            async function checkInstallation() {
-                installed = await isAppInstalled();
+            function checkInstallation() {
+                installed = isStandalone() || wasInstalled();
 
                 if (installed) {
                     hideInstallButton();
                 } else {
                     showInstallButton();
                 }
-
-                console.info('EduManage PWA :', installed ? 'Installée' : 'Non installée');
             }
 
-            // Enregistrement du Service Worker
+            // Affichage initial du bouton si EduManage n'est pas installe.
+            checkInstallation();
+
+            // Enregistrement du Service Worker.
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
                     navigator.serviceWorker.register('/sw.js', {
@@ -3057,15 +3129,9 @@
                 });
             }
 
-            // Vérification initiale
-            hideInstallButton();
-            checkInstallation();
-
-            // Détection de la possibilité d'installation
-            window.addEventListener('beforeinstallprompt', async function(event) {
+            // Le navigateur propose l'installation.
+            window.addEventListener('beforeinstallprompt', function(event) {
                 event.preventDefault();
-
-                await checkInstallation();
 
                 if (installed) {
                     return;
@@ -3075,7 +3141,7 @@
                 showInstallButton();
             });
 
-            // Installation après clic
+            // Clic sur le bouton Installer.
             if (installButton) {
                 installButton.addEventListener('click', async function() {
                     if (installed) {
@@ -3085,7 +3151,7 @@
 
                     if (!deferredPrompt) {
                         window.alert(
-                            'Pour installer EduManage, utilisez le menu de votre navigateur et choisissez Installer EduManage.'
+                            'Pour installer EduManage, ouvrez le menu de votre navigateur et choisissez Installer EduManage.'
                         );
                         return;
                     }
@@ -3097,29 +3163,29 @@
 
                     if (choice.outcome === 'accepted') {
                         installed = true;
+                        saveInstalledState();
                         hideInstallButton();
+                    } else {
+                        showInstallButton();
                     }
-
-                    console.info('EduManage installation :', choice.outcome);
                 });
             }
 
-            // Confirmation d'installation
+            // Confirmation de l'installation.
             window.addEventListener('appinstalled', function() {
                 installed = true;
                 deferredPrompt = null;
+                saveInstalledState();
                 hideInstallButton();
-
-                console.info('EduManage est installé.');
             });
 
-            // Surveillance du mode application
-            const displayMode = window.matchMedia('(display-mode: standalone)');
+            // Surveillance du mode application.
+            if (window.matchMedia) {
+                const displayMode = window.matchMedia('(display-mode: standalone)');
 
-            if (displayMode.addEventListener) {
-                displayMode.addEventListener('change', function() {
-                    checkInstallation();
-                });
+                if (displayMode.addEventListener) {
+                    displayMode.addEventListener('change', checkInstallation);
+                }
             }
         })();
     </script>
@@ -3331,6 +3397,39 @@
 
                     const data = await response.json();
 
+                    if (
+                        data.notifications &&
+                        Notification.permission === 'granted' &&
+                        navigator.serviceWorker
+                    ) {
+                        const registration = await navigator.serviceWorker.ready;
+
+                        const lastSeen = JSON.parse(
+                            sessionStorage.getItem('edumanage_push_seen') || '[]'
+                        );
+
+                        for (const notification of data.notifications) {
+                            if (!lastSeen.includes(notification.id)) {
+                                await registration.showNotification(notification.title, {
+                                    body: notification.body,
+                                    icon: '/pwa-icons/icon-192x192.png',
+                                    badge: '/pwa-icons/icon-192x192.png',
+                                    data: {
+                                        url: notification.url
+                                    },
+                                    tag: notification.id
+                                });
+
+                                lastSeen.push(notification.id);
+                            }
+                        }
+
+                        sessionStorage.setItem(
+                            'edumanage_push_seen',
+                            JSON.stringify(lastSeen.slice(-100))
+                        );
+                    }
+
                     if (data.total !== previous.total) {
                         await refreshNotificationPanel();
                     }
@@ -3365,7 +3464,118 @@
         })();
     </script>
 
+    <script>
+        (function() {
+            'use strict';
 
+            const VAPID_PUBLIC_KEY = @json(config('services.webpush.public_key'));
+            const STORE_URL = @json(route('push-subscriptions.store'));
+            const DELETE_URL = @json(route('push-subscriptions.destroy'));
+            const CSRF_TOKEN = @json(csrf_token());
+
+            function urlBase64ToUint8Array(base64String) {
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                const base64 = (base64String + padding)
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/');
+
+                const raw = window.atob(base64);
+                return Uint8Array.from(raw, char => char.charCodeAt(0));
+            }
+
+            async function getRegistration() {
+                if (!('serviceWorker' in navigator)) {
+                    throw new Error('Service Worker non supporté.');
+                }
+
+                return await navigator.serviceWorker.ready;
+            }
+
+            async function enablePush() {
+                if (!('PushManager' in window) || !('Notification' in window)) {
+                    alert('Les notifications Push ne sont pas supportées.');
+                    return;
+                }
+
+                if (!VAPID_PUBLIC_KEY) {
+                    alert('La clé publique VAPID est absente.');
+                    return;
+                }
+
+                const permission = await Notification.requestPermission();
+
+                if (permission !== 'granted') {
+                    alert('Autorisation des notifications refusée.');
+                    return;
+                }
+
+                const registration = await getRegistration();
+
+                let subscription = await registration.pushManager.getSubscription();
+
+                if (!subscription) {
+                    subscription = await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                    });
+                }
+
+                const response = await fetch(STORE_URL, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
+                    },
+                    body: JSON.stringify(subscription.toJSON())
+                });
+
+                if (!response.ok) {
+                    throw new Error('Impossible d’enregistrer l’abonnement.');
+                }
+
+                alert('Notifications Push activées avec succès !');
+            }
+
+            async function disablePush() {
+                const registration = await getRegistration();
+                const subscription = await registration.pushManager.getSubscription();
+
+                if (!subscription) {
+                    alert('Aucun abonnement Push actif.');
+                    return;
+                }
+
+                const response = await fetch(DELETE_URL, {
+                    method: 'DELETE',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
+                    },
+                    body: JSON.stringify({
+                        endpoint: subscription.endpoint
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Impossible de supprimer l’abonnement.');
+                }
+
+                await subscription.unsubscribe();
+
+                alert('Notifications Push désactivées.');
+            }
+
+            window.EduManagePush = {
+                enable: enablePush,
+                disable: disablePush
+            };
+
+        })();
+    </script>
 
 </body>
 

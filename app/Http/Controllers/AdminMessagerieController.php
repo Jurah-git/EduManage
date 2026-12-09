@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Services\WebPushService;
 use Illuminate\Http\Request;
 
 class AdminMessagerieController extends Controller
@@ -67,6 +68,7 @@ class AdminMessagerieController extends Controller
     public function repondre(Request $request, Conversation $conversation)
     {
         $this->verifierPermission('repondre');
+
         $request->validate([
             'contenu' => ['required', 'string', 'min:1', 'max:3000'],
         ]);
@@ -86,6 +88,20 @@ class AdminMessagerieController extends Controller
         ]);
 
         $conversation->update(['last_message_at' => now()]);
+
+        // Notification Push envoyée au parent
+        try {
+            app(WebPushService::class)->sendToUser(
+                (int) $parentUser->id,
+                'Réponse de l’administration — EduManage',
+                \Illuminate\Support\Str::limit($request->contenu, 120),
+                route('parent.messagerie.index')
+            );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning(
+                'Erreur notification Push parent : ' . $e->getMessage()
+            );
+        }
 
         return redirect()
             ->route('admin.messagerie.show', $conversation)

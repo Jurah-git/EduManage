@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Services\WebPushService;
 use Illuminate\Http\Request;
 
 class EspaceParentMessagerieController extends Controller
@@ -56,6 +57,8 @@ class EspaceParentMessagerieController extends Controller
         ]);
 
         $conversation->update(['last_message_at' => now()]);
+
+        
 
         return redirect()
             ->route('parent.messagerie.index')

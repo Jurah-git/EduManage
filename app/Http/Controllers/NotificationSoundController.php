@@ -1,68 +1,51 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Message;
-use App\Models\Annonce;
-use App\Models\InscriptionActivite;
 use Illuminate\Http\Request;
 
 class NotificationSoundController extends Controller
 {
     public function check(Request $request)
     {
-        $user = $request->user();
+        $user   = $request->user();
         $parent = $user->parentEleve;
 
-        $messageQuery = Message::query()
+        $query = Message::query()
+            ->with(['conversation', 'expediteur'])
             ->where('sender_id', '!=', $user->id)
             ->whereNull('read_at');
 
-        if ((int) $user->id !== 1 && $parent) {
-            $messageQuery->whereHas('conversation', function ($query) use ($parent) {
-                $query->where('parent_id', $parent->id);
-            });
-        } elseif ((int) $user->id !== 1) {
-            $messageQuery->whereRaw('1 = 0');
-        }
-
-        $messages = $messageQuery->count();
-
-        $announcements = 0;
-        $activities = 0;
-        $parentActivities = 0;
-
-        if ((int) $user->id !== 1 && $parent) {
-            $announcements = Annonce::query()
-                ->where('statut', 'publie')
-                ->whereIn('public_cible', ['tous', 'parents'])
-                ->whereNotNull('date_publication')
-                ->where('date_publication', '<=', now())
-                ->whereDoesntHave('lecturesParents', function ($query) use ($parent) {
-                    $query->where('parent_id', $parent->id)
-                        ->whereNotNull('read_at');
-                })
-                ->count();
-
-            $elevesIds = $parent->eleves()->pluck('eleves.id');
-
-            $parentActivities = InscriptionActivite::query()
-                ->whereIn('eleve_id', $elevesIds)
-                ->whereIn('statut', ['acceptee', 'refusee', 'annulee'])
-                ->where('notification_parent_vue', false)
-                ->count();
-        }
-
         if ((int) $user->id === 1) {
-            $activities = InscriptionActivite::query()
-                ->where('statut', 'en_attente')
-                ->where('notification_vue', false)
-                ->count();
+            // Messages envoyés par les parents
+            $query->whereHas('conversation');
+        } elseif ($parent) {
+            $query->whereHas('conversation', function ($q) use ($parent) {
+                $q->where('parent_id', $parent->id);
+            });
+        } else {
+            $query->whereRaw('1 = 0');
         }
+
+        $messages = $query->latest()->take(10)->get();
+
+        $notifications = $messages->map(function ($message) use ($user) {
+            $conversation = $message->conversation;
+
+            return [
+                'id'    => 'message-' . $message->id,
+                'title' => $message->expediteur?->name ?? 'Nouveau message',
+                'body'  => $message->contenu,
+                'url'   => (int) $user->id === 1
+                    ? route('admin.messagerie.show', $conversation->id)
+                    : route('parent.messagerie.index'),
+            ];
+        })->values();
 
         return response()->json([
-            'messages' => $messages,
-            'total' => $messages + $announcements + $activities + $parentActivities,
+            'messages'      => $messages->count(),
+            'total'         => $messages->count(),
+            'notifications' => $notifications,
         ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 }

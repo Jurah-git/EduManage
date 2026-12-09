@@ -952,4 +952,15 @@ Route::middleware(['auth'])
 Route::middleware('auth')->get(
     '/notifications/son/check',
     [\App\Http\Controllers\NotificationSoundController::class, 'check']
-)->name('notifications.sound.check');
+)->name('notifications.sound.check'); // NOTIFICATIONS PUSH (NAVIGATEUR / WINDOWS)
+Route::middleware('auth')->group(function () {
+    Route::post('/push-subscriptions', [
+        \App\Http\Controllers\PushSubscriptionController::class,
+        'store',
+    ])->name('push-subscriptions.store');
+
+    Route::delete('/push-subscriptions', [
+        \App\Http\Controllers\PushSubscriptionController::class,
+        'destroy',
+    ])->name('push-subscriptions.destroy');
+});

@@ -1,25 +1,23 @@
 <?php
-
 namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Permission\Traits\HasRoles;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles, SoftDeletes {
-        HasRoles::hasPermissionTo as protected hasPermissionToViaSpatie;
+        HasRoles::hasPermissionTo as hasPermissionToViaSpatie;
     }
-
     protected $fillable = [
         'name',
         'email',
@@ -42,9 +40,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'date_naissance' => 'date',
-            'statut' => 'boolean',
+            'password'          => 'hashed',
+            'date_naissance'    => 'date',
+            'statut'            => 'boolean',
         ];
     }
 
@@ -81,7 +79,7 @@ class User extends Authenticatable
             return true;
         }
 
-                try {
+        try {
             return $this->hasPermissionToViaSpatie($permission, $guardName);
         } catch (PermissionDoesNotExist $exception) {
             return false;
@@ -90,7 +88,7 @@ class User extends Authenticatable
 
     public function aPermission(string $permission): bool
     {
-        if (!$this->exists) {
+        if (! $this->exists) {
             return false;
         }
 
@@ -115,5 +113,10 @@ class User extends Authenticatable
     public function emprunts(): HasMany
     {
         return $this->hasMany(Emprunt::class, 'user_id');
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
     }
 }
