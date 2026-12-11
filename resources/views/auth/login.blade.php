@@ -559,7 +559,7 @@
 
 
                 <div class="logo-box">
-                    <img src="{{ asset('images/Logo.jpeg') }}" alt="Logo EduManage"
+                    <img src="{{ asset('images/Logo Edumanage_apprentissage.jpeg') }}" alt="Logo EduManage"
                         class="app-logo">
                 </div>
 
