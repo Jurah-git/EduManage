@@ -1925,6 +1925,75 @@
                 padding: 0;
             }
         }
+
+
+/* =====================================================
+   CORRECTION CONTRASTE TOPBAR SANS FOND PERSONNALISE
+===================================================== */
+
+/* Thèmes clairs : barre supérieure sans image */
+html:not([data-app-theme="dark"]) body:not(.has-school-background) .topbar:not(.has-school-background),
+html[data-app-theme="default"] .topbar:not(.has-school-background),
+html[data-app-theme="ultra-pro"] .topbar:not(.has-school-background),
+html[data-app-theme="emerald"] .topbar:not(.has-school-background),
+html[data-app-theme="warm"] .topbar:not(.has-school-background) {
+    background: #ffffff !important;
+    background-image: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .topbar-context-label,
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .topbar-context-text strong,
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .topbar-context-text small,
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .username {
+    color: #172b4d !important;
+}
+
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .topbar-context-icon {
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    box-shadow: none !important;
+}
+
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .theme-btn,
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .notification-bell {
+    color: #1e293b !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .theme-btn i {
+    color: #b7791f !important;
+}
+
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .user-box {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+}
+
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .logout-btn {
+    color: #b91c1c !important;
+    background: #fef2f2 !important;
+    border-color: #fecaca !important;
+}
+
+html:not([data-app-theme="dark"]) .topbar:not(.has-school-background) .logout-btn:hover {
+    color: #ffffff !important;
+    background: #c93646 !important;
+}
+
+/* Le mode sombre conserve son apparence */
+html[data-app-theme="dark"] .topbar:not(.has-school-background) {
+    background: linear-gradient(100deg, #0b1933, #142b4d) !important;
+}
+
+html[data-app-theme="dark"] .topbar:not(.has-school-background) .topbar-context-text strong,
+html[data-app-theme="dark"] .topbar:not(.has-school-background) .username {
+    color: #ffffff !important;
+}
+
     </style>
 
 </head>
