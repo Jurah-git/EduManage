@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -18,11 +17,17 @@ class Annonce extends Model
         'public_cible',
         'date_publication',
         'user_id',
+        'ecole_id',
     ];
 
     protected $casts = [
         'date_publication' => 'datetime',
     ];
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     public function auteur(): BelongsTo
     {

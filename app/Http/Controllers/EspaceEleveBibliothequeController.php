@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Livre;
@@ -8,9 +7,22 @@ use Illuminate\Support\Facades\Storage;
 
 class EspaceEleveBibliothequeController extends Controller
 {
+    /**
+     * Récupérer la fiche de l'élève connecté.
+     */
     private function eleveConnecte(Request $request)
     {
-        $eleve = $request->user()->eleve()->first();
+        $user = $request->user();
+
+        abort_if(
+            ! $user || ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        $eleve = $user->eleve()
+            ->where('ecole_id', $user->ecole_id)
+            ->first();
 
         abort_if(
             ! $eleve,
@@ -21,11 +33,35 @@ class EspaceEleveBibliothequeController extends Controller
         return $eleve;
     }
 
+    /**
+     * Vérifier qu'un livre appartient à l'établissement de l'élève.
+     */
+    private function verifierLivre(Livre $livre, $eleve): void
+    {
+        abort_unless(
+            (int) $livre->ecole_id === (int) $eleve->ecole_id,
+            404
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | CATALOGUE DE LA BIBLIOTHÈQUE
+    |--------------------------------------------------------------------------
+    */
+
     public function catalogue(Request $request)
     {
-        $this->eleveConnecte($request);
+        $eleve = $this->eleveConnecte($request);
 
-        $query = Livre::with('categorie')
+        $ecoleId = (int) $eleve->ecole_id;
+
+        $query = Livre::with([
+            'categorie' => function ($categorieQuery) use ($ecoleId) {
+                $categorieQuery->where('ecole_id', $ecoleId);
+            },
+        ])
+            ->where('ecole_id', $ecoleId)
             ->where('actif', true);
 
         if ($request->filled('recherche')) {
@@ -42,25 +78,37 @@ class EspaceEleveBibliothequeController extends Controller
             });
         }
 
-        foreach (['langue', 'matiere', 'niveau', 'type_ouvrage'] as $champ) {
+        foreach ([
+            'langue',
+            'matiere',
+            'niveau',
+            'type_ouvrage',
+        ] as $champ) {
             if ($request->filled($champ)) {
                 $query->where($champ, $request->input($champ));
             }
         }
 
-        $livres = $query->orderBy('titre')
+        $livres = $query
+            ->orderBy('titre')
             ->paginate(12)
             ->withQueryString();
 
         return view('espace-eleve.bibliotheque', compact('livres'));
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | OUVRIR LE LECTEUR PDF
+    |--------------------------------------------------------------------------
+    */
+
     public function lecteur(Request $request, Livre $livre)
     {
-        // Vérifier que le compte possède une fiche élève.
-        $this->eleveConnecte($request);
+        $eleve = $this->eleveConnecte($request);
 
-        // Vérifier que le livre est autorisé à la lecture.
+        $this->verifierLivre($livre, $eleve);
+
         abort_unless(
             $livre->actif &&
             $livre->lecture_en_ligne &&
@@ -68,7 +116,6 @@ class EspaceEleveBibliothequeController extends Controller
             404
         );
 
-        // Vérifier la présence du document dans le stockage privé.
         $disk = Storage::disk('local');
 
         abort_unless(
@@ -79,12 +126,19 @@ class EspaceEleveBibliothequeController extends Controller
 
         return view('espace-eleve.lecteur', compact('livre'));
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | AFFICHER LE PDF
+    |--------------------------------------------------------------------------
+    */
+
     public function lire(Request $request, Livre $livre)
     {
-        // Vérifier que le compte connecté possède une fiche élève.
-        $this->eleveConnecte($request);
+        $eleve = $this->eleveConnecte($request);
 
-        // Ne jamais révéler l'existence d'un document non autorisé.
+        $this->verifierLivre($livre, $eleve);
+
         abort_unless(
             $livre->actif &&
             $livre->lecture_en_ligne &&
@@ -94,7 +148,6 @@ class EspaceEleveBibliothequeController extends Controller
 
         $disk = Storage::disk('local');
 
-        // Le PDF doit réellement exister dans le stockage privé.
         abort_unless(
             $disk->exists($livre->fichier_pdf),
             404,
@@ -106,18 +159,32 @@ class EspaceEleveBibliothequeController extends Controller
         abort_unless(is_file($chemin), 404);
 
         return response()->file($chemin, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="document.pdf"',
+            'Content-Type'           => 'application/pdf',
+            'Content-Disposition'    => 'inline; filename="document.pdf"',
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
+            'Cache-Control'          => 'private, no-store, no-cache, must-revalidate',
         ]);
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MES EMPRUNTS
+    |--------------------------------------------------------------------------
+    */
+
     public function emprunts(Request $request)
     {
         $eleve = $this->eleveConnecte($request);
 
+        $ecoleId = (int) $eleve->ecole_id;
+
         $emprunts = $eleve->emprunts()
-            ->with('livre')
+            ->where('ecole_id', $ecoleId)
+            ->with([
+                'livre' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
             ->latest()
             ->paginate(12);
 

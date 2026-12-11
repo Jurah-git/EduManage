@@ -13,6 +13,7 @@ class AnnulationPaiement extends Model
         'user_id',
         'motif',
         'date_annulation',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -22,13 +23,16 @@ class AnnulationPaiement extends Model
         ];
     }
 
-    // Paiement concerné par l'annulation.
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function paiement(): BelongsTo
     {
         return $this->belongsTo(Paiement::class, 'paiement_id');
     }
 
-    // Utilisateur ayant effectué l'annulation.
     public function utilisateur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

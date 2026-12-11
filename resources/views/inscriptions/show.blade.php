@@ -5,14 +5,13 @@
 
         <style>
             /* =====================================================
-               1. VARIABLES GÉNÉRALES
-            ===================================================== */
+                   1. VARIABLES GÉNÉRALES
+                ===================================================== */
 
             .inscription-show-page {
                 --show-navy: #0b1933;
                 --show-blue: #245db5;
                 --show-gold: #f2cc70;
-
                 --show-text: #26364b;
                 --show-muted: #7b899b;
                 --show-border: #e5ebf3;
@@ -27,7 +26,6 @@
                 --show-accent: #245db5;
                 --show-accent-soft: #eaf1ff;
                 --show-accent-border: #dce7fa;
-
                 --show-shadow: 0 8px 28px rgba(20, 40, 75, .055);
 
                 color: var(--show-text);
@@ -39,9 +37,8 @@
             }
 
             /* =====================================================
-               2. BANDEAU PRINCIPAL
-               Même système que livres/index.blade.php
-            ===================================================== */
+                   2. BANDEAU PRINCIPAL
+                ===================================================== */
 
             .show-header {
                 position: relative;
@@ -52,13 +49,11 @@
                 padding: 32px 35px;
                 margin-bottom: 25px;
                 box-shadow: 0 12px 30px rgba(11, 25, 51, .17);
-
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 flex-wrap: wrap;
                 gap: 22px;
-
                 transition: background .25s ease, box-shadow .25s ease;
             }
 
@@ -162,8 +157,8 @@
             }
 
             /* =====================================================
-               3. CARTES
-            ===================================================== */
+                   3. CARTES
+                ===================================================== */
 
             .show-card {
                 background: var(--show-card);
@@ -221,8 +216,8 @@
             }
 
             /* =====================================================
-               4. PROFIL ÉLÈVE
-            ===================================================== */
+                   4. PROFIL ÉLÈVE
+                ===================================================== */
 
             .student-profile {
                 display: flex;
@@ -297,8 +292,8 @@
             }
 
             /* =====================================================
-               5. INFORMATIONS
-            ===================================================== */
+                   5. INFORMATIONS
+                ===================================================== */
 
             .info-item {
                 padding: 18px;
@@ -334,8 +329,8 @@
             }
 
             /* =====================================================
-               6. BADGES
-            ===================================================== */
+                   6. BADGES
+                ===================================================== */
 
             .status-badge,
             .type-badge {
@@ -372,87 +367,25 @@
             }
 
             /* =====================================================
-               7. FINANCES
-            ===================================================== */
+                   7. OBSERVATIONS ADMINISTRATIVES
+                ===================================================== */
 
-            .financial-box {
-                padding: 25px;
-                border-radius: 15px;
-                background: var(--show-accent-soft);
-                border: 1px solid var(--show-accent-border);
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                flex-wrap: wrap;
-                gap: 15px;
-                position: relative;
-                overflow: hidden;
-            }
-
-            .financial-box::after {
-                content: "";
-                position: absolute;
-                width: 160px;
-                height: 160px;
-                right: 70px;
-                top: -110px;
-                border-radius: 50%;
-                border: 1px solid var(--show-accent-border);
-                box-shadow: 0 0 0 25px rgba(100, 130, 180, .025);
-            }
-
-            .financial-label {
-                display: block;
-                color: var(--show-muted);
-                font-size: 11px;
-                font-weight: 800;
-                margin-bottom: 8px;
-                text-transform: uppercase;
-                letter-spacing: .6px;
-            }
-
-            .financial-box strong {
-                color: var(--show-accent);
-                font-size: 29px;
-                font-weight: 900;
-                letter-spacing: -.5px;
-            }
-
-            .financial-icon {
-                width: 57px;
-                height: 57px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: rgba(100, 130, 180, .1);
-                color: var(--show-accent);
-                border: 1px solid var(--show-accent-border);
-                border-radius: 16px;
-                font-size: 25px;
-                position: relative;
-                z-index: 1;
-            }
-
-            /* =====================================================
-               8. OBSERVATIONS
-            ===================================================== */
-
-            .observation-box {
+            .observations-content {
+                padding: 20px;
                 background: var(--show-soft);
                 border: 1px solid var(--show-border);
                 border-left: 4px solid var(--show-accent);
                 border-radius: 12px;
-                padding: 19px;
                 color: var(--show-text);
                 font-size: 13px;
                 line-height: 1.8;
-                white-space: pre-line;
+                white-space: pre-wrap;
                 overflow-wrap: anywhere;
             }
 
             /* =====================================================
-               9. BOUTONS
-            ===================================================== */
+                   8. BOUTONS
+                ===================================================== */
 
             .show-actions {
                 display: flex;
@@ -511,8 +444,8 @@
             }
 
             /* =====================================================
-               10. THÈME SOMBRE
-            ===================================================== */
+                   9. THÈME SOMBRE
+                ===================================================== */
 
             html[data-app-theme="dark"] .inscription-show-page {
                 --show-hero-bg: linear-gradient(115deg,
@@ -525,11 +458,9 @@
                 --show-muted: #9aaabe;
                 --show-border: #334155;
                 --show-soft: #263449;
-
                 --show-accent: #93c5fd;
                 --show-accent-soft: #263f5d;
                 --show-accent-border: #385575;
-
                 --show-shadow: 0 6px 22px rgba(0, 0, 0, .16);
             }
 
@@ -548,13 +479,9 @@
                 color: #fda4af;
             }
 
-            html[data-app-theme="dark"] .financial-icon {
-                background: rgba(147, 197, 253, .12);
-            }
-
             /* =====================================================
-               11. THÈME ULTRA PRO
-            ===================================================== */
+                   10. THÈME ULTRA PRO
+                ===================================================== */
 
             html[data-app-theme="ultra-pro"] .inscription-show-page {
                 --show-hero-bg: linear-gradient(115deg,
@@ -567,11 +494,9 @@
                 --show-muted: #9aaabe;
                 --show-border: #334155;
                 --show-soft: #263449;
-
                 --show-accent: #93c5fd;
                 --show-accent-soft: #263f5d;
                 --show-accent-border: #385575;
-
                 --show-shadow: 0 6px 22px rgba(0, 0, 0, .18);
             }
 
@@ -590,13 +515,9 @@
                 color: #fda4af;
             }
 
-            html[data-app-theme="ultra-pro"] .financial-icon {
-                background: rgba(147, 197, 253, .12);
-            }
-
             /* =====================================================
-               12. THÈME ÉMERAUDE
-            ===================================================== */
+                   11. THÈME ÉMERAUDE
+                ===================================================== */
 
             html[data-app-theme="emerald"] .inscription-show-page {
                 --show-hero-bg: linear-gradient(115deg,
@@ -614,20 +535,6 @@
                 color: #16865d;
             }
 
-            html[data-app-theme="emerald"] .financial-box {
-                background: linear-gradient(120deg, #e8f7ef, #f7fcf9);
-                border-color: #d0ecdc;
-            }
-
-            html[data-app-theme="emerald"] .financial-box strong,
-            html[data-app-theme="emerald"] .financial-icon {
-                color: #16865d;
-            }
-
-            html[data-app-theme="emerald"] .financial-icon {
-                background: rgba(22, 134, 93, .1);
-            }
-
             html[data-app-theme="emerald"] .show-btn-primary {
                 background: linear-gradient(120deg, #126c4c, #1b9b6b);
             }
@@ -637,8 +544,8 @@
             }
 
             /* =====================================================
-               13. THÈME CRÈME PRESTIGE
-            ===================================================== */
+                   12. THÈME CRÈME PRESTIGE
+                ===================================================== */
 
             html[data-app-theme="warm"] .inscription-show-page {
                 --show-hero-bg: linear-gradient(115deg,
@@ -656,20 +563,6 @@
                 color: #a85e2c;
             }
 
-            html[data-app-theme="warm"] .financial-box {
-                background: linear-gradient(120deg, #fff3e5, #fffaf4);
-                border-color: #f1dfc8;
-            }
-
-            html[data-app-theme="warm"] .financial-box strong,
-            html[data-app-theme="warm"] .financial-icon {
-                color: #a85e2c;
-            }
-
-            html[data-app-theme="warm"] .financial-icon {
-                background: rgba(182, 107, 55, .1);
-            }
-
             html[data-app-theme="warm"] .show-btn-primary {
                 background: linear-gradient(120deg, #9e582b, #c47b45);
             }
@@ -679,8 +572,8 @@
             }
 
             /* =====================================================
-               14. RESPONSIVE
-            ===================================================== */
+                   13. RESPONSIVE
+                ===================================================== */
 
             @media(max-width: 768px) {
                 .inscription-show-page {
@@ -702,10 +595,6 @@
 
                 .show-card-header {
                     padding: 16px 18px;
-                }
-
-                .financial-box strong {
-                    font-size: 24px;
                 }
             }
 
@@ -738,8 +627,8 @@
             }
 
             /* =====================================================
-               15. IMPRESSION
-            ===================================================== */
+                   14. IMPRESSION
+                ===================================================== */
 
             @media print {
                 @page {
@@ -776,8 +665,7 @@
 
                 .show-card-header h5,
                 .info-value,
-                .student-profile h4,
-                .observation-box {
+                .student-profile h4 {
                     color: #263445 !important;
                 }
 
@@ -789,22 +677,19 @@
 
                 .student-profile,
                 .info-item,
-                .observation-box {
+                .observations-content {
                     background: white !important;
                 }
 
-                .financial-box {
-                    print-color-adjust: exact;
-                    -webkit-print-color-adjust: exact;
+                .observations-content {
+                    color: #263445 !important;
                 }
             }
         </style>
 
         <div class="show-inscription">
 
-            {{-- =====================================================
-             EN-TÊTE
-        ====================================================== --}}
+            {{-- EN-TÊTE --}}
 
             <div class="show-header">
 
@@ -837,9 +722,7 @@
 
             </div>
 
-            {{-- =====================================================
-             IDENTITÉ DE L'ÉLÈVE
-        ====================================================== --}}
+            {{-- IDENTITÉ DE L'ÉLÈVE --}}
 
             <div class="show-card">
 
@@ -859,8 +742,7 @@
                     <div class="student-profile">
 
                         @if ($inscription->eleve && $inscription->eleve->photo)
-                            <img src="{{ $inscription->eleve->photo_url }}" class="student-photo"
-                                alt="Photo de l'élève">
+                            <img src="{{ $inscription->eleve->photo_url }}" class="student-photo" alt="Photo de l'élève">
                         @else
                             <div class="student-initial">
                                 {{ strtoupper(substr($inscription->eleve->prenom ?? 'E', 0, 1)) }}
@@ -928,9 +810,7 @@
                 </div>
             </div>
 
-            {{-- =====================================================
-             INFORMATIONS DE L'INSCRIPTION
-        ====================================================== --}}
+            {{-- INFORMATIONS DE L'INSCRIPTION --}}
 
             <div class="show-card">
 
@@ -1035,76 +915,30 @@
                 </div>
             </div>
 
-            {{-- =====================================================
-             INFORMATIONS FINANCIÈRES
-        ====================================================== --}}
+            {{-- OBSERVATIONS ADMINISTRATIVES --}}
 
-            <div class="show-card">
+            @if (filled($inscription->observations))
+                <div class="show-card">
 
-                <div class="show-card-header">
-                    <div class="show-section-icon">
-                        <i class="bi bi-wallet2"></i>
-                    </div>
-
-                    <div>
-                        <h5>Informations financières</h5>
-                        <p>Montant des frais d'inscription enregistrés.</p>
-                    </div>
-                </div>
-
-                <div class="show-card-body">
-
-                    <div class="financial-box">
+                    <div class="show-card-header">
+                        <div class="show-section-icon">
+                            <i class="bi bi-chat-left-text"></i>
+                        </div>
 
                         <div>
-                            <span class="financial-label">
-                                Frais d'inscription
-                            </span>
-
-                            <strong>
-                                {{ number_format((float) $inscription->frais_inscription, 2, ',', ' ') }}
-                                Ar
-                            </strong>
+                            <h5>Observations administratives</h5>
+                            <p>Remarques et informations complémentaires concernant ce dossier.</p>
                         </div>
+                    </div>
 
-                        <div class="financial-icon">
-                            <i class="bi bi-cash-stack"></i>
-                        </div>
-
+                    <div class="show-card-body">
+                        <div class="observations-content">{{ $inscription->observations }}</div>
                     </div>
 
                 </div>
-            </div>
+            @endif
 
-            {{-- =====================================================
-             OBSERVATIONS
-        ====================================================== --}}
-
-            <div class="show-card">
-
-                <div class="show-card-header">
-                    <div class="show-section-icon">
-                        <i class="bi bi-chat-left-text"></i>
-                    </div>
-
-                    <div>
-                        <h5>Observations</h5>
-                        <p>Informations complémentaires relatives à ce dossier.</p>
-                    </div>
-                </div>
-
-                <div class="show-card-body">
-
-                    <div class="observation-box">
-                        {{ $inscription->observations ?: 'Aucune observation enregistrée pour cette inscription.' }}
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- =====================================================
-             ACTIONS
-        ====================================================== --}}
+            {{-- ACTIONS --}}
 
             <div class="show-actions">
 

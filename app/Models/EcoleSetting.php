@@ -2,10 +2,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EcoleSetting extends Model
 {
     protected $fillable = [
+        'ecole_id',
         'nom_ecole',
         'logo',
         'image_fond_contenu',
@@ -18,6 +20,14 @@ class EcoleSetting extends Model
     protected $casts = [
         'pointage_config' => 'array',
     ];
+
+    /**
+     * Établissement auquel appartiennent ces paramètres.
+     */
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     /**
      * URL d'affichage du logo de l'école.

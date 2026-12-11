@@ -22,7 +22,13 @@ class ParentEleve extends Model
         'profession',
         'adresse',
         'user_id',
+        'ecole_id',
     ];
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     public function user(): BelongsTo
     {
@@ -44,6 +50,7 @@ class ParentEleve extends Model
             ])
             ->withTimestamps();
     }
+
     public function conversation(): HasOne
     {
         return $this->hasOne(Conversation::class, 'parent_id');

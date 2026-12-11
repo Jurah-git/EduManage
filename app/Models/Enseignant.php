@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Enseignant extends Model
 {
@@ -19,6 +20,7 @@ class Enseignant extends Model
         'date_recrutement',
         'statut',
         'photo',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -29,10 +31,11 @@ class Enseignant extends Model
         ];
     }
 
-    /**
-     * URL d'affichage de la photo de l'enseignant.
-     * Compatible avec B2 et les anciennes photos locales.
-     */
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function getPhotoUrlAttribute(): ?string
     {
         return app(\App\Services\ImageStorageService::class)
@@ -43,8 +46,8 @@ class Enseignant extends Model
     {
         static::created(function (Enseignant $enseignant) {
             if (empty($enseignant->matricule)) {
-                $enseignant->matricule = 'ENS-'
-                . str_pad((string) $enseignant->id, 4, '0', STR_PAD_LEFT);
+                $enseignant->matricule = 'ENS-' .
+                str_pad((string) $enseignant->id, 4, '0', STR_PAD_LEFT);
 
                 $enseignant->saveQuietly();
             }

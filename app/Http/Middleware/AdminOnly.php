@@ -11,9 +11,11 @@ class AdminOnly
     {
         $user = $request->user();
 
-        if (! $user || (int) $user->id !== 1) {
-            abort(403, 'Accès réservé à l’administrateur.');
-        }
+        abort_unless(
+            $user && $user->ecole_id && $user->hasRole('Administrateur'),
+            403,
+            'Accès réservé à l’administrateur de cet établissement.'
+        );
 
         return $next($request);
     }

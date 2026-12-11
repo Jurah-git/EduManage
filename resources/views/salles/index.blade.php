@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container-fluid py-4">
+    @include('salles._theme')
+    <div class="container-fluid py-4 salles-page">
 
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show">

@@ -1,32 +1,109 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Services\WebPushService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class EspaceParentMessagerieController extends Controller
 {
+    /**
+     * Récupérer le parent connecté dans son établissement.
+     */
+    private function parentConnecte(Request $request)
+    {
+        $user = $request->user();
+
+        abort_if(
+            ! $user || ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        $parent = $user->parentEleve()
+            ->where('ecole_id', $user->ecole_id)
+            ->first();
+
+        abort_unless(
+            $parent,
+            403,
+            'Accès réservé aux parents.'
+        );
+
+        return $parent;
+    }
+
+    /**
+     * Récupérer ou créer la conversation du parent
+     * dans son établissement.
+     */
+    private function obtenirConversation($parent): Conversation
+    {
+        return Conversation::firstOrCreate(
+            [
+                'ecole_id' => $parent->ecole_id,
+                'parent_id' => $parent->id,
+            ]
+        );
+    }
+
+    /**
+     * Vérifier qu'un message et sa conversation
+     * appartiennent au parent et à son établissement.
+     */
+    private function verifierAccesMessage(
+        Request $request,
+        Message $message
+    ): Conversation {
+        $parent = $this->parentConnecte($request);
+
+        $conversation = Conversation::where('ecole_id', $parent->ecole_id)
+            ->where('parent_id', $parent->id)
+            ->whereKey($message->conversation_id)
+            ->first();
+
+        abort_unless($conversation, 404);
+
+        abort_unless(
+            (int) $message->ecole_id === (int) $parent->ecole_id,
+            404
+        );
+
+        return $conversation;
+    }
+
+    /**
+     * Afficher la messagerie du parent.
+     */
     public function index(Request $request)
     {
-        $parent = $request->user()->parentEleve;
+        $parent = $this->parentConnecte($request);
 
-        abort_unless($parent, 403, 'Accès réservé aux parents.');
+        $user = $request->user();
 
-        $conversation = Conversation::firstOrCreate([
-            'parent_id' => $parent->id,
-        ]);
+        $conversation = $this->obtenirConversation($parent);
 
-        $conversation->messages()
-            ->where('sender_id', '!=', $request->user()->id)
+        // Marquer comme lus uniquement les messages
+        // reçus dans cette conversation et cet établissement.
+        Message::where('ecole_id', $parent->ecole_id)
+            ->where('conversation_id', $conversation->id)
+            ->where('sender_id', '!=', $user->id)
             ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+            ->update([
+                'read_at' => now(),
+            ]);
 
-        $messages = $conversation->messages()
-            ->with('expediteur')
-            ->whereDoesntHave('masquages', function ($query) use ($request) {
-                $query->where('user_id', $request->user()->id);
+        $messages = Message::with([
+                'expediteur' => function ($query) use ($parent) {
+                    $query->where('ecole_id', $parent->ecole_id);
+                },
+            ])
+            ->where('ecole_id', $parent->ecole_id)
+            ->where('conversation_id', $conversation->id)
+            ->whereDoesntHave('masquages', function ($query) use ($user) {
+                $query->where('user_id', $user->id);
             })
             ->orderBy('created_at')
             ->get();
@@ -37,53 +114,51 @@ class EspaceParentMessagerieController extends Controller
         ));
     }
 
+    /**
+     * Envoyer un message à l'administration.
+     */
     public function envoyer(Request $request)
     {
-        $request->validate([
-            'contenu' => ['required', 'string', 'min:1', 'max:3000'],
+        $validated = $request->validate([
+            'contenu' => [
+                'required',
+                'string',
+                'min:1',
+                'max:3000',
+            ],
         ]);
 
-        $parent = $request->user()->parentEleve;
+        $parent = $this->parentConnecte($request);
 
-        abort_unless($parent, 403, 'Accès réservé aux parents.');
+        $user = $request->user();
 
-        $conversation = Conversation::firstOrCreate([
-            'parent_id' => $parent->id,
-        ]);
+        DB::transaction(function () use (
+            $parent,
+            $user,
+            $validated
+        ) {
+            $conversation = Conversation::firstOrCreate(
+                [
+                    'ecole_id' => $parent->ecole_id,
+                    'parent_id' => $parent->id,
+                ]
+            );
 
-        $conversation->messages()->create([
-            'sender_id' => $request->user()->id,
-            'contenu'   => $request->contenu,
-        ]);
+            Message::create([
+                'ecole_id' => $parent->ecole_id,
+                'conversation_id' => $conversation->id,
+                'sender_id' => $user->id,
+                'contenu' => $validated['contenu'],
+            ]);
 
-        $conversation->update(['last_message_at' => now()]);
-
-        
+            $conversation->update([
+                'last_message_at' => now(),
+            ]);
+        });
 
         return redirect()
             ->route('parent.messagerie.index')
             ->with('success', 'Votre message a été envoyé.');
-    }
-
-    /**
-     * Vérifier que le message appartient bien à la conversation du parent.
-     */
-    private function verifierAccesMessage(
-        Request $request,
-        Message $message
-    ): Conversation {
-        $parent = $request->user()->parentEleve;
-
-        abort_unless($parent, 403, 'Accès réservé aux parents.');
-
-        $conversation = $message->conversation;
-
-        abort_unless(
-            $conversation && (int) $conversation->parent_id === (int) $parent->id,
-            404
-        );
-
-        return $conversation;
     }
 
     /**
@@ -100,14 +175,22 @@ class EspaceParentMessagerieController extends Controller
         );
 
         $validated = $request->validate([
-            'contenu' => ['required', 'string', 'min:1', 'max:3000'],
+            'contenu' => [
+                'required',
+                'string',
+                'min:1',
+                'max:3000',
+            ],
         ]);
 
         $message->update([
             'contenu' => $validated['contenu'],
         ]);
 
-        return back()->with('success', 'Message modifié avec succès.');
+        return back()->with(
+            'success',
+            'Message modifié avec succès.'
+        );
     }
 
     /**
@@ -121,15 +204,23 @@ class EspaceParentMessagerieController extends Controller
             'user_id' => $request->user()->id,
         ]);
 
-        return back()->with('success', 'Message masqué dans votre espace.');
+        return back()->with(
+            'success',
+            'Message masqué dans votre espace.'
+        );
     }
 
     /**
      * Supprimer définitivement le message pour les deux utilisateurs.
      */
-    public function supprimerPourTous(Request $request, Message $message)
-    {
-        $conversation = $this->verifierAccesMessage($request, $message);
+    public function supprimerPourTous(
+        Request $request,
+        Message $message
+    ) {
+        $conversation = $this->verifierAccesMessage(
+            $request,
+            $message
+        );
 
         abort_unless(
             (int) $message->sender_id === (int) $request->user()->id,
@@ -137,14 +228,26 @@ class EspaceParentMessagerieController extends Controller
             'Seul l’expéditeur peut supprimer ce message pour tout le monde.'
         );
 
-        $message->delete();
+        DB::transaction(function () use ($message, $conversation) {
+            // Supprimer le message.
+            $message->delete();
 
-        $conversation->update([
-            'last_message_at' => $conversation->messages()
-                ->latest('created_at')
-                ->value('created_at'),
-        ]);
+            // Recalculer la date du dernier message
+            // dans la conversation du même établissement.
+            $conversation->update([
+                'last_message_at' => Message::where(
+                    'ecole_id',
+                    $conversation->ecole_id
+                )
+                    ->where('conversation_id', $conversation->id)
+                    ->latest('created_at')
+                    ->value('created_at'),
+            ]);
+        });
 
-        return back()->with('success', 'Message supprimé pour tout le monde.');
+        return back()->with(
+            'success',
+            'Message supprimé pour tout le monde.'
+        );
     }
 }

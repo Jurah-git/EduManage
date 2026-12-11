@@ -8,6 +8,22 @@ use Illuminate\Support\Facades\Auth;
 class AnnonceController extends Controller
 {
     /**
+     * Récupérer l'établissement de l'utilisateur connecté.
+     */
+    private function ecoleId(): int
+    {
+        $ecoleId = Auth::user()?->ecole_id;
+
+        abort_unless(
+            $ecoleId,
+            403,
+            "Aucun établissement n'est associé à votre compte."
+        );
+
+        return (int) $ecoleId;
+    }
+
+    /**
      * Vérifier la permission de l'utilisateur.
      */
     private function verifierPermission(string $permission): void
@@ -20,13 +36,25 @@ class AnnonceController extends Controller
     }
 
     /**
-     * Liste des annonces.
+     * Vérifier qu'une annonce appartient à l'établissement connecté.
+     */
+    private function verifierAnnonce(Annonce $annonce): void
+    {
+        abort_unless(
+            (int) $annonce->ecole_id === $this->ecoleId(),
+            404
+        );
+    }
+
+    /**
+     * Liste des annonces de l'établissement.
      */
     public function index()
     {
         $this->verifierPermission('annonces.voir');
 
-        $annonces = Annonce::with('auteur')
+        $annonces = Annonce::where('ecole_id', $this->ecoleId())
+            ->with('auteur')
             ->orderByDesc('created_at')
             ->paginate(10);
 
@@ -40,6 +68,8 @@ class AnnonceController extends Controller
     {
         $this->verifierPermission('annonces.creer');
 
+        $this->ecoleId();
+
         return view('annonces.create');
     }
 
@@ -49,6 +79,8 @@ class AnnonceController extends Controller
     public function store(Request $request)
     {
         $this->verifierPermission('annonces.creer');
+
+        $ecoleId = $this->ecoleId();
 
         $validated = $request->validate([
             'titre'            => ['required', 'string', 'max:255'],
@@ -62,7 +94,8 @@ class AnnonceController extends Controller
             'date_publication' => ['nullable', 'date'],
         ]);
 
-        $validated['user_id'] = Auth::id();
+        $validated['user_id']  = Auth::id();
+        $validated['ecole_id'] = $ecoleId;
 
         if ($validated['statut'] === 'publie') {
             $validated['date_publication'] =
@@ -85,6 +118,8 @@ class AnnonceController extends Controller
     {
         $this->verifierPermission('annonces.modifier');
 
+        $this->verifierAnnonce($annonce);
+
         return view('annonces.edit', compact('annonce'));
     }
 
@@ -94,6 +129,8 @@ class AnnonceController extends Controller
     public function update(Request $request, Annonce $annonce)
     {
         $this->verifierPermission('annonces.modifier');
+
+        $this->verifierAnnonce($annonce);
 
         $validated = $request->validate([
             'titre'            => ['required', 'string', 'max:255'],
@@ -128,6 +165,8 @@ class AnnonceController extends Controller
     {
         $this->verifierPermission('annonces.modifier');
 
+        $this->verifierAnnonce($annonce);
+
         $annonce->update([
             'statut'           => 'publie',
             'date_publication' => now(),
@@ -146,6 +185,8 @@ class AnnonceController extends Controller
     {
         $this->verifierPermission('annonces.modifier');
 
+        $this->verifierAnnonce($annonce);
+
         $annonce->update([
             'statut'           => 'brouillon',
             'date_publication' => null,
@@ -163,6 +204,8 @@ class AnnonceController extends Controller
     public function destroy(Annonce $annonce)
     {
         $this->verifierPermission('annonces.supprimer');
+
+        $this->verifierAnnonce($annonce);
 
         $annonce->delete();
 

@@ -1,8 +1,8 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AnneeScolaire extends Model
@@ -12,6 +12,7 @@ class AnneeScolaire extends Model
         'date_debut',
         'date_fin',
         'active',
+        'ecole_id',
     ];
 
     protected $casts = [
@@ -20,11 +21,10 @@ class AnneeScolaire extends Model
         'active'     => 'boolean',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELATION AVEC LES INSCRIPTIONS SCOLAIRES
-    |--------------------------------------------------------------------------
-    */
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     public function inscriptions(): HasMany
     {
@@ -33,12 +33,6 @@ class AnneeScolaire extends Model
             'annee_scolaire_id'
         );
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | RELATION AVEC LES INSCRIPTIONS AUX ACTIVITÉS
-    |--------------------------------------------------------------------------
-    */
 
     public function inscriptionsActivites(): HasMany
     {

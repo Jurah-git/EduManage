@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\CategorieLivre;
@@ -11,7 +12,25 @@ use Illuminate\Validation\ValidationException;
 
 class LivreController extends Controller
 {
+    /**
+     * Récupérer l'établissement de l'utilisateur connecté.
+     */
+    private function ecoleId(): int
+    {
+        $user = auth()->user();
 
+        abort_if(
+            ! $user || ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        return (int) $user->ecole_id;
+    }
+
+    /**
+     * Vérifier les permissions.
+     */
     private function verifierPermission(string $permission): void
     {
         abort_unless(
@@ -20,9 +39,34 @@ class LivreController extends Controller
             'Vous n’avez pas l’autorisation d’effectuer cette action.'
         );
     }
+
+    /**
+     * Vérifier qu'un livre appartient à l'établissement.
+     */
+    private function verifierLivre(Livre $livre, int $ecoleId): void
+    {
+        abort_unless(
+            (int) $livre->ecole_id === $ecoleId,
+            404,
+            'Ce livre est introuvable dans votre établissement.'
+        );
+    }
+
+    /**
+     * LISTE DES LIVRES
+     */
     public function index(Request $request)
     {
-        $query = Livre::with('categorie');
+        $this->verifierPermission('livres_voir');
+
+        $ecoleId = $this->ecoleId();
+
+        $query = Livre::where('ecole_id', $ecoleId)
+            ->with([
+                'categorie' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ]);
 
         if ($request->filled('recherche')) {
             $recherche = trim($request->recherche);
@@ -60,51 +104,82 @@ class LivreController extends Controller
             $query->where('actif', $request->statut === 'actif');
         }
 
-        $livres = $query->latest()->paginate(12)->withQueryString();
+        $livres = $query
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
 
-        $categories = CategorieLivre::where('actif', true)
+        $categories = CategorieLivre::where('ecole_id', $ecoleId)
+            ->where('actif', true)
             ->orderBy('nom')
             ->get();
 
         return view('livres.index', compact('livres', 'categories'));
     }
 
+    /**
+     * FORMULAIRE AJOUT LIVRE
+     */
     public function create()
     {
-        $categories = CategorieLivre::where('actif', true)
+        $this->verifierPermission('livres_creer');
+
+        $ecoleId = $this->ecoleId();
+
+        $categories = CategorieLivre::where('ecole_id', $ecoleId)
+            ->where('actif', true)
             ->orderBy('nom')
             ->get();
 
         return view('livres.create', compact('categories'));
     }
 
+    /**
+     * ENREGISTRER UN LIVRE
+     */
     public function store(Request $request)
     {
+        $this->verifierPermission('livres_creer');
+
+        $ecoleId = $this->ecoleId();
+
         $data = $request->validate([
-            'categorie_id'      => ['nullable', 'exists:categories_livres,id'],
-            'titre'             => ['required', 'string', 'max:255'],
-            'auteur'            => ['required', 'string', 'max:255'],
-            'langue'            => ['nullable', 'string', 'max:50'],
-            'matiere'           => ['nullable', 'string', 'max:100'],
-            'niveau'            => ['nullable', 'string', 'max:50'],
-            'type_ouvrage'      => ['nullable', 'string', 'max:50'],
-            'isbn'              => ['nullable', 'string', 'max:30', 'unique:livres,isbn'],
-            'editeur'           => ['nullable', 'string', 'max:150'],
+            'categorie_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories_livres', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+            'titre' => ['required', 'string', 'max:255'],
+            'auteur' => ['required', 'string', 'max:255'],
+            'langue' => ['nullable', 'string', 'max:50'],
+            'matiere' => ['nullable', 'string', 'max:100'],
+            'niveau' => ['nullable', 'string', 'max:50'],
+            'type_ouvrage' => ['nullable', 'string', 'max:50'],
+            'isbn' => [
+                'nullable',
+                'string',
+                'max:30',
+                Rule::unique('livres', 'isbn')
+                    ->where('ecole_id', $ecoleId),
+            ],
+            'editeur' => ['nullable', 'string', 'max:150'],
             'annee_publication' => [
                 'nullable',
                 'integer',
                 'min:1000',
                 'max:' . (date('Y') + 1),
             ],
-            'description'       => ['nullable', 'string'],
-            'emplacement'       => ['nullable', 'string', 'max:100'],
-            'quantite_totale'   => ['required', 'integer', 'min:0'],
-            'fichier_pdf'       => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
-            'nombre_pages'      => ['nullable', 'integer', 'min:1'],
-            'lecture_en_ligne'  => ['nullable', 'boolean'],
+            'description' => ['nullable', 'string'],
+            'emplacement' => ['nullable', 'string', 'max:100'],
+            'quantite_totale' => ['required', 'integer', 'min:0'],
+            'fichier_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
+            'nombre_pages' => ['nullable', 'integer', 'min:1'],
+            'lecture_en_ligne' => ['nullable', 'boolean'],
         ]);
 
         $fichier = $data['fichier_pdf'] ?? null;
+
         unset($data['fichier_pdf']);
 
         if ($request->boolean('lecture_en_ligne') && ! $fichier) {
@@ -116,7 +191,10 @@ class LivreController extends Controller
         $cheminPdf = null;
 
         if ($fichier) {
-            $cheminPdf = $fichier->store('bibliotheque/pdf', 'local');
+            $cheminPdf = $fichier->store(
+                'bibliotheque/pdf/' . $ecoleId,
+                'local'
+            );
 
             if (! $cheminPdf) {
                 throw ValidationException::withMessages([
@@ -125,11 +203,12 @@ class LivreController extends Controller
             }
         }
 
-        $data['fichier_pdf']         = $cheminPdf;
-        $data['lecture_en_ligne']    = $request->boolean('lecture_en_ligne');
-        $data['isbn']                = $data['isbn'] ?: null;
+        $data['ecole_id'] = $ecoleId;
+        $data['fichier_pdf'] = $cheminPdf;
+        $data['lecture_en_ligne'] = $request->boolean('lecture_en_ligne');
+        $data['isbn'] = $data['isbn'] ?: null;
         $data['quantite_disponible'] = $data['quantite_totale'];
-        $data['actif']               = true;
+        $data['actif'] = true;
 
         try {
             Livre::create($data);
@@ -141,64 +220,113 @@ class LivreController extends Controller
             throw $e;
         }
 
-        return redirect()->route('livres.index')
+        return redirect()
+            ->route('livres.index')
             ->with('success', 'Livre ajouté avec succès.');
     }
 
+    /**
+     * DÉTAIL D'UN LIVRE
+     */
     public function show(Livre $livre)
     {
-        $livre->load('categorie');
+        $this->verifierPermission('livres_voir');
+
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierLivre($livre, $ecoleId);
+
+        $livre->load([
+            'categorie' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+        ]);
 
         $emprunts = $livre->emprunts()
-            ->with('eleve')
+            ->where('ecole_id', $ecoleId)
+            ->whereHas('eleve', function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            })
+            ->with([
+                'eleve' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
             ->latest()
             ->paginate(10);
 
         return view('livres.show', compact('livre', 'emprunts'));
     }
 
+    /**
+     * FORMULAIRE MODIFICATION
+     */
     public function edit(Livre $livre)
     {
-        $categories = CategorieLivre::where('actif', true)
+        $this->verifierPermission('livres_modifier');
+
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierLivre($livre, $ecoleId);
+
+        $categories = CategorieLivre::where('ecole_id', $ecoleId)
+            ->where('actif', true)
             ->orderBy('nom')
             ->get();
 
         return view('livres.edit', compact('livre', 'categories'));
     }
 
+    /**
+     * METTRE À JOUR UN LIVRE
+     */
     public function update(Request $request, Livre $livre)
     {
+        $this->verifierPermission('livres_modifier');
+
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierLivre($livre, $ecoleId);
+
         $data = $request->validate([
-            'categorie_id'      => ['nullable', 'exists:categories_livres,id'],
-            'titre'             => ['required', 'string', 'max:255'],
-            'auteur'            => ['required', 'string', 'max:255'],
-            'langue'            => ['nullable', 'string', 'max:50'],
-            'matiere'           => ['nullable', 'string', 'max:100'],
-            'niveau'            => ['nullable', 'string', 'max:50'],
-            'type_ouvrage'      => ['nullable', 'string', 'max:50'],
-            'isbn'              => [
+            'categorie_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories_livres', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+            'titre' => ['required', 'string', 'max:255'],
+            'auteur' => ['required', 'string', 'max:255'],
+            'langue' => ['nullable', 'string', 'max:50'],
+            'matiere' => ['nullable', 'string', 'max:100'],
+            'niveau' => ['nullable', 'string', 'max:50'],
+            'type_ouvrage' => ['nullable', 'string', 'max:50'],
+            'isbn' => [
                 'nullable',
                 'string',
                 'max:30',
-                Rule::unique('livres', 'isbn')->ignore($livre->id),
+                Rule::unique('livres', 'isbn')
+                    ->where('ecole_id', $ecoleId)
+                    ->ignore($livre->id),
             ],
-            'editeur'           => ['nullable', 'string', 'max:150'],
+            'editeur' => ['nullable', 'string', 'max:150'],
             'annee_publication' => [
                 'nullable',
                 'integer',
                 'min:1000',
                 'max:' . (date('Y') + 1),
             ],
-            'description'       => ['nullable', 'string'],
-            'emplacement'       => ['nullable', 'string', 'max:100'],
-            'quantite_totale'   => ['required', 'integer', 'min:0'],
-            'actif'             => ['nullable', 'boolean'],
-            'fichier_pdf'       => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
-            'nombre_pages'      => ['nullable', 'integer', 'min:1'],
-            'lecture_en_ligne'  => ['nullable', 'boolean'],
+            'description' => ['nullable', 'string'],
+            'emplacement' => ['nullable', 'string', 'max:100'],
+            'quantite_totale' => ['required', 'integer', 'min:0'],
+            'actif' => ['nullable', 'boolean'],
+            'fichier_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
+            'nombre_pages' => ['nullable', 'integer', 'min:1'],
+            'lecture_en_ligne' => ['nullable', 'boolean'],
         ]);
 
         $fichier = $data['fichier_pdf'] ?? null;
+
         unset($data['fichier_pdf']);
 
         $lectureEnLigne = $request->boolean('lecture_en_ligne');
@@ -209,11 +337,14 @@ class LivreController extends Controller
             ]);
         }
 
-        $ancienPdf  = $livre->fichier_pdf;
+        $ancienPdf = $livre->fichier_pdf;
         $nouveauPdf = null;
 
         if ($fichier) {
-            $nouveauPdf = $fichier->store('bibliotheque/pdf', 'local');
+            $nouveauPdf = $fichier->store(
+                'bibliotheque/pdf/' . $ecoleId,
+                'local'
+            );
 
             if (! $nouveauPdf) {
                 throw ValidationException::withMessages([
@@ -222,25 +353,31 @@ class LivreController extends Controller
             }
         }
 
-        $data['fichier_pdf']      = $nouveauPdf ?: $ancienPdf;
+        $data['fichier_pdf'] = $nouveauPdf ?: $ancienPdf;
         $data['lecture_en_ligne'] = $lectureEnLigne;
-        $data['isbn']             = $data['isbn'] ?: null;
+        $data['isbn'] = $data['isbn'] ?: null;
 
         try {
-            DB::transaction(function () use ($livre, &$data) {
-                $livreVerrouille = Livre::whereKey($livre->id)
+            DB::transaction(function () use (
+                $livre,
+                &$data,
+                $ecoleId
+            ) {
+                $livreVerrouille = Livre::where('ecole_id', $ecoleId)
+                    ->whereKey($livre->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
                 $empruntsEnCours = $livreVerrouille->emprunts()
+                    ->where('ecole_id', $ecoleId)
                     ->where('statut', 'en_cours')
                     ->count();
 
                 if ($data['quantite_totale'] < $empruntsEnCours) {
                     throw ValidationException::withMessages([
                         'quantite_totale' =>
-                        'La quantité totale ne peut pas être inférieure au nombre de livres actuellement empruntés (' .
-                        $empruntsEnCours . ').',
+                            'La quantité totale ne peut pas être inférieure au nombre de livres actuellement empruntés (' .
+                            $empruntsEnCours . ').',
                     ]);
                 }
 
@@ -248,6 +385,9 @@ class LivreController extends Controller
                     $data['quantite_totale'] - $empruntsEnCours;
 
                 $data['actif'] = $data['actif'] ?? false;
+
+                // Ne jamais permettre de changer l'établissement.
+                unset($data['ecole_id']);
 
                 $livreVerrouille->update($data);
             });
@@ -259,17 +399,28 @@ class LivreController extends Controller
             throw $e;
         }
 
+        // Supprimer l'ancien PDF uniquement après la réussite de la mise à jour.
         if ($nouveauPdf && $ancienPdf && $ancienPdf !== $nouveauPdf) {
             Storage::disk('local')->delete($ancienPdf);
         }
 
-        return redirect()->route('livres.index')
+        return redirect()
+            ->route('livres.index')
             ->with('success', 'Livre modifié avec succès.');
     }
 
+    /**
+     * SUPPRIMER UN LIVRE
+     */
     public function destroy(Livre $livre)
     {
-        if ($livre->emprunts()->exists()) {
+        $this->verifierPermission('livres_supprimer');
+
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierLivre($livre, $ecoleId);
+
+        if ($livre->emprunts()->where('ecole_id', $ecoleId)->exists()) {
             return back()->with(
                 'error',
                 'Ce livre possède un historique d’emprunts. Sa suppression est impossible.'
@@ -284,7 +435,8 @@ class LivreController extends Controller
             Storage::disk('local')->delete($cheminPdf);
         }
 
-        return redirect()->route('livres.index')
+        return redirect()
+            ->route('livres.index')
             ->with('success', 'Livre supprimé avec succès.');
     }
 }

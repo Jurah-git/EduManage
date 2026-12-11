@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -8,46 +7,51 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Spatie\Permission\PermissionRegistrar;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Afficher la page de connexion.
-     */
     public function create(): View
     {
         return view('auth.login');
     }
 
-    /**
-     * Gérer la connexion.
-     */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-
         $request->session()->regenerate();
 
         $user = Auth::user();
 
-        // Vérifier si l'utilisateur possède un compte Parent.
-        if ($user && $user->parentEleve) {
+        // Vérifier le rôle SaaS dans son contexte global.
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->setPermissionsTeamId(0);
+
+        try {
+            $isSuperAdmin = $user->hasRole('Super Administrateur SaaS');
+        } finally {
+            $registrar->setPermissionsTeamId(null);
+        }
+
+        // Super Administrateur SaaS.
+        if ($isSuperAdmin) {
+            return redirect()->route('super-admin.dashboard');
+        }
+
+        // Parent.
+        if ($user->parentEleve) {
             return redirect()->route('parent.dashboard');
         }
 
-        // Les autres utilisateurs conservent leur tableau de bord habituel.
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Autres utilisateurs.
+        return redirect()->route('dashboard');
     }
 
-    /**
-     * Déconnecter l'utilisateur.
-     */
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
         return redirect('/');

@@ -12,7 +12,26 @@ use Illuminate\Validation\ValidationException;
 
 class AdminActiviteController extends Controller
 {
-        private function verifierPermission(string $permission): void
+    /**
+     * Récupérer l'établissement de l'utilisateur connecté.
+     */
+    private function ecoleId(): int
+    {
+        $ecoleId = auth()->user()?->ecole_id;
+
+        abort_unless(
+            $ecoleId,
+            403,
+            "Aucun établissement n'est associé à votre compte."
+        );
+
+        return (int) $ecoleId;
+    }
+
+    /**
+     * Vérifier les permissions.
+     */
+    private function verifierPermission(string $permission): void
     {
         abort_unless(
             auth()->user()?->aPermission($permission),
@@ -20,17 +39,66 @@ class AdminActiviteController extends Controller
             'Vous n’avez pas la permission d’effectuer cette action.'
         );
     }
+
     /**
-     * Afficher la liste des inscriptions.
+     * Vérifier qu'une inscription appartient à l'établissement connecté.
+     */
+    private function verifierInscription(
+        InscriptionActivite $inscription
+    ): void {
+        abort_unless(
+            (int) $inscription->ecole_id === $this->ecoleId(),
+            404
+        );
+    }
+
+    /**
+     * Vérifier que les relations appartiennent au même établissement.
+     */
+    private function verifierRelationsInscription(
+        InscriptionActivite $inscription,
+        int $ecoleId
+    ): void {
+        $inscription->loadMissing([
+            'eleve',
+            'activite',
+            'anneeScolaire',
+        ]);
+
+        abort_unless(
+            $inscription->eleve
+            && (int) $inscription->eleve->ecole_id === $ecoleId,
+            404
+        );
+
+        abort_unless(
+            $inscription->activite
+            && (int) $inscription->activite->ecole_id === $ecoleId,
+            404
+        );
+
+        abort_unless(
+            $inscription->anneeScolaire
+            && (int) $inscription->anneeScolaire->ecole_id === $ecoleId,
+            404
+        );
+    }
+
+    /**
+     * Afficher la liste des inscriptions de l'établissement.
      */
     public function inscriptions()
     {
         $this->verifierPermission('parascolaires.inscrire');
+
+        $ecoleId = $this->ecoleId();
+
         $inscriptions = InscriptionActivite::with([
             'eleve.classe',
             'activite',
             'anneeScolaire',
         ])
+            ->where('ecole_id', $ecoleId)
             ->where('statut', '!=', 'annulee')
             ->latest()
             ->paginate(15);
@@ -47,12 +115,16 @@ class AdminActiviteController extends Controller
      * Lorsqu'une demande est acceptée, créer automatiquement
      * sa créance dans le module financier.
      */
-
     public function modifierStatut(
         Request $request,
         InscriptionActivite $inscription
     ) {
         $this->verifierPermission('parascolaires.inscrire');
+
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierInscription($inscription);
+
         $data = $request->validate([
             'statut' => [
                 'required',
@@ -74,29 +146,12 @@ class AdminActiviteController extends Controller
             'anneeScolaire',
         ]);
 
-        // Vérifications avant acceptation.
+        // Vérifier les relations avant toute opération financière.
         if ($nouveauStatut === 'acceptee') {
-
-            if (! $inscription->eleve) {
-                return back()->with(
-                    'error',
-                    'Impossible d’accepter cette demande : élève introuvable.'
-                );
-            }
-
-            if (! $inscription->activite) {
-                return back()->with(
-                    'error',
-                    'Impossible d’accepter cette demande : activité introuvable.'
-                );
-            }
-
-            if (! $inscription->anneeScolaire) {
-                return back()->with(
-                    'error',
-                    'Impossible d’accepter cette demande : année scolaire introuvable.'
-                );
-            }
+            $this->verifierRelationsInscription(
+                $inscription,
+                $ecoleId
+            );
 
             if (! $inscription->eleve->classe_id) {
                 return back()->with(
@@ -104,42 +159,68 @@ class AdminActiviteController extends Controller
                     'Cet élève n’est associé à aucune classe. Impossible de créer sa créance.'
                 );
             }
+
+            // La classe doit appartenir au même établissement.
+            $classeExiste = DB::table('classes')
+                ->where('id', $inscription->eleve->classe_id)
+                ->where('ecole_id', $ecoleId)
+                ->exists();
+
+            if (! $classeExiste) {
+                return back()->with(
+                    'error',
+                    'La classe de cet élève ne correspond pas à votre établissement.'
+                );
+            }
         }
 
         DB::transaction(function () use (
             $inscription,
-            $nouveauStatut
+            $nouveauStatut,
+            $ecoleId
         ) {
+            // Verrouiller l'inscription et vérifier son établissement.
+            $inscription = InscriptionActivite::where('id', $inscription->id)
+                ->where('ecole_id', $ecoleId)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            // 1. Retrouver la créance éventuellement créée.
+            $inscription->load([
+                'eleve',
+                'activite',
+                'anneeScolaire',
+            ]);
+
+            // Retrouver uniquement la créance de cet établissement.
             $fraisActivite = EleveFrais::where(
                 'inscription_activite_id',
                 $inscription->id
             )
+                ->where('ecole_id', $ecoleId)
                 ->lockForUpdate()
                 ->first();
 
-            // 2. Protection : empêcher le refus ou l'annulation
-            // si un paiement valide existe déjà.
+            // Empêcher le refus ou l'annulation si un paiement valide existe.
             if (
                 in_array($nouveauStatut, ['refusee', 'annulee'])
                 && $fraisActivite
             ) {
-                $montantPaye = (float) $fraisActivite
+                $montantPaye = $fraisActivite
                     ->detailsPaiements()
-                    ->whereHas('paiement', function ($query) {
-                        $query->where('statut', 'valide');
+                    ->whereHas('paiement', function ($query) use ($ecoleId) {
+                        $query->where('statut', 'valide')
+                            ->where('ecole_id', $ecoleId);
                     })
                     ->sum('montant_paye');
 
-                if ($montantPaye > 0) {
+                if ((float) $montantPaye > 0) {
                     throw ValidationException::withMessages([
                         'statut' => 'Cette créance a déjà reçu un paiement. Annulez d’abord le paiement dans le module financier avant de refuser ou annuler cette demande.',
                     ]);
                 }
             }
 
-            // 3. Modifier le statut de la demande.
+            // Modifier le statut de la demande.
             $inscription->update([
                 'statut'                  => $nouveauStatut,
                 'notification_parent_vue' => in_array(
@@ -148,10 +229,8 @@ class AdminActiviteController extends Controller
                 ) ? false : true,
             ]);
 
-            // 4. Refus ou annulation :
-            // annuler également la créance financière.
+            // Refus ou annulation : annuler également la créance.
             if (in_array($nouveauStatut, ['refusee', 'annulee'])) {
-
                 if ($fraisActivite) {
                     $fraisActivite->update([
                         'statut' => 'annule',
@@ -161,11 +240,16 @@ class AdminActiviteController extends Controller
                 return;
             }
 
-            // Aucun traitement financier supplémentaire
-            // si la demande est simplement en attente.
+            // Aucun traitement financier si la demande reste en attente.
             if ($nouveauStatut !== 'acceptee') {
                 return;
             }
+
+            // Vérifier les relations avant la création financière.
+            $this->verifierRelationsInscription(
+                $inscription,
+                $ecoleId
+            );
 
             $eleve         = $inscription->eleve;
             $activite      = $inscription->activite;
@@ -181,53 +265,79 @@ class AdminActiviteController extends Controller
                 return;
             }
 
-            // 5. Retrouver ou créer le type de frais.
-            $typeFrais = TypeFrais::firstOrCreate(
-                [
-                    'activite_parascolaire_id' => $activite->id,
-                ],
-                [
-                    'nom'         => 'Activité parascolaire - ' . $activite->nom,
-                    'description' => 'Frais liés à l’activité parascolaire.',
-                    'frequence'   => 'unique',
-                    'actif'       => true,
-                ]
-            );
+            // Vérifier une éventuelle créance déjà existante.
+            $fraisActivite = EleveFrais::where(
+                'inscription_activite_id',
+                $inscription->id
+            )
+                ->where('ecole_id', $ecoleId)
+                ->lockForUpdate()
+                ->first();
 
-            // 6. Retrouver ou créer le tarif financier.
-            $tarifFrais = TarifFrais::firstOrCreate(
-                [
+            // Retrouver ou créer le type de frais de cette école.
+            $typeFrais = TypeFrais::where('ecole_id', $ecoleId)
+                ->where(
+                    'activite_parascolaire_id',
+                    $activite->id
+                )
+                ->first();
+
+            if (! $typeFrais) {
+                $typeFrais = TypeFrais::create([
+                    'ecole_id'                 => $ecoleId,
+                    'activite_parascolaire_id' => $activite->id,
+                    'nom'                      => 'Activité parascolaire - ' . $activite->nom,
+                    'description'              => 'Frais liés à l’activité parascolaire.',
+                    'frequence'                => 'unique',
+                    'actif'                    => true,
+                ]);
+            }
+
+            // Retrouver ou créer le tarif financier de cette école.
+            $tarifFrais = TarifFrais::where('ecole_id', $ecoleId)
+                ->where('type_frais_id', $typeFrais->id)
+                ->where('annee_scolaire_id', $anneeScolaire->id)
+                ->where('classe_id', $eleve->classe_id)
+                ->first();
+
+            if (! $tarifFrais) {
+                $tarifFrais = TarifFrais::create([
+                    'ecole_id'          => $ecoleId,
                     'type_frais_id'     => $typeFrais->id,
                     'annee_scolaire_id' => $anneeScolaire->id,
                     'classe_id'         => $eleve->classe_id,
-                ],
-                [
-                    'montant'    => $montant,
-                    'date_debut' => now()->toDateString(),
-                    'date_fin'   => null,
-                    'actif'      => true,
-                ]
+                    'montant'           => $montant,
+                    'date_debut'        => now()->toDateString(),
+                    'date_fin'          => null,
+                    'actif'             => true,
+                ]);
+            }
+
+            // Vérifier que les éléments financiers sont bien ceux de l'école.
+            abort_unless(
+                (int) $typeFrais->ecole_id === $ecoleId
+                && (int) $tarifFrais->ecole_id === $ecoleId,
+                403
             );
 
-            // 7. Créer la créance uniquement si elle n'existe pas.
-            $fraisActivite = EleveFrais::firstOrCreate(
-                [
+            // Créer la créance si elle n'existe pas déjà.
+            if (! $fraisActivite) {
+                $fraisActivite = EleveFrais::create([
+                    'ecole_id'                => $ecoleId,
                     'inscription_activite_id' => $inscription->id,
-                ],
-                [
-                    'eleve_id'       => $eleve->id,
-                    'tarif_frais_id' => $tarifFrais->id,
-                    'libelle'        => 'Activité parascolaire : ' . $activite->nom,
-                    'cle_periode'    => 'ACT-' . $inscription->id,
-                    'montant_du'     => $montant,
-                    'mois'           => null,
-                    'annee'          => now()->year,
-                    'date_echeance'  => null,
-                    'statut'         => 'impaye',
-                ]
-            );
+                    'eleve_id'                => $eleve->id,
+                    'tarif_frais_id'          => $tarifFrais->id,
+                    'libelle'                 => 'Activité parascolaire : ' . $activite->nom,
+                    'cle_periode'             => 'ACT-' . $inscription->id,
+                    'montant_du'              => $montant,
+                    'mois'                    => null,
+                    'annee'                   => now()->year,
+                    'date_echeance'           => null,
+                    'statut'                  => 'impaye',
+                ]);
+            }
 
-            // 8. Réactiver une ancienne créance annulée.
+            // Réactiver une ancienne créance annulée.
             if ($fraisActivite->statut === 'annule') {
                 $fraisActivite->update([
                     'statut' => 'impaye',
@@ -246,17 +356,25 @@ class AdminActiviteController extends Controller
     }
 
     /**
-     * Marquer une notification d'inscription comme vue
-     * et afficher directement les détails de la demande.
+     * Marquer une notification comme vue et afficher les détails.
      */
     public function voirNotification(InscriptionActivite $inscription)
     {
         $this->verifierPermission('parascolaires.inscrire');
+
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierInscription($inscription);
+
+        $this->verifierRelationsInscription(
+            $inscription,
+            $ecoleId
+        );
+
         // Marquer la notification comme vue.
         $inscription->notification_vue = true;
         $inscription->save();
 
-        // Charger les informations de l'élève et de sa demande.
         $inscription->load([
             'eleve.classe',
             'activite',

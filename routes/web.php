@@ -37,6 +37,8 @@ use App\Http\Controllers\RecuController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\SituationFinanciereController;
+use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\SuperAdminEcoleController;
 use App\Http\Controllers\TarifFraisController;
 use App\Http\Controllers\TypeFraisController;
 use Illuminate\Support\Facades\Route;
@@ -68,7 +70,7 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'non.eleve'])->group(function () {
+Route::middleware(['auth', 'ecole', 'non.eleve'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
@@ -767,12 +769,12 @@ Route::middleware(['auth', 'non.eleve'])->group(function () {
 require __DIR__ . '/auth.php';
 
 // TABLEAU DE BORD GENERAL
-Route::middleware('auth')
+Route::middleware(['auth', 'ecole'])
     ->get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 // ESPACE ELEVE
-Route::middleware(['auth', 'eleve'])
+Route::middleware(['auth', 'ecole', 'eleve'])
     ->prefix('espace-eleve')
     ->name('eleve.')
     ->controller(EspaceEleveController::class)
@@ -795,7 +797,7 @@ Route::middleware(['auth', 'eleve'])
 // ESPACE ELEVE - BIBLIOTHEQUE (CONSULTATION)
 // ======================================================
 
-Route::middleware(['auth', 'eleve'])
+Route::middleware(['auth', 'ecole', 'eleve'])
     ->prefix('espace-eleve')
     ->name('eleve.')
     ->controller(EspaceEleveBibliothequeController::class)
@@ -813,7 +815,7 @@ Route::middleware(['auth', 'eleve'])
             ->name('bibliotheque.emprunts');
     });
 // ESPACE PARENT
-Route::middleware(['auth', 'parent'])
+Route::middleware(['auth', 'ecole', 'parent'])
     ->prefix('espace-parent')
     ->name('parent.')
     ->controller(EspaceParentController::class)
@@ -842,7 +844,7 @@ Route::middleware(['auth', 'parent'])
 // ESPACE PARENT - ACTIVITÉS PARASCOLAIRES
 // ======================================================
 
-Route::middleware(['auth', 'parent'])
+Route::middleware(['auth', 'ecole', 'parent'])
     ->prefix('espace-parent/activites')
     ->name('parent.activites.')
     ->controller(EspaceParentActiviteController::class)
@@ -866,7 +868,7 @@ Route::middleware(['auth', 'parent'])
     });
 
 // CONSULTATION DES ANNONCES : utilisateurs autorisés
-Route::middleware('auth')
+Route::middleware(['auth', 'ecole'])
     ->prefix('admin')
     ->group(function () {
         Route::get('/annonces', [AnnonceController::class, 'index'])
@@ -874,7 +876,7 @@ Route::middleware('auth')
     });
 
 // GESTION DES ANNONCES : administrateur uniquement
-Route::middleware(['auth', 'admin.only'])
+Route::middleware(['auth', 'ecole', 'admin.only'])
     ->prefix('admin')
     ->group(function () {
 
@@ -893,7 +895,7 @@ Route::middleware(['auth', 'admin.only'])
 // ESPACE PARENT - ANNONCES EN LECTURE SEULE
 // ======================================================
 
-Route::middleware(['auth', 'parent'])
+Route::middleware(['auth', 'ecole', 'parent'])
     ->prefix('espace-parent/annonces')
     ->name('parent.annonces.')
     ->controller(EspaceParentAnnonceController::class)
@@ -907,7 +909,7 @@ Route::middleware(['auth', 'parent'])
     });
 
 // MESSAGERIE PARENT
-Route::middleware(['auth', 'parent'])
+Route::middleware(['auth', 'ecole', 'parent'])
     ->prefix('espace-parent/messagerie')
     ->name('parent.messagerie.')
     ->controller(EspaceParentMessagerieController::class)
@@ -927,7 +929,7 @@ Route::middleware(['auth', 'parent'])
     });
 
 // MESSAGERIE ADMINISTRATEUR
-Route::middleware(['auth'])
+Route::middleware(['auth', 'ecole', 'admin.only'])
     ->prefix('admin/messagerie')
     ->name('admin.messagerie.')
     ->controller(AdminMessagerieController::class)
@@ -949,11 +951,13 @@ Route::middleware(['auth'])
             ->name('messages.supprimer');
     });
 
-Route::middleware('auth')->get(
+Route::middleware(['auth', 'ecole'])->get(
     '/notifications/son/check',
     [\App\Http\Controllers\NotificationSoundController::class, 'check']
-)->name('notifications.sound.check'); // NOTIFICATIONS PUSH (NAVIGATEUR / WINDOWS)
-Route::middleware('auth')->group(function () {
+)->name('notifications.sound.check');
+
+// NOTIFICATIONS PUSH (NAVIGATEUR / WINDOWS)
+Route::middleware(['auth', 'ecole'])->group(function () {
     Route::post('/push-subscriptions', [
         \App\Http\Controllers\PushSubscriptionController::class,
         'store',
@@ -964,3 +968,37 @@ Route::middleware('auth')->group(function () {
         'destroy',
     ])->name('push-subscriptions.destroy');
 });
+
+// ======================================================
+// ESPACE SUPER ADMINISTRATEUR SAAS
+// ======================================================
+
+Route::middleware(['auth', 'super.admin'])
+    ->prefix('super-admin')
+    ->name('super-admin.')
+    ->group(function () {
+
+        Route::get('/', [SuperAdminController::class, 'index'])
+            ->name('dashboard');
+
+        Route::get('/ecoles', [SuperAdminEcoleController::class, 'index'])
+            ->name('ecoles.index');
+
+        Route::get('/ecoles/create', [SuperAdminEcoleController::class, 'create'])
+            ->name('ecoles.create');
+
+        Route::post('/ecoles', [SuperAdminEcoleController::class, 'store'])
+            ->name('ecoles.store');
+
+        Route::get('/ecoles/{ecole}/edit', [SuperAdminEcoleController::class, 'edit'])
+            ->name('ecoles.edit');
+
+        Route::put('/ecoles/{ecole}', [SuperAdminEcoleController::class, 'update'])
+            ->name('ecoles.update');
+
+        Route::delete('/ecoles/{ecole}', [SuperAdminEcoleController::class, 'destroy'])
+            ->name('ecoles.destroy');
+
+        Route::delete('/ecoles/{ecole}/administrateur/{user}', [SuperAdminEcoleController::class, 'destroyAdministrateur'])
+            ->name('ecoles.administrateur.destroy');
+    });

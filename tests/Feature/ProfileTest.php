@@ -22,13 +22,33 @@ test('non administrator cannot access user management', function () {
     $response->assertForbidden();
 });
 test('administrator can access user management', function () {
-    $admin = User::factory()->create([
-        'id' => 1,
+    setPermissionsTeamId(1);
+
+    // Créer l'établissement nécessaire au test.
+    $ecoleId = \Illuminate\Support\Facades\DB::table('ecoles')
+        ->insertGetId([
+            'nom'        => 'Etablissement Test',
+            'slug'       => 'etablissement-test',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+    $role = \App\Models\Role::firstOrCreate([
+        'name'       => 'Administrateur',
+        'guard_name' => 'web',
+        'team_id'    => $ecoleId,
     ]);
 
-    $response = $this
-        ->actingAs($admin)
-        ->get('/users');
+    $admin = User::factory()->create([
+        'ecole_id' => $ecoleId,
+    ]);
 
-    $response->assertOk();
+    setPermissionsTeamId($ecoleId);
+    $admin->assignRole($role);
+
+    $this->actingAs($admin)
+        ->get('/users')
+        ->assertOk();
+
+    setPermissionsTeamId(null);
 });

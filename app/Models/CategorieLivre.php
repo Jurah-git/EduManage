@@ -1,8 +1,8 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CategorieLivre extends Model
@@ -13,6 +13,7 @@ class CategorieLivre extends Model
         'nom',
         'description',
         'actif',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -20,6 +21,11 @@ class CategorieLivre extends Model
         return [
             'actif' => 'boolean',
         ];
+    }
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
     }
 
     public function livres(): HasMany

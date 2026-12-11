@@ -1,8 +1,8 @@
 <?php
-
 namespace App\Providers;
 
 use App\Models\EcoleSetting;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -17,15 +17,25 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
-            static $ecoleLoaded = false;
-            static $ecole = null;
+            static $settingsBySchool = [];
 
-            if (! $ecoleLoaded) {
-                $ecole = Schema::hasTable('ecole_settings')
-                    ? EcoleSetting::first()
-                    : null;
+            $user = Auth::user();
 
-                $ecoleLoaded = true;
+            // L'administrateur SaaS n'appartient à aucune école.
+            // On lui présente les paramètres de l'école sélectionnée
+            // ultérieurement depuis son espace Super Admin.
+            $ecoleId = $user?->ecole_id;
+
+            if (! $ecoleId) {
+                $ecole = null;
+            } else {
+                if (! array_key_exists($ecoleId, $settingsBySchool)) {
+                    $settingsBySchool[$ecoleId] = Schema::hasTable('ecole_settings')
+                        ? EcoleSetting::where('ecole_id', $ecoleId)->first()
+                        : null;
+                }
+
+                $ecole = $settingsBySchool[$ecoleId];
             }
 
             $view->with('ecole', $ecole);

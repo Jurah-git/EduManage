@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\AnnulationPaiement;
@@ -11,9 +12,24 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PaiementController extends Controller
 {
+    /**
+     * Identifiant de l'établissement connecté.
+     */
+    private function ecoleId(): int
+    {
+        $user = auth()->user();
+
+        if (! $user || ! $user->ecole_id) {
+            abort(403, 'Aucun établissement associé à votre compte.');
+        }
+
+        return (int) $user->ecole_id;
+    }
+
     /**
      * Vérifier une permission.
      */
@@ -29,14 +45,27 @@ class PaiementController extends Controller
     }
 
     /**
-     * Calculer le montant déjà payé sur un frais.
-     * Seuls les paiements validés sont pris en compte.
+     * Vérifier qu'un paiement appartient à l'établissement connecté.
      */
-    private function montantDejaPaye(EleveFrais $frais): float
+    private function verifierPaiement(Paiement $paiement): void
+    {
+        abort_unless(
+            (int) $paiement->ecole_id === $this->ecoleId(),
+            404
+        );
+    }
+
+    /**
+     * Calculer le montant déjà payé sur un frais.
+     * Seuls les paiements validés du même établissement sont comptabilisés.
+     */
+    private function montantDejaPaye(EleveFrais $frais, int $ecoleId): float
     {
         return (float) $frais->detailsPaiements()
-            ->whereHas('paiement', function ($query) {
-                $query->where('statut', 'valide');
+            ->where('ecole_id', $ecoleId)
+            ->whereHas('paiement', function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId)
+                    ->where('statut', 'valide');
             })
             ->sum('montant_paye');
     }
@@ -57,29 +86,52 @@ class PaiementController extends Controller
         return $montantPaye > 0 ? 'partiel' : 'impaye';
     }
 
-    /**
-     * Liste des paiements.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | LISTE DES PAIEMENTS
+    |--------------------------------------------------------------------------
+    */
+
     public function index(Request $request)
     {
         $this->verifierPermission('frais.paiements_voir');
 
-        $query = Paiement::with([
-            'eleve.classe',
-            'utilisateur',
-            'recu',
-            'annulation',
-        ])->latest('date_paiement');
+        $ecoleId = $this->ecoleId();
+
+        $query = Paiement::where('ecole_id', $ecoleId)
+            ->with([
+                'eleve' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->with([
+                            'classe' => function ($query) use ($ecoleId) {
+                                $query->where('ecole_id', $ecoleId);
+                            },
+                        ]);
+                },
+                'utilisateur' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+                'recu' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+                'annulation' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
+            ->latest('date_paiement');
 
         if ($request->filled('recherche')) {
             $recherche = trim($request->recherche);
 
-            $query->where(function ($q) use ($recherche) {
+            $query->where(function ($q) use ($recherche, $ecoleId) {
                 $q->where('numero_paiement', 'like', "%{$recherche}%")
-                    ->orWhereHas('eleve', function ($eleveQuery) use ($recherche) {
-                        $eleveQuery->where('nom', 'like', "%{$recherche}%")
-                            ->orWhere('prenom', 'like', "%{$recherche}%")
-                            ->orWhere('matricule', 'like', "%{$recherche}%");
+                    ->orWhereHas('eleve', function ($eleveQuery) use ($recherche, $ecoleId) {
+                        $eleveQuery->where('ecole_id', $ecoleId)
+                            ->where(function ($subQuery) use ($recherche) {
+                                $subQuery->where('nom', 'like', "%{$recherche}%")
+                                    ->orWhere('prenom', 'like', "%{$recherche}%")
+                                    ->orWhere('matricule', 'like', "%{$recherche}%");
+                            });
                     });
             });
         }
@@ -93,41 +145,70 @@ class PaiementController extends Controller
         return view('frais.paiements.index', compact('paiements'));
     }
 
-    /**
-     * Formulaire d'encaissement.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | FORMULAIRE D'ENCAISSEMENT
+    |--------------------------------------------------------------------------
+    */
+
     public function create(Request $request)
     {
         $this->verifierPermission('frais.encaisser');
 
-        $eleves = Eleve::with('classe')
+        $ecoleId = $this->ecoleId();
+
+        $eleves = Eleve::where('ecole_id', $ecoleId)
+            ->with([
+                'classe' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
             ->orderBy('nom')
             ->orderBy('prenom')
             ->get();
 
         $eleveSelectionne = null;
-        $frais            = collect();
+        $frais = collect();
 
         if ($request->filled('eleve_id')) {
             $request->validate([
-                'eleve_id' => 'required|integer|exists:eleves,id',
+                'eleve_id' => [
+                    'required',
+                    'integer',
+                    Rule::exists('eleves', 'id')
+                        ->where(fn ($query) => $query->where('ecole_id', $ecoleId)),
+                ],
             ]);
 
-            $eleveSelectionne = Eleve::with('classe')
+            $eleveSelectionne = Eleve::where('ecole_id', $ecoleId)
+                ->with([
+                    'classe' => function ($query) use ($ecoleId) {
+                        $query->where('ecole_id', $ecoleId);
+                    },
+                ])
                 ->findOrFail($request->eleve_id);
 
-            $frais = EleveFrais::with([
-                'tarifFrais.typeFrais',
-            ])
+            $frais = EleveFrais::where('ecole_id', $ecoleId)
                 ->where('eleve_id', $eleveSelectionne->id)
                 ->where('statut', '!=', 'annule')
+                ->with([
+                    'tarifFrais' => function ($query) use ($ecoleId) {
+                        $query->where('ecole_id', $ecoleId)
+                            ->with([
+                                'typeFrais' => function ($query) use ($ecoleId) {
+                                    $query->where('ecole_id', $ecoleId);
+                                },
+                            ]);
+                    },
+                ])
                 ->orderBy('date_echeance')
                 ->get();
 
             foreach ($frais as $ligne) {
-                $paye = $this->montantDejaPaye($ligne);
+                $paye = $this->montantDejaPaye($ligne, $ecoleId);
 
                 $ligne->setAttribute('montant_paye', $paye);
+
                 $ligne->setAttribute(
                     'reste_a_payer',
                     max(0, round((float) $ligne->montant_du - $paye, 2))
@@ -146,46 +227,56 @@ class PaiementController extends Controller
         ));
     }
 
-    /**
-     * Enregistrer un paiement et générer son reçu.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | ENREGISTRER UN PAIEMENT
+    |--------------------------------------------------------------------------
+    */
+
     public function store(Request $request)
     {
         $this->verifierPermission('frais.encaisser');
 
+        $ecoleId = $this->ecoleId();
+
         $donnees = $request->validate([
-            'eleve_id'      => [
+            'eleve_id' => [
                 'required',
                 'integer',
-                'exists:eleves,id',
+                Rule::exists('eleves', 'id')
+                    ->where(fn ($query) => $query->where('ecole_id', $ecoleId)),
             ],
             'date_paiement' => [
                 'required',
                 'date',
             ],
-            'observations'  => [
+            'observations' => [
                 'nullable',
                 'string',
                 'max:2000',
             ],
-            'frais'         => [
+            'frais' => [
                 'required',
                 'array',
                 'min:1',
             ],
-            'frais.*'       => [
+            'frais.*' => [
                 'nullable',
                 'numeric',
                 'min:0.01',
             ],
         ], [
-            'eleve_id.required'      => 'Veuillez sélectionner un élève.',
+            'eleve_id.required' => 'Veuillez sélectionner un élève.',
             'date_paiement.required' => 'La date du paiement est obligatoire.',
-            'frais.required'         => 'Veuillez sélectionner au moins un frais.',
-            'frais.min'              => 'Veuillez saisir au moins un montant à payer.',
-            'frais.*.numeric'        => 'Chaque montant doit être numérique.',
-            'frais.*.min'            => 'Chaque montant doit être supérieur à zéro.',
+            'frais.required' => 'Veuillez sélectionner au moins un frais.',
+            'frais.min' => 'Veuillez saisir au moins un montant à payer.',
+            'frais.*.numeric' => 'Chaque montant doit être numérique.',
+            'frais.*.min' => 'Chaque montant doit être supérieur à zéro.',
         ]);
+
+        // Vérifier que l'élève appartient bien à cet établissement.
+        $eleve = Eleve::where('ecole_id', $ecoleId)
+            ->findOrFail($donnees['eleve_id']);
 
         // Ne conserver que les montants strictement positifs.
         $montants = collect($donnees['frais'])
@@ -201,13 +292,32 @@ class PaiementController extends Controller
                 ]);
         }
 
+        // Les identifiants des frais sont les clés du tableau envoyé par le formulaire.
+        $idsFrais = $montants->keys()
+            ->map(fn ($id) => (int) $id);
+
+        if (
+            $idsFrais->contains(fn ($id) => $id <= 0)
+            || $idsFrais->unique()->count() !== $idsFrais->count()
+        ) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'frais' => 'La sélection des frais est invalide.',
+                ]);
+        }
+
         $resultat = DB::transaction(function () use (
             $donnees,
-            $montants
+            $montants,
+            $idsFrais,
+            $ecoleId,
+            $eleve
         ) {
-            // Verrouiller les frais concernés pour éviter les doubles encaissements.
-            $lignes = EleveFrais::where('eleve_id', $donnees['eleve_id'])
-                ->whereIn('id', $montants->keys())
+            // Verrouiller uniquement les frais de cet élève et de cet établissement.
+            $lignes = EleveFrais::where('ecole_id', $ecoleId)
+                ->where('eleve_id', $eleve->id)
+                ->whereIn('id', $idsFrais)
                 ->where('statut', '!=', 'annule')
                 ->lockForUpdate()
                 ->get()
@@ -217,23 +327,29 @@ class PaiementController extends Controller
                 abort(422, 'Un ou plusieurs frais sélectionnés sont invalides.');
             }
 
-/*
- * Vérifier si ce même encaissement a déjà été enregistré.
- * Cela évite les doubles paiements en cas de double clic
- * ou de soumission répétée du formulaire.
- */
-            $paiementsExistants = Paiement::where('eleve_id', $donnees['eleve_id'])
+            /*
+             * Vérifier si ce même encaissement a déjà été enregistré.
+             * Cela évite les doubles paiements en cas de double clic
+             * ou de soumission répétée du formulaire.
+             */
+            $paiementsExistants = Paiement::where('ecole_id', $ecoleId)
+                ->where('eleve_id', $eleve->id)
                 ->where('statut', 'valide')
-                ->whereHas('details', function ($query) use ($montants) {
-                    $query->whereIn('eleve_frais_id', $montants->keys());
+                ->whereHas('details', function ($query) use ($idsFrais, $ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->whereIn('eleve_frais_id', $idsFrais);
                 })
-                ->with('details')
+                ->with([
+                    'details' => function ($query) use ($ecoleId) {
+                        $query->where('ecole_id', $ecoleId);
+                    },
+                ])
                 ->lockForUpdate()
                 ->get();
 
             foreach ($paiementsExistants as $paiementExistant) {
-
-                $detailsExistants = $paiementExistant->details->keyBy('eleve_frais_id');
+                $detailsExistants = $paiementExistant->details
+                    ->keyBy('eleve_frais_id');
 
                 if ($detailsExistants->count() !== $montants->count()) {
                     continue;
@@ -242,13 +358,12 @@ class PaiementController extends Controller
                 $memeEncaissement = true;
 
                 foreach ($montants as $fraisId => $montant) {
-
                     $detailExistant = $detailsExistants->get($fraisId);
 
                     if (
-                        ! $detailExistant ||
-                        round((float) $detailExistant->montant_paye, 2)
-                        !== round((float) $montant, 2)
+                        ! $detailExistant
+                        || round((float) $detailExistant->montant_paye, 2)
+                            !== round((float) $montant, 2)
                     ) {
                         $memeEncaissement = false;
                         break;
@@ -257,7 +372,7 @@ class PaiementController extends Controller
 
                 if ($memeEncaissement) {
                     return [
-                        'paiement'        => $paiementExistant,
+                        'paiement' => $paiementExistant,
                         'deja_enregistre' => true,
                     ];
                 }
@@ -269,9 +384,9 @@ class PaiementController extends Controller
             foreach ($montants as $fraisId => $montant) {
                 $ligne = $lignes->get($fraisId);
 
-                $montantDu      = (float) $ligne->montant_du;
-                $montantPaye    = $this->montantDejaPaye($ligne);
-                $reste          = round($montantDu - $montantPaye, 2);
+                $montantDu = (float) $ligne->montant_du;
+                $montantPaye = $this->montantDejaPaye($ligne, $ecoleId);
+                $reste = round($montantDu - $montantPaye, 2);
                 $montantDemande = round((float) $montant, 2);
 
                 if ($reste <= 0.009) {
@@ -297,36 +412,36 @@ class PaiementController extends Controller
 
             // Générer un numéro de paiement unique.
             $numeroPaiement = 'PAY-'
-            . now()->format('Ymd-His')
-            . '-'
-            . Str::upper(Str::random(6));
+                . now()->format('Ymd-His')
+                . '-'
+                . Str::upper(Str::random(6));
 
             // Créer le paiement principal.
             $paiement = Paiement::create([
+                'ecole_id' => $ecoleId,
                 'numero_paiement' => $numeroPaiement,
-                'eleve_id'        => $donnees['eleve_id'],
-                'user_id'         => auth()->id(),
-                'date_paiement'   => Carbon::parse(
-                    $donnees['date_paiement']
-                ),
-                'montant_total'   => $montantTotal,
-                'mode_paiement'   => 'especes',
-                'statut'          => 'valide',
-                'observations'    => $donnees['observations'] ?? null,
+                'eleve_id' => $eleve->id,
+                'user_id' => auth()->id(),
+                'date_paiement' => Carbon::parse($donnees['date_paiement']),
+                'montant_total' => $montantTotal,
+                'mode_paiement' => 'especes',
+                'statut' => 'valide',
+                'observations' => $donnees['observations'] ?? null,
             ]);
 
             // Enregistrer les détails et actualiser les statuts des frais.
             foreach ($montants as $fraisId => $montant) {
-                $ligne       = $lignes->get($fraisId);
+                $ligne = $lignes->get($fraisId);
                 $montantPaye = round((float) $montant, 2);
 
                 DetailPaiement::create([
-                    'paiement_id'    => $paiement->id,
+                    'ecole_id' => $ecoleId,
+                    'paiement_id' => $paiement->id,
                     'eleve_frais_id' => $ligne->id,
-                    'montant_paye'   => $montantPaye,
+                    'montant_paye' => $montantPaye,
                 ]);
 
-                $nouveauTotalPaye = $this->montantDejaPaye($ligne);
+                $nouveauTotalPaye = $this->montantDejaPaye($ligne, $ecoleId);
 
                 $ligne->update([
                     'statut' => $this->determinerStatut(
@@ -338,19 +453,20 @@ class PaiementController extends Controller
 
             // Générer automatiquement le reçu.
             $numeroRecu = 'REC-'
-            . now()->format('Ymd-His')
-            . '-'
-            . Str::upper(Str::random(6));
+                . now()->format('Ymd-His')
+                . '-'
+                . Str::upper(Str::random(6));
 
             Recu::create([
-                'paiement_id'   => $paiement->id,
-                'numero_recu'   => $numeroRecu,
+                'ecole_id' => $ecoleId,
+                'paiement_id' => $paiement->id,
+                'numero_recu' => $numeroRecu,
                 'date_emission' => now(),
-                'observations'  => null,
+                'observations' => null,
             ]);
 
             return [
-                'paiement'        => $paiement,
+                'paiement' => $paiement,
                 'deja_enregistre' => false,
             ];
         });
@@ -366,30 +482,77 @@ class PaiementController extends Controller
             ->with('success', $message);
     }
 
-    /**
-     * Afficher les détails d'un paiement.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | DÉTAILS D'UN PAIEMENT
+    |--------------------------------------------------------------------------
+    */
+
     public function show(Paiement $paiement)
     {
         $this->verifierPermission('frais.paiements_voir');
+        $this->verifierPaiement($paiement);
+
+        $ecoleId = $this->ecoleId();
 
         $paiement->load([
-            'eleve.classe',
-            'utilisateur',
-            'details.eleveFrais.tarifFrais.typeFrais',
-            'recu',
-            'annulation.utilisateur',
+            'eleve' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId)
+                    ->with([
+                        'classe' => function ($query) use ($ecoleId) {
+                            $query->where('ecole_id', $ecoleId);
+                        },
+                    ]);
+            },
+            'utilisateur' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'details' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId)
+                    ->with([
+                        'eleveFrais' => function ($query) use ($ecoleId) {
+                            $query->where('ecole_id', $ecoleId)
+                                ->with([
+                                    'tarifFrais' => function ($query) use ($ecoleId) {
+                                        $query->where('ecole_id', $ecoleId)
+                                            ->with([
+                                                'typeFrais' => function ($query) use ($ecoleId) {
+                                                    $query->where('ecole_id', $ecoleId);
+                                                },
+                                            ]);
+                                    },
+                                ]);
+                        },
+                    ]);
+            },
+            'recu' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'annulation' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId)
+                    ->with([
+                        'utilisateur' => function ($query) use ($ecoleId) {
+                            $query->where('ecole_id', $ecoleId);
+                        },
+                    ]);
+            },
         ]);
 
         return view('frais.paiements.show', compact('paiement'));
     }
 
-    /**
-     * Annuler un paiement sans le supprimer.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | ANNULER UN PAIEMENT
+    |--------------------------------------------------------------------------
+    */
+
     public function annuler(Request $request, Paiement $paiement)
     {
         $this->verifierPermission('frais.paiements_annuler');
+        $this->verifierPaiement($paiement);
+
+        $ecoleId = $this->ecoleId();
 
         $donnees = $request->validate([
             'motif' => [
@@ -400,11 +563,14 @@ class PaiementController extends Controller
             ],
         ], [
             'motif.required' => 'Le motif de l’annulation est obligatoire.',
-            'motif.min'      => 'Le motif doit contenir au moins 5 caractères.',
+            'motif.min' => 'Le motif doit contenir au moins 5 caractères.',
         ]);
 
-        DB::transaction(function () use ($paiement, $donnees) {
-            $paiement = Paiement::whereKey($paiement->id)
+        DB::transaction(function () use ($paiement, $donnees, $ecoleId) {
+
+            // Recharger et verrouiller le paiement dans son établissement.
+            $paiement = Paiement::where('ecole_id', $ecoleId)
+                ->whereKey($paiement->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -412,9 +578,9 @@ class PaiementController extends Controller
                 abort(422, 'Ce paiement est déjà annulé.');
             }
 
-            // Verrouiller les frais concernés.
-            $details = DetailPaiement::where('paiement_id', $paiement->id)
-                ->with('eleveFrais')
+            // Récupérer uniquement les détails de ce paiement et de cette école.
+            $details = DetailPaiement::where('ecole_id', $ecoleId)
+                ->where('paiement_id', $paiement->id)
                 ->get();
 
             $idsFrais = $details
@@ -422,15 +588,26 @@ class PaiementController extends Controller
                 ->unique()
                 ->values();
 
-            $lignes = EleveFrais::whereIn('id', $idsFrais)
+            if ($idsFrais->isEmpty()) {
+                abort(422, 'Aucun frais associé à ce paiement.');
+            }
+
+            // Verrouiller les frais appartenant au même établissement.
+            $lignes = EleveFrais::where('ecole_id', $ecoleId)
+                ->whereIn('id', $idsFrais)
                 ->lockForUpdate()
                 ->get();
 
+            if ($lignes->count() !== $idsFrais->count()) {
+                abort(422, 'Certains frais associés à ce paiement sont invalides.');
+            }
+
             // Conserver la trace de l'annulation.
             AnnulationPaiement::create([
-                'paiement_id'     => $paiement->id,
-                'user_id'         => auth()->id(),
-                'motif'           => $donnees['motif'],
+                'ecole_id' => $ecoleId,
+                'paiement_id' => $paiement->id,
+                'user_id' => auth()->id(),
+                'motif' => $donnees['motif'],
                 'date_annulation' => now(),
             ]);
 
@@ -446,7 +623,7 @@ class PaiementController extends Controller
                     continue;
                 }
 
-                $montantPaye = $this->montantDejaPaye($ligne);
+                $montantPaye = $this->montantDejaPaye($ligne, $ecoleId);
 
                 $ligne->update([
                     'statut' => $this->determinerStatut(

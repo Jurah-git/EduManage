@@ -17,6 +17,7 @@ class TarifFrais extends Model
         'date_debut',
         'date_fin',
         'actif',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -29,25 +30,26 @@ class TarifFrais extends Model
         ];
     }
 
-    // Type de frais associé.
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function typeFrais(): BelongsTo
     {
         return $this->belongsTo(TypeFrais::class, 'type_frais_id');
     }
 
-    // Année scolaire concernée.
     public function anneeScolaire(): BelongsTo
     {
         return $this->belongsTo(AnneeScolaire::class, 'annee_scolaire_id');
     }
 
-    // Classe concernée.
     public function classe(): BelongsTo
     {
         return $this->belongsTo(Classe::class, 'classe_id');
     }
 
-    // Frais générés pour les élèves.
     public function elevesFrais(): HasMany
     {
         return $this->hasMany(EleveFrais::class, 'tarif_frais_id');

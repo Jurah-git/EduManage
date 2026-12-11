@@ -1,11 +1,12 @@
 <?php
-namespace App\Models;
+    namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+    use Illuminate\Database\Eloquent\Model;
+    use Illuminate\Database\Eloquent\Relations\BelongsTo;
+    use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class ActiviteParascolaire extends Model
-{
+    class ActiviteParascolaire extends Model
+    {
     protected $table = 'activite_parascolaires';
 
     protected $fillable = [
@@ -19,6 +20,7 @@ class ActiviteParascolaire extends Model
         'heure_debut',
         'heure_fin',
         'actif',
+        'ecole_id',
     ];
 
     protected $casts = [
@@ -27,17 +29,16 @@ class ActiviteParascolaire extends Model
         'actif'           => 'boolean',
     ];
 
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function getImageUrlAttribute(): ?string
     {
         return app(\App\Services\ImageStorageService::class)
             ->url($this->image);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | RELATION AVEC LES INSCRIPTIONS
-    |--------------------------------------------------------------------------
-    */
 
     public function inscriptions(): HasMany
     {

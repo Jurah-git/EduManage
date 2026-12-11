@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container-fluid py-4">
+    @include('salles._theme')
+    <div class="container-fluid py-4 salles-page">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>

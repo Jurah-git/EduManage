@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Database\Factories\UserFactory;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -18,6 +20,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable, HasRoles, SoftDeletes {
         HasRoles::hasPermissionTo as hasPermissionToViaSpatie;
     }
+
     protected $fillable = [
         'name',
         'email',
@@ -29,6 +32,8 @@ class User extends Authenticatable
         'adresse',
         'fonction',
         'statut',
+        'ecole_id',
+        'role',
     ];
 
     protected $hidden = [
@@ -40,9 +45,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'date_naissance'    => 'date',
-            'statut'            => 'boolean',
+            'password' => 'hashed',
+            'date_naissance' => 'date',
+            'statut' => 'boolean',
         ];
     }
 
@@ -60,6 +65,7 @@ class User extends Authenticatable
                 );
             } catch (\Throwable $e) {
                 report($e);
+
                 return null;
             }
         }
@@ -67,19 +73,27 @@ class User extends Authenticatable
         return Storage::disk('public')->url($this->photo);
     }
 
+    /**
+     * Vérifier une permission dans le contexte de l'établissement.
+     */
     public function hasPermissionTo($permission, $guardName = null): bool
     {
-        if (
-            $this->exists &&
-            (
-                (int) $this->id === 1 ||
-                $this->hasRole('Administrateur')
-            )
-        ) {
-            return true;
-        }
-
         try {
+            // L'administrateur possède toutes les permissions
+            // uniquement dans le contexte de son propre établissement.
+            if ($this->exists && $this->ecole_id) {
+                $teamId = app(PermissionRegistrar::class)
+                    ->getPermissionsTeamId();
+
+                if (
+                    $teamId !== null &&
+                    (int) $teamId === (int) $this->ecole_id &&
+                    $this->hasRole('Administrateur')
+                ) {
+                    return true;
+                }
+            }
+
             return $this->hasPermissionToViaSpatie($permission, $guardName);
         } catch (PermissionDoesNotExist $exception) {
             return false;
@@ -118,5 +132,10 @@ class User extends Authenticatable
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);
+    }
+
+    public function ecole(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
     }
 }

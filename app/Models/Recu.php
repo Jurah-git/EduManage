@@ -13,6 +13,7 @@ class Recu extends Model
         'numero_recu',
         'date_emission',
         'observations',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -22,7 +23,11 @@ class Recu extends Model
         ];
     }
 
-    // Paiement correspondant à ce reçu.
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function paiement(): BelongsTo
     {
         return $this->belongsTo(Paiement::class, 'paiement_id');

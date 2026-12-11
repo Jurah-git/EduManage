@@ -12,6 +12,7 @@ class Message extends Model
         'sender_id',
         'contenu',
         'read_at',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -19,6 +20,11 @@ class Message extends Model
         return [
             'read_at' => 'datetime',
         ];
+    }
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
     }
 
     public function conversation(): BelongsTo

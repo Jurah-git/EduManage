@@ -19,10 +19,25 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class ConfigController extends Controller
 {
+    /**
+     * Récupérer l'établissement de l'utilisateur connecté.
+     */
+    private function ecoleId(): int
+    {
+        $ecoleId = auth()->user()?->ecole_id;
 
+        abort_if(! $ecoleId, 403, 'Aucun établissement associé à ce compte.');
+
+        return (int) $ecoleId;
+    }
+
+    /**
+     * Vérifier une permission.
+     */
     private function verifierPermission(string $permission): void
     {
         abort_unless(
@@ -33,7 +48,39 @@ class ConfigController extends Controller
     }
 
     /**
-     * Supprime une photo utilisateur du stockage correspondant.
+     * Vérifier qu'un utilisateur appartient à l'établissement connecté.
+     */
+    private function verifierUtilisateur(User $user): void
+    {
+        abort_unless(
+            (int) $user->ecole_id === $this->ecoleId(),
+            404
+        );
+    }
+
+    /**
+     * Vérifier qu'une activité appartient à l'établissement connecté.
+     */
+    private function verifierActivite(ActiviteParascolaire $activite): void
+    {
+        abort_unless(
+            (int) $activite->ecole_id === $this->ecoleId(),
+            404
+        );
+    }
+
+    /**
+     * Récupérer les paramètres de l'établissement.
+     */
+    private function obtenirSetting(): EcoleSetting
+    {
+        return EcoleSetting::firstOrCreate([
+            'ecole_id' => $this->ecoleId(),
+        ]);
+    }
+
+    /**
+     * Supprimer une photo utilisateur du stockage correspondant.
      * Compatible avec les anciennes photos locales et les nouvelles photos B2.
      */
     private function supprimerPhotoUtilisateur(?string $photo): void
@@ -55,23 +102,31 @@ class ConfigController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | FORM AJOUT USER
+    | FORMULAIRE AJOUT UTILISATEUR
     |--------------------------------------------------------------------------
     */
 
     public function usersCreate()
     {
-        $parents = ParentEleve::whereNull('user_id')
+        $ecoleId = $this->ecoleId();
+
+        $parents = ParentEleve::where('ecole_id', $ecoleId)
+            ->whereNull('user_id')
             ->orderBy('nom')
             ->orderBy('prenom')
             ->get();
 
-        $eleves = Eleve::whereNull('user_id')
+        $eleves = Eleve::where('ecole_id', $ecoleId)
+            ->whereNull('user_id')
             ->orderBy('nom')
             ->orderBy('prenom')
             ->get();
 
-        $roles = Role::where('guard_name', 'web')
+        // Les rôles restent globaux, mais le rôle Super Administrateur SaaS
+        // ne doit jamais être attribué depuis le panneau d'une école.
+        $roles = Role::where('team_id', $ecoleId)
+            ->where('guard_name', 'web')
+            ->where('name', '!=', 'Super Administrateur SaaS')
             ->orderBy('name')
             ->get();
 
@@ -84,59 +139,82 @@ class ConfigController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | LISTE USERS
+    | LISTE UTILISATEURS
     |--------------------------------------------------------------------------
     */
 
     public function usersList()
     {
-        $users = User::latest()->get();
+        $ecoleId = $this->ecoleId();
+
+        $users = User::where('ecole_id', $ecoleId)
+            ->latest()
+            ->get();
 
         return view('config.users_list', compact('users'));
     }
 
     /*
     |--------------------------------------------------------------------------
-    | AFFICHER LES DETAILS D'UN UTILISATEUR
+    | DÉTAILS UTILISATEUR
     |--------------------------------------------------------------------------
     */
 
     public function usersShow(User $user)
     {
+        $this->verifierUtilisateur($user);
+
         return view('config.users_show', compact('user'));
     }
 
     /*
     |--------------------------------------------------------------------------
-    | STORE USER
+    | CRÉATION UTILISATEUR
     |--------------------------------------------------------------------------
     */
 
     public function usersStore(Request $request)
     {
+        $ecoleId = $this->ecoleId();
+
+        $registrar      = app(PermissionRegistrar::class);
+        $ancienneEquipe = $registrar->getPermissionsTeamId();
+        $registrar->setPermissionsTeamId($ecoleId);
+
         $data = $request->validate([
-            'name'           => 'required|string|max:255',
-            'email'          => 'required|email|unique:users,email',
-            'password'       => 'required|string|min:8',
+            'name'           => ['required', 'string', 'max:255'],
+
+            // L'adresse email reste unique globalement dans la plateforme.
+            'email'          => ['required', 'email', 'unique:users,email'],
+
+            'password'       => ['required', 'string', 'min:8'],
 
             'role'           => [
                 'required',
                 Rule::exists('roles', 'name')
-                    ->where('guard_name', 'web'),
+                    ->where(function ($query) use ($ecoleId) {
+                        $query->where('team_id', $ecoleId)
+                            ->where('guard_name', 'web')
+                            ->where('name', '!=', 'Super Administrateur SaaS');
+                    }),
             ],
 
             'parent_id'      => [
                 'nullable',
                 'required_if:role,Parent',
                 'integer',
-                Rule::exists('parents', 'id')->whereNull('user_id'),
+                Rule::exists('parents', 'id')
+                    ->where('ecole_id', $ecoleId)
+                    ->whereNull('user_id'),
             ],
 
             'eleve_id'       => [
                 'nullable',
                 'required_if:role,eleve',
                 'integer',
-                Rule::exists('eleves', 'id')->whereNull('user_id'),
+                Rule::exists('eleves', 'id')
+                    ->where('ecole_id', $ecoleId)
+                    ->whereNull('user_id'),
             ],
 
             'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -154,45 +232,47 @@ class ConfigController extends Controller
             $chemin = $request->file('photo')->store('users', 'b2');
 
             if (! $chemin) {
-                throw new \RuntimeException('Impossible d’enregistrer la photo sur Backblaze B2.');
+                throw new \RuntimeException(
+                    'Impossible d’enregistrer la photo sur Backblaze B2.'
+                );
             }
 
             $photo = 'b2:' . $chemin;
         }
 
         try {
-            DB::transaction(function () use ($data, $photo) {
+            DB::transaction(function () use ($data, $photo, $ecoleId) {
 
                 /*
-            |--------------------------------------------------------------------------
-            | VERIFICATION ET VERROUILLAGE DE LA FICHE ELEVE
-            |--------------------------------------------------------------------------
-            */
+                |--------------------------------------------------------------------------
+                | VÉRIFICATION ET VERROUILLAGE DE LA FICHE ÉLÈVE
+                |--------------------------------------------------------------------------
+                */
 
                 $eleve = null;
 
                 if ($data['role'] === 'eleve') {
-                    $eleve = Eleve::whereKey($data['eleve_id'])
+                    $eleve = Eleve::where('ecole_id', $ecoleId)
+                        ->whereKey($data['eleve_id'])
                         ->whereNull('user_id')
                         ->lockForUpdate()
                         ->first();
 
                     if (! $eleve) {
                         throw ValidationException::withMessages([
-                            'eleve_id' => 'Cet élève possède déjà un compte utilisateur.',
+                            'eleve_id' => 'Cet élève possède déjà un compte utilisateur ou ne dépend pas de votre établissement.',
                         ]);
                     }
                 }
 
                 /*
-            |--------------------------------------------------------------------------
-            | CREATION DU COMPTE
-            |--------------------------------------------------------------------------
-            */
+                |--------------------------------------------------------------------------
+                | CRÉATION DU COMPTE
+                |--------------------------------------------------------------------------
+                */
 
                 $nomUtilisateur = $data['name'];
 
-                // Pour un compte élève, reprendre le nom de sa fiche scolaire.
                 if ($eleve) {
                     $nomUtilisateur = trim(
                         ($eleve->nom ?? '') . ' ' . ($eleve->prenom ?? '')
@@ -204,6 +284,7 @@ class ConfigController extends Controller
                 }
 
                 $user = User::create([
+                    'ecole_id'       => $ecoleId,
                     'name'           => $nomUtilisateur,
                     'email'          => $data['email'],
                     'password'       => Hash::make($data['password']),
@@ -217,29 +298,34 @@ class ConfigController extends Controller
                 ]);
 
                 /*
-            |--------------------------------------------------------------------------
-            | ATTRIBUTION DU ROLE
-            |--------------------------------------------------------------------------
-            */
+                |--------------------------------------------------------------------------
+                | ATTRIBUTION DU RÔLE
+                |--------------------------------------------------------------------------
+                */
 
-                $user->assignRole($data['role']);
+                $role = Role::where('team_id', $ecoleId)
+                    ->where('guard_name', 'web')
+                    ->where('name', $data['role'])
+                    ->firstOrFail();
+
+                $user->assignRole($role);
 
                 /*
-            |--------------------------------------------------------------------------
-            | ASSOCIATION DE LA FICHE PARENT
-            |--------------------------------------------------------------------------
-            */
+                |--------------------------------------------------------------------------
+                | ASSOCIATION DE LA FICHE PARENT
+                |--------------------------------------------------------------------------
+                */
 
                 if ($data['role'] === 'Parent') {
-
-                    $parent = ParentEleve::whereKey($data['parent_id'])
+                    $parent = ParentEleve::where('ecole_id', $ecoleId)
+                        ->whereKey($data['parent_id'])
                         ->whereNull('user_id')
                         ->lockForUpdate()
                         ->first();
 
                     if (! $parent) {
                         throw ValidationException::withMessages([
-                            'parent_id' => 'Cette fiche parent possède déjà un compte utilisateur.',
+                            'parent_id' => 'Cette fiche parent possède déjà un compte utilisateur ou ne dépend pas de votre établissement.',
                         ]);
                     }
 
@@ -248,19 +334,21 @@ class ConfigController extends Controller
                 }
 
                 /*
-            |--------------------------------------------------------------------------
-            | ASSOCIATION DE LA FICHE ELEVE
-            |--------------------------------------------------------------------------
-            */
+                |--------------------------------------------------------------------------
+                | ASSOCIATION DE LA FICHE ÉLÈVE
+                |--------------------------------------------------------------------------
+                */
 
                 if ($data['role'] === 'eleve') {
-
                     $eleve->user_id = $user->id;
                     $eleve->save();
                 }
             });
 
-        } catch (\Throwable $e) {
+                } catch (\Throwable $e) {
+
+            // Restaurer le contexte Spatie Teams en cas d'erreur.
+            $registrar->setPermissionsTeamId($ancienneEquipe);
 
             if ($photo) {
                 $this->supprimerPhotoUtilisateur($photo);
@@ -268,6 +356,9 @@ class ConfigController extends Controller
 
             throw $e;
         }
+
+        // Restaurer le contexte Spatie Teams après succès.
+        $registrar->setPermissionsTeamId($ancienneEquipe);
 
         return redirect()
             ->route('config.users.list')
@@ -282,6 +373,8 @@ class ConfigController extends Controller
 
     public function usersEdit(User $user)
     {
+        $this->verifierUtilisateur($user);
+
         return view('config.users_edit', compact('user'));
     }
 
@@ -293,9 +386,16 @@ class ConfigController extends Controller
 
     public function usersUpdate(Request $request, User $user)
     {
+        $this->verifierUtilisateur($user);
+
         $request->validate([
-            'name'           => 'required|string|max:255',
-            'email'          => 'required|email|unique:users,email,' . $user->id,
+            'name'           => ['required', 'string', 'max:255'],
+
+            'email'          => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
 
             'photo'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'telephone'      => 'nullable|string|max:50',
@@ -304,7 +404,6 @@ class ConfigController extends Controller
             'adresse'        => 'nullable|string|max:1000',
             'fonction'       => 'nullable|string|max:255',
             'statut'         => 'required|boolean',
-
             'password'       => 'nullable|string|min:8|confirmed',
         ]);
 
@@ -324,7 +423,6 @@ class ConfigController extends Controller
             $user->password = Hash::make($request->password);
         }
 
-        // Enregistrer la nouvelle photo sur Backblaze B2
         if ($request->hasFile('photo')) {
             $chemin = $request->file('photo')->store('users', 'b2');
 
@@ -341,7 +439,6 @@ class ConfigController extends Controller
         try {
             $user->save();
         } catch (\Throwable $e) {
-            // Si la sauvegarde échoue, supprimer uniquement la nouvelle photo.
             if ($nouvellePhoto) {
                 $this->supprimerPhotoUtilisateur($nouvellePhoto);
             }
@@ -349,7 +446,6 @@ class ConfigController extends Controller
             throw $e;
         }
 
-        // Supprimer l'ancienne photo seulement après la sauvegarde réussie.
         if ($nouvellePhoto && $anciennePhoto) {
             $this->supprimerPhotoUtilisateur($anciennePhoto);
         }
@@ -361,12 +457,14 @@ class ConfigController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | DELETE USER
+    | SUPPRESSION UTILISATEUR
     |--------------------------------------------------------------------------
     */
 
     public function usersDelete(User $user)
     {
+        $this->verifierUtilisateur($user);
+
         if ((int) $user->id === 1) {
             return back()->with(
                 'error',
@@ -397,9 +495,10 @@ class ConfigController extends Controller
 
     public function pointage()
     {
-        abort_unless(auth()->user()?->aPermission('pointage.voir'), 403);
+        $this->verifierPermission('pointage.voir');
 
-        $setting = EcoleSetting::first();
+        $setting = EcoleSetting::where('ecole_id', $this->ecoleId())
+            ->first();
 
         $valeursParDefaut = [
             'ouverture_portail'   => '07:15',
@@ -432,12 +531,7 @@ class ConfigController extends Controller
 
     public function updatePointage(Request $request)
     {
-        if (! auth()->user()?->aPermission('pointage.modifier')) {
-            return back()->with(
-                'error',
-                'Vous n’êtes pas autorisé à modifier la configuration du pointage.'
-            );
-        }
+        $this->verifierPermission('pointage.modifier');
 
         $data = $request->validate([
             'ouverture_portail'   => 'required|date_format:H:i',
@@ -459,10 +553,9 @@ class ConfigController extends Controller
 
         $data['alerter_parents']  = $request->boolean('alerter_parents');
         $data['inclure_bulletin'] = $request->boolean('inclure_bulletin');
-
         $data['jours_justification'] ??= 3;
 
-        $setting = EcoleSetting::first() ?? new EcoleSetting();
+        $setting = $this->obtenirSetting();
 
         $setting->pointage_config = $data;
         $setting->save();
@@ -480,7 +573,8 @@ class ConfigController extends Controller
 
     public function modePaiement()
     {
-        $setting = EcoleSetting::first();
+        $setting = EcoleSetting::where('ecole_id', $this->ecoleId())
+            ->first();
 
         $modesParDefaut = [
             'especes'      => [
@@ -537,6 +631,8 @@ class ConfigController extends Controller
 
     public function updateModePaiement(Request $request)
     {
+        $this->ecoleId();
+
         $request->validate([
             'modes'           => 'required|array',
             'modes.*.actif'   => 'nullable|boolean',
@@ -582,7 +678,7 @@ class ConfigController extends Controller
             ],
         ];
 
-        $setting = EcoleSetting::firstOrCreate([]);
+        $setting = $this->obtenirSetting();
 
         $modes = array_replace_recursive(
             $modesParDefaut,
@@ -590,9 +686,9 @@ class ConfigController extends Controller
         );
 
         foreach ($modes as $key => &$mode) {
-
-            $mode['actif'] = (bool) (
-                $request->input("modes.$key.actif", false)
+            $mode['actif'] = (bool) $request->input(
+                "modes.$key.actif",
+                false
             );
 
             $mode['details'] = $request->input(
@@ -616,13 +712,23 @@ class ConfigController extends Controller
     | ACTIVITÉS PARASCOLAIRES
     |--------------------------------------------------------------------------
     */
+
     public function parascolaires()
     {
-
         $this->verifierPermission('parascolaires.voir');
-        $activites = ActiviteParascolaire::latest()->get();
 
-        $eleves = Eleve::with('classe')
+        $ecoleId = $this->ecoleId();
+
+        $activites = ActiviteParascolaire::where('ecole_id', $ecoleId)
+            ->latest()
+            ->get();
+
+        $eleves = Eleve::where('ecole_id', $ecoleId)
+            ->with([
+                'classe' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
             ->orderBy('nom')
             ->orderBy('prenom')
             ->get();
@@ -634,30 +740,38 @@ class ConfigController extends Controller
         ]);
     }
 
-    /**
-     * INSCRIRE UN ÉLÈVE À UNE ACTIVITÉ PARASCOLAIRE
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | INSCRIRE UN ÉLÈVE À UNE ACTIVITÉ PARASCOLAIRE
+    |--------------------------------------------------------------------------
+    */
 
     public function parascolairesInscrire(Request $request)
     {
         $this->verifierPermission('parascolaires.inscrire');
+
+        $ecoleId = $this->ecoleId();
+
         $data = $request->validate([
             'activite_parascolaire_id' => [
                 'required',
                 'integer',
-                'exists:activite_parascolaires,id',
+                Rule::exists('activite_parascolaires', 'id')
+                    ->where('ecole_id', $ecoleId),
             ],
+
             'eleve_id'                 => [
                 'required',
                 'integer',
-                'exists:eleves,id',
+                Rule::exists('eleves', 'id')
+                    ->where('ecole_id', $ecoleId),
             ],
+
             'observations'             => 'nullable|string|max:1000',
         ]);
 
-        $activite = ActiviteParascolaire::findOrFail(
-            $data['activite_parascolaire_id']
-        );
+        $activite = ActiviteParascolaire::where('ecole_id', $ecoleId)
+            ->findOrFail($data['activite_parascolaire_id']);
 
         if (! $activite->actif) {
             return back()
@@ -668,7 +782,9 @@ class ConfigController extends Controller
                 ->withInput();
         }
 
-        $anneeScolaire = AnneeScolaire::where('active', true)->first();
+        $anneeScolaire = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->where('active', true)
+            ->first();
 
         if (! $anneeScolaire) {
             return back()->with(
@@ -677,7 +793,8 @@ class ConfigController extends Controller
             );
         }
 
-        $eleve = Eleve::findOrFail($data['eleve_id']);
+        $eleve = Eleve::where('ecole_id', $ecoleId)
+            ->findOrFail($data['eleve_id']);
 
         if (! $eleve->classe_id) {
             return back()->with(
@@ -686,10 +803,21 @@ class ConfigController extends Controller
             );
         }
 
-        $inscriptionExiste = InscriptionActivite::where(
-            'eleve_id',
-            $eleve->id
-        )
+        // Vérifier également que la classe appartient à l'établissement.
+        $classeValide = DB::table('classes')
+            ->where('id', $eleve->classe_id)
+            ->where('ecole_id', $ecoleId)
+            ->exists();
+
+        if (! $classeValide) {
+            return back()->with(
+                'error',
+                'La classe associée à cet élève ne dépend pas de votre établissement.'
+            );
+        }
+
+        $inscriptionExiste = InscriptionActivite::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $eleve->id)
             ->where('activite_parascolaire_id', $activite->id)
             ->where('annee_scolaire_id', $anneeScolaire->id)
             ->exists();
@@ -705,10 +833,17 @@ class ConfigController extends Controller
             $eleve,
             $activite,
             $anneeScolaire,
-            $data
+            $data,
+            $ecoleId
         ) {
-            // 1. Enregistrer l'inscription acceptée.
+            /*
+            |--------------------------------------------------------------------------
+            | CRÉER L'INSCRIPTION
+            |--------------------------------------------------------------------------
+            */
+
             $inscription = InscriptionActivite::create([
+                'ecole_id'                 => $ecoleId,
                 'eleve_id'                 => $eleve->id,
                 'activite_parascolaire_id' => $activite->id,
                 'annee_scolaire_id'        => $anneeScolaire->id,
@@ -720,7 +855,12 @@ class ConfigController extends Controller
 
             $montant = (float) $inscription->tarif_applique;
 
-            // 2. Une activité gratuite ne génère aucune créance.
+            /*
+            |--------------------------------------------------------------------------
+            | ACTIVITÉ GRATUITE
+            |--------------------------------------------------------------------------
+            */
+
             if (
                 $activite->periodicite === 'Gratuit'
                 || $montant <= 0
@@ -728,9 +868,15 @@ class ConfigController extends Controller
                 return;
             }
 
-            // 3. Retrouver ou créer le type de frais de cette activité.
+            /*
+            |--------------------------------------------------------------------------
+            | RETROUVER OU CRÉER LE TYPE DE FRAIS
+            |--------------------------------------------------------------------------
+            */
+
             $typeFrais = TypeFrais::firstOrCreate(
                 [
+                    'ecole_id'                 => $ecoleId,
                     'activite_parascolaire_id' => $activite->id,
                 ],
                 [
@@ -741,10 +887,15 @@ class ConfigController extends Controller
                 ]
             );
 
-            // 4. Retrouver ou créer le tarif financier
-            // correspondant à l'année et à la classe de l'élève.
+            /*
+            |--------------------------------------------------------------------------
+            | RETROUVER OU CRÉER LE TARIF FINANCIER
+            |--------------------------------------------------------------------------
+            */
+
             $tarifFrais = TarifFrais::firstOrCreate(
                 [
+                    'ecole_id'          => $ecoleId,
                     'type_frais_id'     => $typeFrais->id,
                     'annee_scolaire_id' => $anneeScolaire->id,
                     'classe_id'         => $eleve->classe_id,
@@ -757,10 +908,15 @@ class ConfigController extends Controller
                 ]
             );
 
-            // 5. Créer la créance dans le système financier existant.
-            // Le montant est celui enregistré au moment de l'inscription.
+            /*
+            |--------------------------------------------------------------------------
+            | CRÉER LA CRÉANCE FINANCIÈRE
+            |--------------------------------------------------------------------------
+            */
+
             EleveFrais::firstOrCreate(
                 [
+                    'ecole_id'                => $ecoleId,
                     'inscription_activite_id' => $inscription->id,
                 ],
                 [
@@ -787,11 +943,19 @@ class ConfigController extends Controller
             );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | CRÉER UNE ACTIVITÉ PARASCOLAIRE
+    |--------------------------------------------------------------------------
+    */
+
     public function parascolairesStore(
         Request $request,
         ImageStorageService $imageStorage
     ) {
         $this->verifierPermission('parascolaires.creer');
+
+        $ecoleId = $this->ecoleId();
 
         $data = $request->validate([
             'nom'             => 'required|string|max:150',
@@ -807,13 +971,14 @@ class ConfigController extends Controller
             'actif'           => 'nullable|boolean',
         ]);
 
-        $data['jours'] = $data['jours'] ?? [];
-        $data['actif'] = $request->boolean('actif');
+        $data['ecole_id'] = $ecoleId;
+        $data['jours']    = $data['jours'] ?? [];
+        $data['actif']    = $request->boolean('actif');
 
         if (
-            ! empty($data['heure_debut']) &&
-            ! empty($data['heure_fin']) &&
-            $data['heure_fin'] <= $data['heure_debut']
+            ! empty($data['heure_debut'])
+            && ! empty($data['heure_fin'])
+            && $data['heure_fin'] <= $data['heure_debut']
         ) {
             return back()
                 ->withErrors([
@@ -849,12 +1014,29 @@ class ConfigController extends Controller
             ->with('success', 'Activité parascolaire créée avec succès.');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | FORMULAIRE MODIFICATION ACTIVITÉ
+    |--------------------------------------------------------------------------
+    */
+
     public function parascolairesEdit(ActiviteParascolaire $activite)
     {
         $this->verifierPermission('parascolaires.modifier');
-        $activites = ActiviteParascolaire::latest()->get();
+        $this->verifierActivite($activite);
 
-        $eleves = Eleve::with('classe')
+        $ecoleId = $this->ecoleId();
+
+        $activites = ActiviteParascolaire::where('ecole_id', $ecoleId)
+            ->latest()
+            ->get();
+
+        $eleves = Eleve::where('ecole_id', $ecoleId)
+            ->with([
+                'classe' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
             ->orderBy('nom')
             ->orderBy('prenom')
             ->get();
@@ -866,12 +1048,19 @@ class ConfigController extends Controller
         ]);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | MODIFIER UNE ACTIVITÉ PARASCOLAIRE
+    |--------------------------------------------------------------------------
+    */
+
     public function parascolairesUpdate(
         Request $request,
         ActiviteParascolaire $activite,
         ImageStorageService $imageStorage
     ) {
         $this->verifierPermission('parascolaires.modifier');
+        $this->verifierActivite($activite);
 
         $data = $request->validate([
             'nom'             => 'required|string|max:150',
@@ -891,9 +1080,9 @@ class ConfigController extends Controller
         $data['actif'] = $request->boolean('actif');
 
         if (
-            ! empty($data['heure_debut']) &&
-            ! empty($data['heure_fin']) &&
-            $data['heure_fin'] <= $data['heure_debut']
+            ! empty($data['heure_debut'])
+            && ! empty($data['heure_fin'])
+            && $data['heure_fin'] <= $data['heure_debut']
         ) {
             return back()
                 ->withErrors([
@@ -915,6 +1104,9 @@ class ConfigController extends Controller
                 $data['image'] = $nouvelleImage;
             }
 
+            // Ne jamais permettre de changer l'établissement propriétaire.
+            unset($data['ecole_id']);
+
             $activite->update($data);
 
         } catch (\Throwable $e) {
@@ -925,7 +1117,6 @@ class ConfigController extends Controller
             throw $e;
         }
 
-        // Supprimer l'ancienne image uniquement après la mise à jour réussie.
         if ($nouvelleImage && $ancienneImage) {
             $imageStorage->delete($ancienneImage);
         }
@@ -935,9 +1126,17 @@ class ConfigController extends Controller
             ->with('success', 'Activité parascolaire modifiée avec succès.');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | ACTIVER / DÉSACTIVER UNE ACTIVITÉ
+    |--------------------------------------------------------------------------
+    */
+
     public function parascolairesToggle(ActiviteParascolaire $activite)
     {
         $this->verifierPermission('parascolaires.modifier');
+        $this->verifierActivite($activite);
+
         $activite->update([
             'actif' => ! $activite->actif,
         ]);
@@ -947,11 +1146,18 @@ class ConfigController extends Controller
             ->with('success', 'Statut de l’activité modifié avec succès.');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | SUPPRIMER UNE ACTIVITÉ
+    |--------------------------------------------------------------------------
+    */
+
     public function parascolairesDestroy(
         ActiviteParascolaire $activite,
         ImageStorageService $imageStorage
     ) {
         $this->verifierPermission('parascolaires.supprimer');
+        $this->verifierActivite($activite);
 
         $ancienneImage = $activite->image;
 

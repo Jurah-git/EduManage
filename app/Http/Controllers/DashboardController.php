@@ -14,9 +14,30 @@ use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
+    /**
+     * Récupérer l'établissement de l'utilisateur connecté.
+     */
+    private function ecoleId(): int
+    {
+        $ecoleId = auth()->user()?->ecole_id;
+
+        abort_if(
+            ! $ecoleId,
+            403,
+            'Aucun établissement associé à ce compte.'
+        );
+
+        return (int) $ecoleId;
+    }
+
+    /**
+     * Tableau de bord principal.
+     */
     public function index()
     {
         $user = auth()->user();
+
+        abort_unless($user, 401);
 
         /*
         |--------------------------------------------------------------------------
@@ -26,8 +47,23 @@ class DashboardController extends Controller
 
         if ($user->hasRole('Parent')) {
 
+            $ecoleId = $this->ecoleId();
+
             $parent = $user->parentEleve()
-                ->with(['eleves.classe'])
+                ->where('ecole_id', $ecoleId)
+                ->with([
+                    'eleves' => function ($query) use ($ecoleId) {
+                        $query->where('eleves.ecole_id', $ecoleId)
+                            ->with([
+                                'classe' => function ($classeQuery) use ($ecoleId) {
+                                    $classeQuery->where(
+                                        'classes.ecole_id',
+                                        $ecoleId
+                                    );
+                                },
+                            ]);
+                    },
+                ])
                 ->first();
 
             if (! $parent) {
@@ -44,23 +80,39 @@ class DashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | ESPACE ELEVE
+        | ESPACE ÉLÈVE
         |--------------------------------------------------------------------------
         */
 
         if ($user->hasRole('eleve')) {
             return redirect()->route('eleve.dashboard');
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | CONTEXTE DE L'ÉTABLISSEMENT
+        |--------------------------------------------------------------------------
+        */
+
+        $ecoleId = $this->ecoleId();
+
         /*
         |--------------------------------------------------------------------------
         | STATISTIQUES GÉNÉRALES
         |--------------------------------------------------------------------------
         */
 
-        $totalEleves      = Eleve::count();
-        $totalClasses     = Classe::count();
-        $totalUsers       = User::count();
-        $totalEnseignants = Enseignant::count();
+        $totalEleves = Eleve::where('ecole_id', $ecoleId)
+            ->count();
+
+        $totalClasses = Classe::where('ecole_id', $ecoleId)
+            ->count();
+
+        $totalUsers = User::where('ecole_id', $ecoleId)
+            ->count();
+
+        $totalEnseignants = Enseignant::where('ecole_id', $ecoleId)
+            ->count();
 
         /*
         |--------------------------------------------------------------------------
@@ -68,7 +120,9 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $anneeScolaireActive = AnneeScolaire::where('active', true)->first();
+        $anneeScolaireActive = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->where('active', true)
+            ->first();
 
         /*
         |--------------------------------------------------------------------------
@@ -76,7 +130,13 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $elevesParClasse = Eleve::with('classe:id,nom')
+        $elevesParClasse = Eleve::where('ecole_id', $ecoleId)
+            ->with([
+                'classe' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->select('id', 'nom');
+                },
+            ])
             ->get()
             ->groupBy(function ($eleve) {
                 return $eleve->classe?->nom ?? 'Sans classe';
@@ -102,10 +162,14 @@ class DashboardController extends Controller
             'Non renseigné / Autre' => 0,
         ];
 
-        $eleves = Eleve::select('sexe')->get();
+        $eleves = Eleve::where('ecole_id', $ecoleId)
+            ->select('sexe')
+            ->get();
 
         foreach ($eleves as $eleve) {
-            $sexe = Str::ascii(mb_strtolower(trim($eleve->sexe ?? '')));
+            $sexe = Str::ascii(
+                mb_strtolower(trim($eleve->sexe ?? ''))
+            );
 
             if (in_array($sexe, ['m', 'masculin', 'homme', 'garcon'])) {
                 $elevesParSexe['Garçons']++;
@@ -122,7 +186,7 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $inscriptionsQuery = Inscription::query();
+        $inscriptionsQuery = Inscription::where('ecole_id', $ecoleId);
 
         if ($anneeScolaireActive) {
             $inscriptionsQuery->where(
@@ -151,9 +215,11 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $paiementsValidesQuery = Paiement::where('statut', 'valide');
+        $paiementsValidesQuery = Paiement::where('ecole_id', $ecoleId)
+            ->where('statut', 'valide');
 
-        $totalPaiementsValides = (clone $paiementsValidesQuery)->count();
+        $totalPaiementsValides = (clone $paiementsValidesQuery)
+            ->count();
 
         $totalEncaisse = (clone $paiementsValidesQuery)
             ->sum('montant_total');
@@ -181,11 +247,17 @@ class DashboardController extends Controller
 
         $paiementsRecents = (clone $paiementsValidesQuery)
             ->where('date_paiement', '>=', $dateDebutGraphique)
-            ->get(['date_paiement', 'montant_total']);
+            ->get([
+                'date_paiement',
+                'montant_total',
+            ]);
 
-        $paiementsParMois = $paiementsRecents->groupBy(function ($paiement) {
-            return Carbon::parse($paiement->date_paiement)->format('Y-m');
-        });
+        $paiementsParMois = $paiementsRecents->groupBy(
+            function ($paiement) {
+                return Carbon::parse($paiement->date_paiement)
+                    ->format('Y-m');
+            }
+        );
 
         $encaissementsParMois = collect(range(5, 0))
             ->map(function ($decalage) use ($paiementsParMois) {
@@ -213,9 +285,18 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $dateDebutAnnee         = $anneeScolaireActive?->date_debut?->format('Y-m-d');
-        $dateFinAnnee           = $anneeScolaireActive?->date_fin?->format('Y-m-d');
+        $dateDebutAnnee = $anneeScolaireActive?->date_debut?->format('Y-m-d');
+
+        $dateFinAnnee = $anneeScolaireActive?->date_fin?->format('Y-m-d');
+
+        /*
+        |--------------------------------------------------------------------------
+        | ACTIVITÉS PARASCOLAIRES DE L'ÉTABLISSEMENT
+        |--------------------------------------------------------------------------
+        */
+
         $activitesParascolaires = ActiviteParascolaire::query()
+            ->where('ecole_id', $ecoleId)
             ->where('actif', true)
             ->orderBy('nom')
             ->get([

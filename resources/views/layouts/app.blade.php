@@ -1912,7 +1912,6 @@
                 padding: 0;
             }
         }
-        
     </style>
 
 </head>
@@ -1941,12 +1940,16 @@
             @endif
 
             <div class="sidebar-title">
-
-                @if (isset($ecole) && $ecole && $ecole->nom_ecole)
+                @if (auth()->user()->hasRole('Super Administrateur SaaS'))
+                    <h3>EduManage SaaS</h3>
+                    <span>Administration centrale</span>
+                @elseif (isset($ecole) && $ecole && $ecole->nom_ecole)
                     <h3>{{ $ecole->nom_ecole }}</h3>
                     <span>ERP Scolaire</span>
+                @else
+                    <h3>EduManage</h3>
+                    <span>Gestion scolaire</span>
                 @endif
-
             </div>
 
         </div>
@@ -1964,17 +1967,81 @@
                 </button>
             </div>
 
+            @if (auth()->user()->hasRole('Super Administrateur SaaS'))
+                {{-- MENU SUPER ADMINISTRATEUR SAAS --}}
 
-            {{-- MENU PRINCIPAL : MASQUÉ POUR LES ÉLÈVES --}}
-            @unless (auth()->user()->hasRole('eleve'))
-                <div class="menu-section-title">ESPACE PRINCIPAL</div>
+                <div class="menu-section-title">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    ADMINISTRATION CENTRALE
+                </div>
 
-                <a href="{{ auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard') }}"
-                    class="sidebar-link {{ request()->routeIs('dashboard', 'parent.dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-grid"></i>
-                    <span>Tableau de bord</span>
+                <a href="{{ route('super-admin.dashboard') }}"
+                    class="sidebar-link {{ request()->routeIs('super-admin.dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Tableau de bord SaaS</span>
                 </a>
-            @endunless
+
+                <a href="{{ route('super-admin.ecoles.index') }}"
+                    class="sidebar-link {{ request()->routeIs('super-admin.ecoles.*') ? 'active' : '' }}">
+                    <i class="bi bi-buildings"></i>
+                    <span>Gestion des établissements</span>
+                </a>
+
+                <div class="menu-section-title">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    GESTION SAAS
+                </div>
+
+                <a href="javascript:void(0)" class="sidebar-link disabled" title="Module à développer">
+                    <i class="bi bi-people"></i>
+                    <span>Administrateurs</span>
+                    <small class="ms-auto">À venir</small>
+                </a>
+
+                <a href="javascript:void(0)" class="sidebar-link disabled" title="Module à développer">
+                    <i class="bi bi-credit-card"></i>
+                    <span>Abonnements</span>
+                    <small class="ms-auto">À venir</small>
+                </a>
+
+                <a href="javascript:void(0)" class="sidebar-link disabled" title="Module à développer">
+                    <i class="bi bi-wallet2"></i>
+                    <span>Paiements SaaS</span>
+                    <small class="ms-auto">À venir</small>
+                </a>
+
+                <a href="javascript:void(0)" class="sidebar-link disabled" title="Module à développer">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>Statistiques</span>
+                    <small class="ms-auto">À venir</small>
+                </a>
+
+                <div class="menu-section-title">
+                    <i class="bi bi-gear-fill"></i>
+                    CONFIGURATION
+                </div>
+
+                <a href="javascript:void(0)" class="sidebar-link disabled" title="Module à développer">
+                    <i class="bi bi-sliders"></i>
+                    <span>Paramètres SaaS</span>
+                    <small class="ms-auto">À venir</small>
+                </a>
+            @else
+                {{-- MENU PRINCIPAL : MASQUÉ POUR LES ÉLÈVES --}}
+                @php
+                    $estAdministrateurEcole = auth()->user()->role === 'administrateur';
+                    $peutVoir = fn($permission) => $estAdministrateurEcole || auth()->user()->aPermission($permission);
+                @endphp
+                @unless (auth()->user()->hasRole('eleve'))
+                    <div class="menu-section-title">ESPACE PRINCIPAL</div>
+
+                    <a href="{{ auth()->user()->parentEleve ? route('parent.dashboard') : route('dashboard') }}"
+                        class="sidebar-link {{ request()->routeIs('dashboard', 'parent.dashboard') ? 'active' : '' }}">
+                        <i class="bi bi-grid"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                @endunless
+            @endif
 
             {{-- MENU RESERVE A L'ESPACE PARENT --}}
             @if (auth()->user()->parentEleve)
@@ -2132,6 +2199,14 @@
 
                         <a href="{{ route('enseignants.index') }}">Liste des enseignants</a>
                     </div>
+                @endif
+
+                @if (auth()->user()->aPermission('salles.voir') || auth()->id() === 1)
+                    <a href="{{ route('salles.index') }}"
+                        class="sidebar-link {{ request()->routeIs('salles.*') ? 'active' : '' }}" title="Salles">
+                        <i class="bi bi-door-open"></i>
+                        <span>Salles</span>
+                    </a>
                 @endif
 
                 @if (auth()->user()->aPermission('emploi_temps.voir'))
@@ -2305,7 +2380,7 @@
                     </div>
                 @endif
 
-                @if (auth()->check() && auth()->id() === 1)
+                @if (auth()->check() && (auth()->user()->role === 'administrateur' || auth()->id() === 1))
                     <div class="menu-section-title menu-section-admin">
                         <i class="bi bi-shield-check"></i>
                         ADMINISTRATION
@@ -2326,8 +2401,12 @@
                         <span>Rôles et permissions</span>
                         <i class="bi bi-chevron-right menu-arrow"></i>
                     </a>
+
                     <div id="permissions" class="submenu">
-                        @if (auth()->check() && (int) auth()->id() === 1)
+                        @if (auth()->check() &&
+                                ((int) auth()->id() === 1 ||
+                                    strtolower((string) auth()->user()->role) === 'administrateur' ||
+                                    auth()->user()->hasRole('Administrateur')))
                             <a href="{{ route('config.roles.index') }}">
                                 <i class="bi bi-shield-check"></i>
                                 Gestion des rôles
@@ -2339,6 +2418,7 @@
                             </a>
                         @endif
                     </div>
+
 
                     <a href="#" class="sidebar-link menu-toggle" data-target="rapports">
                         <i class="bi bi-bar-chart-line"></i>
@@ -2373,7 +2453,14 @@
 
                     <div id="parametres" class="submenu">
 
-                        @if (auth()->id() === 1)
+                        @if (auth()->id() === 1 || auth()->user()->aPermission('periodes.voir'))
+                            <a href="{{ route('periodes.index') }}" class="sidebar-link">
+                                <i class="bi bi-calendar-week"></i>
+                                <span>Périodes</span>
+                            </a>
+                        @endif
+
+                        @if (auth()->user()->role === 'administrateur' || auth()->id() === 1)
                             <a href="{{ route('config.ecole-identite') }}">
                                 <i class="bi bi-building"></i> Identité de l'école
                             </a>
@@ -2411,15 +2498,15 @@
 
             <div>
                 <div class="topbar-context-text">
-                    <span class="topbar-context-label">
-                        PILOTAGE SCOLAIRE
-                    </span>
-
-                    <strong>Administration &amp; suivi</strong>
-
-                    <small>
-                        Votre espace de gestion au quotidien
-                    </small>
+                    @if (auth()->user()->hasRole('Super Administrateur SaaS'))
+                        <span class="topbar-context-label">ADMINISTRATION CENTRALE</span>
+                        <strong>Pilotage EduManage SaaS</strong>
+                        <small>Gestion globale des établissements et des services</small>
+                    @else
+                        <span class="topbar-context-label">PILOTAGE SCOLAIRE</span>
+                        <strong>Administration &amp; suivi</strong>
+                        <small>Votre espace de gestion au quotidien</small>
+                    @endif
                 </div>
 
                 <div class="school-meta">
@@ -2828,15 +2915,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                                                                <li>
-                                                                                                                                                                                                                    <button type="button"
-                                                                                                                                                                                                                        class="dropdown-item"
-                                                                                                                                                                                                                        data-theme="${theme.id}">
-                                                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                                                                        <span>${theme.label}</span>
-                                                                                                                                                                                                                    </button>
-                                                                                                                                                                                                                </li>
-                                                                                                                                                                                                            `).join('')}
+                                                                                                                                                                                                                                            <li>
+                                                                                                                                                                                                                                                <button type="button"
+                                                                                                                                                                                                                                                    class="dropdown-item"
+                                                                                                                                                                                                                                                    data-theme="${theme.id}">
+                                                                                                                                                                                                                                                    <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                                                                                    <span>${theme.label}</span>
+                                                                                                                                                                                                                                                </button>
+                                                                                                                                                                                                                                            </li>
+                                                                                                                                                                                                                                        `).join('')}
             </ul>
         `;
 
@@ -2928,7 +3015,8 @@
                         } catch (error) {
                             console.error('Erreur Notification Push :', error);
                             alert(
-                                'Une erreur est survenue lors de la configuration des notifications.');
+                                'Une erreur est survenue lors de la configuration des notifications.'
+                            );
                         }
 
                         const toggle = pushWrapper.querySelector('.theme-btn');
@@ -2967,8 +3055,8 @@
 
     <script>
         /* ==========================================
-                                                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                                                                ========================================== */
+                                                                                                                                                               SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                                                                            ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';
@@ -3578,7 +3666,7 @@
         })();
     </script>
 
-    
+
 
 </body>
 

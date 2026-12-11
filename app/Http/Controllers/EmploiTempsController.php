@@ -8,38 +8,134 @@ use App\Models\Enseignant;
 use App\Models\Matiere;
 use App\Models\Salle;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class EmploiTempsController extends Controller
 {
+    /**
+     * Récupérer l'établissement de l'utilisateur connecté.
+     */
+    private function ecoleId(): int
+    {
+        $ecoleId = auth()->user()?->ecole_id;
+
+        abort_if(
+            ! $ecoleId,
+            403,
+            'Aucun établissement associé à ce compte.'
+        );
+
+        return (int) $ecoleId;
+    }
+
+    /**
+     * Vérifier qu'un emploi du temps appartient à l'établissement.
+     */
+    private function verifierEmploiTemps(EmploiTemps $emploiTemps): void
+    {
+        $ecoleId = $this->ecoleId();
+
+        abort_unless(
+            (int) $emploiTemps->ecole_id === $ecoleId,
+            404
+        );
+
+        abort_unless(
+            Classe::where('id', $emploiTemps->classe_id)
+                ->where('ecole_id', $ecoleId)
+                ->exists(),
+            404
+        );
+
+        abort_unless(
+            AnneeScolaire::where('id', $emploiTemps->annee_scolaire_id)
+                ->where('ecole_id', $ecoleId)
+                ->exists(),
+            404
+        );
+    }
+
+    /**
+     * Vérifier que les données liées appartiennent à l'établissement.
+     */
+    private function verifierRelations(
+        int $classeId,
+        int $anneeScolaireId
+    ): void {
+        $ecoleId = $this->ecoleId();
+
+        abort_unless(
+            Classe::where('id', $classeId)
+                ->where('ecole_id', $ecoleId)
+                ->exists(),
+            404
+        );
+
+        abort_unless(
+            AnneeScolaire::where('id', $anneeScolaireId)
+                ->where('ecole_id', $ecoleId)
+                ->exists(),
+            404
+        );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | LISTE DES EMPLOIS DU TEMPS
     |--------------------------------------------------------------------------
     */
+
     public function index(Request $request)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.voir'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.voir'),
+            403
+        );
 
-        $query = EmploiTemps::with(['classe', 'anneeScolaire'])
-            ->withCount('creneaux');
+        $ecoleId = $this->ecoleId();
+
+        $query = EmploiTemps::where('ecole_id', $ecoleId)
+            ->with([
+                'classe'        => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+                'anneeScolaire' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
+            ->withCount([
+                'creneaux' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ]);
 
         if ($request->filled('classe_id')) {
             $query->where('classe_id', $request->classe_id);
         }
 
         if ($request->filled('annee_scolaire_id')) {
-            $query->where('annee_scolaire_id', $request->annee_scolaire_id);
+            $query->where(
+                'annee_scolaire_id',
+                $request->annee_scolaire_id
+            );
         }
 
         if ($request->filled('statut')) {
             $query->where('statut', $request->statut);
         }
 
-        $emploisTemps = $query->latest()->paginate(10)->withQueryString();
+        $emploisTemps = $query
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
-        $classes         = Classe::orderBy('id')->get();
-        $anneesScolaires = AnneeScolaire::orderByDesc('id')->get();
+        $classes = Classe::where('ecole_id', $ecoleId)
+            ->orderBy('id')
+            ->get();
+
+        $anneesScolaires = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->orderByDesc('id')
+            ->get();
 
         return view('emplois_temps.index', compact(
             'emploisTemps',
@@ -53,12 +149,23 @@ class EmploiTempsController extends Controller
     | FORMULAIRE DE CRÉATION
     |--------------------------------------------------------------------------
     */
+
     public function create()
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.creer'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.creer'),
+            403
+        );
 
-        $classes         = Classe::orderBy('id')->get();
-        $anneesScolaires = AnneeScolaire::orderByDesc('id')->get();
+        $ecoleId = $this->ecoleId();
+
+        $classes = Classe::where('ecole_id', $ecoleId)
+            ->orderBy('id')
+            ->get();
+
+        $anneesScolaires = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->orderByDesc('id')
+            ->get();
 
         return view('emplois_temps.create', compact(
             'classes',
@@ -71,38 +178,64 @@ class EmploiTempsController extends Controller
     | ENREGISTRER UN EMPLOI DU TEMPS
     |--------------------------------------------------------------------------
     */
+
     public function store(Request $request)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.creer'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.creer'),
+            403
+        );
+
+        $ecoleId = $this->ecoleId();
 
         $validated = $request->validate([
-            'classe_id'         => ['required', 'exists:classes,id'],
+            'classe_id'         => [
+                'required',
+                'integer',
+                Rule::exists('classes', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+
             'annee_scolaire_id' => [
                 'required',
-                'exists:annee_scolaires,id',
+                'integer',
+                Rule::exists('annee_scolaires', 'id')
+                    ->where('ecole_id', $ecoleId),
             ],
-            'titre'             => ['nullable', 'string', 'max:255'],
+
+            'titre'             => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
         ]);
 
-        $existe = EmploiTemps::where(
-            'classe_id',
-            $validated['classe_id']
-        )->where(
-            'annee_scolaire_id',
-            $validated['annee_scolaire_id']
-        )->exists();
+        $this->verifierRelations(
+            (int) $validated['classe_id'],
+            (int) $validated['annee_scolaire_id']
+        );
+
+        $existe = EmploiTemps::where('ecole_id', $ecoleId)
+            ->where('classe_id', $validated['classe_id'])
+            ->where(
+                'annee_scolaire_id',
+                $validated['annee_scolaire_id']
+            )
+            ->exists();
 
         if ($existe) {
             return back()
                 ->withInput()
                 ->withErrors([
-                    'classe_id' => 'Un emploi du temps existe déjà pour cette classe et cette année scolaire.',
+                    'classe_id' =>
+                    'Un emploi du temps existe déjà pour cette classe et cette année scolaire.',
                 ]);
         }
 
         $emploiTemps = EmploiTemps::create([
              ...$validated,
-            'statut' => 'brouillon',
+            'ecole_id' => $ecoleId,
+            'statut'   => 'brouillon',
         ]);
 
         return redirect()
@@ -115,28 +248,56 @@ class EmploiTempsController extends Controller
     | VOIR LES DÉTAILS
     |--------------------------------------------------------------------------
     */
+
     public function show(EmploiTemps $emploiTemps)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.show'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.show'),
+            403
+        );
+
+        $this->verifierEmploiTemps($emploiTemps);
+
+        $ecoleId = $this->ecoleId();
 
         $emploiTemps->load([
-            'classe',
-            'anneeScolaire',
-            'creneaux.matiere',
-            'creneaux.enseignant',
-            'creneaux.salle',
+            'classe'        => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'anneeScolaire' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'creneaux'      => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId)
+                    ->with([
+                        'matiere'    => function ($q) use ($ecoleId) {
+                            $q->where('ecole_id', $ecoleId);
+                        },
+                        'enseignant' => function ($q) use ($ecoleId) {
+                            $q->where('ecole_id', $ecoleId);
+                        },
+                        'salle'      => function ($q) use ($ecoleId) {
+                            $q->where('ecole_id', $ecoleId);
+                        },
+                    ]);
+            },
         ]);
 
-        $matieres = Matiere::whereHas(
-            'classes',
-            function ($query) use ($emploiTemps) {
-                $query->where('classes.id', $emploiTemps->classe_id);
-            }
-        )->orderBy('nom')->get();
+        $matieres = Matiere::where('ecole_id', $ecoleId)
+            ->whereHas('classes', function ($query) use ($emploiTemps, $ecoleId) {
+                $query->where('classes.id', $emploiTemps->classe_id)
+                    ->where('classes.ecole_id', $ecoleId);
+            })
+            ->orderBy('nom')
+            ->get();
 
-        $enseignants = Enseignant::orderBy('nom')->get();
+        $enseignants = Enseignant::where('ecole_id', $ecoleId)
+            ->orderBy('nom')
+            ->get();
 
-        $salles = Salle::orderBy('nom')->get();
+        $salles = Salle::where('ecole_id', $ecoleId)
+            ->orderBy('nom')
+            ->get();
 
         return view('emplois_temps.show', compact(
             'emploiTemps',
@@ -151,18 +312,34 @@ class EmploiTempsController extends Controller
     | FORMULAIRE DE MODIFICATION
     |--------------------------------------------------------------------------
     */
+
     public function edit(EmploiTemps $emploiTemps)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.modifier'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.modifier'),
+            403
+        );
+
+        $this->verifierEmploiTemps($emploiTemps);
 
         if ($emploiTemps->statut === 'publie') {
             return redirect()
                 ->route('emplois-temps.show', $emploiTemps)
-                ->with('error', 'Un emploi du temps publié ne peut pas être modifié.');
+                ->with(
+                    'error',
+                    'Un emploi du temps publié ne peut pas être modifié.'
+                );
         }
 
-        $classes         = Classe::orderBy('id')->get();
-        $anneesScolaires = AnneeScolaire::orderByDesc('id')->get();
+        $ecoleId = $this->ecoleId();
+
+        $classes = Classe::where('ecole_id', $ecoleId)
+            ->orderBy('id')
+            ->get();
+
+        $anneesScolaires = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->orderByDesc('id')
+            ->get();
 
         return view('emplois_temps.edit', compact(
             'emploiTemps',
@@ -176,42 +353,76 @@ class EmploiTempsController extends Controller
     | METTRE À JOUR
     |--------------------------------------------------------------------------
     */
+
     public function update(Request $request, EmploiTemps $emploiTemps)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.modifier'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.modifier'),
+            403
+        );
+
+        $this->verifierEmploiTemps($emploiTemps);
 
         if ($emploiTemps->statut === 'publie') {
             return redirect()
                 ->route('emplois-temps.show', $emploiTemps)
-                ->with('error', 'Un emploi du temps publié ne peut pas être modifié.');
+                ->with(
+                    'error',
+                    'Un emploi du temps publié ne peut pas être modifié.'
+                );
         }
 
+        $ecoleId = $this->ecoleId();
+
         $validated = $request->validate([
-            'classe_id'         => ['required', 'exists:classes,id'],
+            'classe_id'         => [
+                'required',
+                'integer',
+                Rule::exists('classes', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+
             'annee_scolaire_id' => [
                 'required',
-                'exists:annee_scolaires,id',
+                'integer',
+                Rule::exists('annee_scolaires', 'id')
+                    ->where('ecole_id', $ecoleId),
             ],
-            'titre'             => ['nullable', 'string', 'max:255'],
+
+            'titre'             => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
         ]);
 
-        $existe = EmploiTemps::where(
-            'classe_id',
-            $validated['classe_id']
-        )->where(
-            'annee_scolaire_id',
-            $validated['annee_scolaire_id']
-        )->where('id', '!=', $emploiTemps->id)->exists();
+        $this->verifierRelations(
+            (int) $validated['classe_id'],
+            (int) $validated['annee_scolaire_id']
+        );
+
+        $existe = EmploiTemps::where('ecole_id', $ecoleId)
+            ->where('classe_id', $validated['classe_id'])
+            ->where(
+                'annee_scolaire_id',
+                $validated['annee_scolaire_id']
+            )
+            ->where('id', '!=', $emploiTemps->id)
+            ->exists();
 
         if ($existe) {
             return back()
                 ->withInput()
                 ->withErrors([
-                    'classe_id' => 'Un emploi du temps existe déjà pour cette classe et cette année scolaire.',
+                    'classe_id' =>
+                    'Un emploi du temps existe déjà pour cette classe et cette année scolaire.',
                 ]);
         }
 
-        $emploiTemps->update($validated);
+        $emploiTemps->update([
+             ...$validated,
+            'ecole_id' => $ecoleId,
+        ]);
 
         return redirect()
             ->route('emplois-temps.show', $emploiTemps)
@@ -223,9 +434,15 @@ class EmploiTempsController extends Controller
     | SUPPRIMER
     |--------------------------------------------------------------------------
     */
+
     public function destroy(EmploiTemps $emploiTemps)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.supprimer'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.supprimer'),
+            403
+        );
+
+        $this->verifierEmploiTemps($emploiTemps);
 
         if ($emploiTemps->statut === 'publie') {
             return back()->with(
@@ -246,18 +463,30 @@ class EmploiTempsController extends Controller
     | PUBLIER
     |--------------------------------------------------------------------------
     */
+
     public function publier(EmploiTemps $emploiTemps)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.valider'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.valider'),
+            403
+        );
 
-        if (! $emploiTemps->creneaux()->exists()) {
+        $this->verifierEmploiTemps($emploiTemps);
+
+        $ecoleId = $this->ecoleId();
+
+        if (! $emploiTemps->creneaux()
+            ->where('ecole_id', $ecoleId)
+            ->exists()) {
             return back()->with(
                 'error',
                 'Ajoute au moins un créneau avant de publier cet emploi du temps.'
             );
         }
 
-        $emploiTemps->update(['statut' => 'publie']);
+        $emploiTemps->update([
+            'statut' => 'publie',
+        ]);
 
         return redirect()
             ->route('emplois-temps.show', $emploiTemps)
@@ -269,42 +498,85 @@ class EmploiTempsController extends Controller
     | REMETTRE EN BROUILLON
     |--------------------------------------------------------------------------
     */
+
     public function brouillon(EmploiTemps $emploiTemps)
     {
-        abort_unless(auth()->user()->aPermission('emploi_temps.valider'), 403);
+        abort_unless(
+            auth()->user()->aPermission('emploi_temps.valider'),
+            403
+        );
 
-        $emploiTemps->update(['statut' => 'brouillon']);
+        $this->verifierEmploiTemps($emploiTemps);
+
+        $emploiTemps->update([
+            'statut' => 'brouillon',
+        ]);
 
         return redirect()
             ->route('emplois-temps.show', $emploiTemps)
             ->with('success', 'Emploi du temps remis en brouillon.');
     }
-    /**
- * Consulter les emplois du temps publiés des enfants.
- */
-public function emploiTemps(Request $request)
-{
-    $parent = $request->user()->parentEleve;
 
-    abort_if(! $parent, 403);
+    /*
+    |--------------------------------------------------------------------------
+    | CONSULTER LES EMPLOIS DU TEMPS PUBLIÉS DES ENFANTS
+    |--------------------------------------------------------------------------
+    */
 
-    // Récupérer uniquement les enfants de ce parent.
-    $eleves = $parent->eleves()
-        ->with([
-            'classe.emploisTemps' => function ($query) {
-                $query->where('statut', 'publie')
-                    ->with([
-                        'anneeScolaire',
-                        'creneaux.matiere',
-                        'creneaux.enseignant',
-                        'creneaux.salle',
-                    ]);
-            },
-        ])
-        ->orderBy('nom')
-        ->orderBy('prenom')
-        ->get();
+    public function emploiTemps(Request $request)
+    {
+        $ecoleId = $this->ecoleId();
 
-    return view('parent.emploi-temps', compact('parent', 'eleves'));
-}
+        $user = $request->user();
+
+        abort_unless($user->hasRole('Parent'), 403);
+
+        $parent = $user->parentEleve()
+            ->where('ecole_id', $ecoleId)
+            ->first();
+
+        abort_if(! $parent, 403);
+
+        $eleves = $parent->eleves()
+            ->where('eleves.ecole_id', $ecoleId)
+            ->with([
+                'classe' => function ($query) use ($ecoleId) {
+                    $query->where('classes.ecole_id', $ecoleId)
+                        ->with([
+                            'emploisTemps' => function ($emploiQuery) use ($ecoleId) {
+                                $emploiQuery
+                                    ->where('emplois_temps.ecole_id', $ecoleId)
+                                    ->where('statut', 'publie')
+                                    ->with([
+                                        'anneeScolaire' => function ($q) use ($ecoleId) {
+                                            $q->where('ecole_id', $ecoleId);
+                                        },
+                                        'creneaux'      => function ($q) use ($ecoleId) {
+                                            $q->where('ecole_id', $ecoleId)
+                                                ->with([
+                                                    'matiere'    => function ($r) use ($ecoleId) {
+                                                        $r->where('ecole_id', $ecoleId);
+                                                    },
+                                                    'enseignant' => function ($r) use ($ecoleId) {
+                                                        $r->where('ecole_id', $ecoleId);
+                                                    },
+                                                    'salle'      => function ($r) use ($ecoleId) {
+                                                        $r->where('ecole_id', $ecoleId);
+                                                    },
+                                                ]);
+                                        },
+                                    ]);
+                            },
+                        ]);
+                },
+            ])
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
+
+        return view('parent.emploi-temps', compact(
+            'parent',
+            'eleves'
+        ));
+    }
 }

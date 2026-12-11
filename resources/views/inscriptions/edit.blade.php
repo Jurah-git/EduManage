@@ -5,8 +5,8 @@
     <div class="edit-inscription-page">
         <style>
             /* =====================================================
-               INSCRIPTIONS - MODIFICATION PREMIUM EDUMANAGE
-            ===================================================== */
+                   INSCRIPTIONS - MODIFICATION PREMIUM EDUMANAGE
+                ===================================================== */
 
             .edit-inscription-page {
                 --edit-bg: #f3f6fc;
@@ -240,11 +240,6 @@
                 color: #7653cb;
             }
 
-            .edit-icon-orange {
-                background: #fff3e7;
-                color: #d97706;
-            }
-
             .edit-card-header h5 {
                 margin: 0 0 5px;
                 font-size: 15px;
@@ -306,11 +301,6 @@
             .edit-control option {
                 background: var(--edit-card);
                 color: var(--edit-text);
-            }
-
-            textarea.edit-control {
-                min-height: 120px;
-                resize: vertical;
             }
 
             .edit-control.is-invalid {
@@ -480,8 +470,8 @@
             }
 
             /* =====================================================
-               THÈME CLAIR CLASSIQUE
-            ===================================================== */
+                   THÈME CLAIR CLASSIQUE
+                ===================================================== */
 
             html[data-app-theme="clair"] .edit-inscription-page,
             html[data-app-theme="light"] .edit-inscription-page {
@@ -497,8 +487,8 @@
             }
 
             /* =====================================================
-               THÈMES SOMBRES
-            ===================================================== */
+                   THÈMES SOMBRES
+                ===================================================== */
 
             html[data-app-theme="dark"] .edit-inscription-page,
             html[data-app-theme="ultra-pro"] .edit-inscription-page {
@@ -597,8 +587,8 @@
             }
 
             /* =====================================================
-               THÈME ÉMERAUDE
-            ===================================================== */
+                   THÈME ÉMERAUDE
+                ===================================================== */
 
             html[data-app-theme="emerald"] .edit-inscription-page {
                 --edit-primary: #16865d;
@@ -618,11 +608,6 @@
             html[data-app-theme="emerald"] .edit-icon-purple {
                 background: #e8f5ee;
                 color: #16865d;
-            }
-
-            html[data-app-theme="emerald"] .edit-icon-orange {
-                background: #fff3e7;
-                color: #b66b37;
             }
 
             html[data-app-theme="emerald"] .edit-btn-primary {
@@ -649,8 +634,8 @@
             }
 
             /* =====================================================
-               THÈME CRÈME PRESTIGE / WARM
-            ===================================================== */
+                   THÈME CRÈME PRESTIGE / WARM
+                ===================================================== */
 
             html[data-app-theme="warm"] .edit-inscription-page {
                 --edit-bg: #f8f3eb;
@@ -680,11 +665,6 @@
                 color: #95613c;
             }
 
-            html[data-app-theme="warm"] .edit-icon-orange {
-                background: #fff0df;
-                color: #b66b37;
-            }
-
             html[data-app-theme="warm"] .edit-btn-primary {
                 background: linear-gradient(135deg, #b66b37, #92512b);
             }
@@ -709,8 +689,8 @@
             }
 
             /* =====================================================
-               RESPONSIVE
-            ===================================================== */
+                   RESPONSIVE
+                ===================================================== */
 
             @media(max-width: 768px) {
                 .edit-inscription-page {
@@ -1044,56 +1024,6 @@
                                 </div>
                             </div>
 
-                        </div>
-
-                    </div>
-                </div>
-
-                {{-- 3. FRAIS ET OBSERVATIONS --}}
-                <div class="edit-card">
-
-                    <div class="edit-card-header">
-                        <div class="edit-card-icon edit-icon-orange">
-                            <i class="bi bi-wallet2"></i>
-                        </div>
-                        <div>
-                            <h5>Informations financières et observations</h5>
-                            <p>Montant des frais et informations complémentaires.</p>
-                        </div>
-                    </div>
-
-                    <div class="edit-card-body">
-
-                        <div class="edit-field">
-                            <label class="edit-label" for="edit_frais_inscription">
-                                Frais d'inscription (Ar)
-                            </label>
-
-                            <input type="number" name="frais_inscription" id="edit_frais_inscription"
-                                class="edit-control @error('frais_inscription') is-invalid @enderror" min="0"
-                                step="0.01" value="{{ old('frais_inscription', $inscription->frais_inscription) }}"
-                                placeholder="0">
-
-                            <div class="edit-help">
-                                Indiquez le montant des frais d'inscription. Saisissez 0 si aucun frais n'est demandé.
-                            </div>
-
-                            @error('frais_inscription')
-                                <div class="edit-error">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="edit-field">
-                            <label class="edit-label" for="edit_observations">
-                                Observations administratives
-                            </label>
-
-                            <textarea name="observations" id="edit_observations" class="edit-control @error('observations') is-invalid @enderror"
-                                placeholder="Ajouter une observation...">{{ old('observations', $inscription->observations) }}</textarea>
-
-                            @error('observations')
-                                <div class="edit-error">{{ $message }}</div>
-                            @enderror
                         </div>
 
                     </div>

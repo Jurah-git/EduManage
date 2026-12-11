@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Models\PushSubscription;
@@ -17,20 +18,21 @@ class WebPushService
             empty($config['public_key']) ||
             empty($config['private_key'])
         ) {
-            throw new \RuntimeException(
-                'Configuration VAPID incomplète.'
-            );
+            throw new \RuntimeException('Configuration VAPID incomplète.');
         }
 
         return new WebPush([
             'VAPID' => [
-                'subject'    => $config['subject'],
-                'publicKey'  => $config['public_key'],
+                'subject' => $config['subject'],
+                'publicKey' => $config['public_key'],
                 'privateKey' => $config['private_key'],
             ],
         ]);
     }
 
+    /**
+     * Notification à un utilisateur précis.
+     */
     public function sendToUser(
         int $userId,
         string $title,
@@ -45,15 +47,25 @@ class WebPushService
         );
     }
 
+    /**
+     * Notification à un rôle dans un établissement précis.
+     */
     public function sendToRole(
         string $role,
         string $title,
         string $body,
-        string $url = '/'
+        string $url = '/',
+        ?int $ecoleId = null
     ): array {
+        abort_unless($ecoleId !== null && $ecoleId > 0, 403);
+
         return $this->send(
-            PushSubscription::whereHas('user.roles', function ($query) use ($role) {
-                $query->where('name', $role);
+            PushSubscription::whereHas('user', function ($query) use ($ecoleId, $role) {
+                $query->where('ecole_id', $ecoleId)
+                    ->whereHas('roles', function ($roleQuery) use ($role, $ecoleId) {
+                        $roleQuery->where('name', $role)
+                            ->where('team_id', $ecoleId);
+                    });
             }),
             $title,
             $body,
@@ -61,13 +73,21 @@ class WebPushService
         );
     }
 
+    /**
+     * Notification à tous les utilisateurs d'un établissement précis.
+     */
     public function sendToAll(
         string $title,
         string $body,
-        string $url = '/'
+        string $url = '/',
+        ?int $ecoleId = null
     ): array {
+        abort_unless($ecoleId !== null && $ecoleId > 0, 403);
+
         return $this->send(
-            PushSubscription::query(),
+            PushSubscription::whereHas('user', function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            }),
             $title,
             $body,
             $url
@@ -82,22 +102,21 @@ class WebPushService
     ): array {
         $webPush = $this->createWebPush();
 
-        $url = str_starts_with($url, '/') &&
-        ! str_starts_with($url, '//')
+        $url = str_starts_with($url, '/') && ! str_starts_with($url, '//')
             ? $url
             : '/';
 
         $payload = json_encode([
             'title' => $title,
-            'body'  => $body,
-            'url'   => $url,
-            'tag'   => 'edumanage-' . uniqid(),
+            'body' => $body,
+            'url' => $url,
+            'tag' => 'edumanage-' . uniqid(),
         ], JSON_UNESCAPED_UNICODE);
 
         $result = [
-            'total'   => 0,
+            'total' => 0,
             'success' => 0,
-            'failed'  => 0,
+            'failed' => 0,
             'expired' => 0,
         ];
 
@@ -111,9 +130,9 @@ class WebPushService
 
                 try {
                     $subscription = Subscription::create([
-                        'endpoint'        => $item->endpoint,
-                        'publicKey'       => $item->public_key,
-                        'authToken'       => $item->auth_token,
+                        'endpoint' => $item->endpoint,
+                        'publicKey' => $item->public_key,
+                        'authToken' => $item->auth_token,
                         'contentEncoding' => $item->content_encoding,
                     ]);
 
@@ -130,20 +149,17 @@ class WebPushService
                     } else {
                         $result['failed']++;
 
-                        Log::warning(
-                            'Échec notification Push EduManage',
-                            [
-                                'subscription_id' => $item->id,
-                                'reason'          => $report->getReason(),
-                            ]
-                        );
+                        Log::warning('Échec notification Push EduManage', [
+                            'subscription_id' => $item->id,
+                            'reason' => $report->getReason(),
+                        ]);
                     }
                 } catch (\Throwable $e) {
                     $result['failed']++;
 
                     Log::error('Erreur Web Push EduManage', [
                         'subscription_id' => $item->id,
-                        'error'           => $e->getMessage(),
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }

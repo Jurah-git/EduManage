@@ -14,6 +14,7 @@ class GenerationAutomatiqueFrais
      * Générer les frais d'inscription ou de réinscription
      * correspondant à une inscription validée.
      */
+
     public function genererFraisInscription(Inscription $inscription): int
     {
         if ($inscription->statut !== 'validee') {
@@ -23,19 +24,20 @@ class GenerationAutomatiqueFrais
         $dateInscription = Carbon::parse($inscription->date_inscription);
 
         if ($inscription->type === 'nouvelle_inscription') {
-            $frequence  = 'unique';
-            $nomType    = "Frais d'inscription";
-            $clePeriode = 'INS-UNIQUE';
+            $nomType             = "Frais d'inscription";
+            $clePeriode          = 'INS-UNIQUE';
+            $frequencesAcceptees = ['unique', 'annuelle'];
         } elseif ($inscription->type === 'reinscription') {
-            $frequence  = 'annuelle';
-            $nomType    = 'Frais de réinscription';
-            $clePeriode = 'INS-' . $inscription->annee_scolaire_id;
+            $nomType             = 'Frais de réinscription';
+            $clePeriode          = 'INS-' . $inscription->annee_scolaire_id;
+            $frequencesAcceptees = ['annuelle'];
         } else {
             throw ValidationException::withMessages([
                 'type' => "Le type d'inscription est invalide.",
             ]);
         }
 
+        // Rechercher le tarif correspondant à la classe et à l'année scolaire.
         $tarifs = TarifFrais::with('typeFrais')
             ->where('annee_scolaire_id', $inscription->annee_scolaire_id)
             ->where('classe_id', $inscription->classe_id)
@@ -48,27 +50,25 @@ class GenerationAutomatiqueFrais
                 $query->whereNull('date_fin')
                     ->orWhereDate('date_fin', '>=', $dateInscription);
             })
-            ->whereHas('typeFrais', function ($query) use ($nomType, $frequence) {
+            ->whereHas('typeFrais', function ($query) use ($nomType, $frequencesAcceptees) {
                 $query->where('nom', $nomType)
-                    ->where('frequence', $frequence)
+                    ->whereIn('frequence', $frequencesAcceptees)
                     ->where('actif', true);
             })
             ->get();
 
         if ($tarifs->isEmpty()) {
             throw ValidationException::withMessages([
-                'tarif_frais' => "Aucun tarif actif correspondant n'a été trouvé pour {$nomType}, pour cette classe et cette année scolaire. Veuillez créer le tarif avant de valider l'inscription.",
+                'tarif_frais' => "Aucun tarif actif correspondant n'a été trouvé pour {$nomType}, pour cette classe et cette année scolaire. Vérifiez le tarif et sa période de validité.",
             ]);
         }
 
-// Vérifier si les frais d'inscription uniques
-// ont déjà été générés pour cet élève.
+        // Les frais d'inscription initiale ne doivent être générés qu'une seule fois.
         if ($clePeriode === 'INS-UNIQUE') {
             $dejaCree = EleveFrais::where('eleve_id', $inscription->eleve_id)
                 ->where('cle_periode', 'INS-UNIQUE')
                 ->whereHas('tarifFrais.typeFrais', function ($query) {
-                    $query->where('nom', "Frais d'inscription")
-                        ->where('frequence', 'unique');
+                    $query->where('nom', "Frais d'inscription");
                 })
                 ->exists();
 
@@ -93,11 +93,7 @@ class GenerationAutomatiqueFrais
 
                 $frais = EleveFrais::firstOrCreate(
                     [
-                        'eleve_id'       => $inscription->eleve_id,
-                        'tarif_frais_id' => $tarif->id,
-                        'cle_periode'    => $clePeriode,
-                    ],
-                    [
+                        'ecole_id'      => $inscription->eleve->ecole_id,
                         'libelle'       => $tarif->typeFrais->nom,
                         'montant_du'    => $tarif->montant,
                         'mois'          => null,
@@ -115,4 +111,5 @@ class GenerationAutomatiqueFrais
 
         return $crees;
     }
+
 }

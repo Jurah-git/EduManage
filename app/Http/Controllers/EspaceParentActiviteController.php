@@ -12,11 +12,21 @@ use Illuminate\Validation\ValidationException;
 class EspaceParentActiviteController extends Controller
 {
     /**
-     * Afficher les activités disponibles.
+     * Récupérer le parent connecté dans son établissement.
      */
-    public function index(Request $request)
+    private function parentConnecte(Request $request)
     {
-        $parent = $request->user()->parentEleve;
+        $user = $request->user();
+
+        abort_if(
+            ! $user || ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        $parent = $user->parentEleve()
+            ->where('ecole_id', $user->ecole_id)
+            ->first();
 
         abort_if(
             ! $parent,
@@ -24,13 +34,32 @@ class EspaceParentActiviteController extends Controller
             'Aucune fiche parent associée à votre compte.'
         );
 
-        $parent->load('eleves');
+        return $parent;
+    }
 
-        $activites = ActiviteParascolaire::where('actif', true)
+    /**
+     * Afficher les activités disponibles.
+     */
+    public function index(Request $request)
+    {
+        $parent = $this->parentConnecte($request);
+
+        $ecoleId = $parent->ecole_id;
+
+        $parent->load([
+            'eleves' => function ($query) use ($ecoleId) {
+                $query->where('eleves.ecole_id', $ecoleId);
+            },
+        ]);
+
+        $activites = ActiviteParascolaire::where('ecole_id', $ecoleId)
+            ->where('actif', true)
             ->orderBy('nom')
             ->get();
 
-        $anneeActive = AnneeScolaire::where('active', true)->first();
+        $anneeActive = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->where('active', true)
+            ->first();
 
         return view('parent.activites.index', compact(
             'parent',
@@ -44,22 +73,26 @@ class EspaceParentActiviteController extends Controller
      */
     public function store(Request $request)
     {
-        $parent = $request->user()->parentEleve;
+        $parent = $this->parentConnecte($request);
 
-        abort_if(
-            ! $parent,
-            403,
-            'Aucune fiche parent associée à votre compte.'
-        );
+        $ecoleId = $parent->ecole_id;
 
         $validated = $request->validate([
-            'eleve_id'                 => ['required', 'integer'],
-            'activite_parascolaire_id' => ['required', 'integer'],
+            'eleve_id'                 => [
+                'required',
+                'integer',
+            ],
+            'activite_parascolaire_id' => [
+                'required',
+                'integer',
+            ],
         ]);
 
-        // Vérifier que l'enfant appartient bien au parent connecté.
+        // Vérifier que l'enfant appartient au parent
+        // et au même établissement.
         $eleve = $parent->eleves()
             ->where('eleves.id', $validated['eleve_id'])
+            ->where('eleves.ecole_id', $ecoleId)
             ->first();
 
         abort_if(
@@ -68,12 +101,15 @@ class EspaceParentActiviteController extends Controller
             'Vous ne pouvez pas inscrire cet élève.'
         );
 
-        // Vérifier que l'activité est disponible.
-        $activite = ActiviteParascolaire::where('actif', true)
+        // Vérifier que l'activité appartient à l'établissement.
+        $activite = ActiviteParascolaire::where('ecole_id', $ecoleId)
+            ->where('actif', true)
             ->findOrFail($validated['activite_parascolaire_id']);
 
-        // Récupérer l'année scolaire active.
-        $annee = AnneeScolaire::where('active', true)->first();
+        // Récupérer l'année scolaire active de cet établissement.
+        $annee = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->where('active', true)
+            ->first();
 
         if (! $annee) {
             throw ValidationException::withMessages([
@@ -82,11 +118,10 @@ class EspaceParentActiviteController extends Controller
             ]);
         }
 
-        // Empêcher une double demande, sauf si la précédente a été annulée.
-        $dejaInscrit = InscriptionActivite::where(
-            'eleve_id',
-            $eleve->id
-        )
+        // Empêcher une double demande, sauf si la précédente
+        // a été annulée.
+        $dejaInscrit = InscriptionActivite::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $eleve->id)
             ->where('activite_parascolaire_id', $activite->id)
             ->where('annee_scolaire_id', $annee->id)
             ->where('statut', '!=', 'annulee')
@@ -100,6 +135,7 @@ class EspaceParentActiviteController extends Controller
         }
 
         InscriptionActivite::create([
+            'ecole_id'                 => $ecoleId,
             'eleve_id'                 => $eleve->id,
             'activite_parascolaire_id' => $activite->id,
             'annee_scolaire_id'        => $annee->id,
@@ -121,15 +157,18 @@ class EspaceParentActiviteController extends Controller
      */
     public function mesDemandes(Request $request)
     {
-        $parent = $request->user()->parentEleve;
+        $parent = $this->parentConnecte($request);
 
-        abort_if(! $parent, 403);
+        $ecoleId = $parent->ecole_id;
 
         $elevesIds = $parent->eleves()
+            ->where('eleves.ecole_id', $ecoleId)
             ->pluck('eleves.id');
 
-        // Marquer comme lues les notifications de réponse.
-        InscriptionActivite::whereIn('eleve_id', $elevesIds)
+        // Marquer comme lues uniquement les notifications
+        // des demandes appartenant à cet établissement.
+        InscriptionActivite::where('ecole_id', $ecoleId)
+            ->whereIn('eleve_id', $elevesIds)
             ->whereIn('statut', ['acceptee', 'refusee', 'annulee'])
             ->where('notification_parent_vue', false)
             ->update([
@@ -137,10 +176,17 @@ class EspaceParentActiviteController extends Controller
             ]);
 
         $demandes = InscriptionActivite::with([
-            'eleve',
-            'activite',
-            'anneeScolaire',
+            'eleve'         => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'activite'      => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'anneeScolaire' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
         ])
+            ->where('ecole_id', $ecoleId)
             ->whereIn('eleve_id', $elevesIds)
             ->latest()
             ->get();
@@ -158,17 +204,20 @@ class EspaceParentActiviteController extends Controller
         Request $request,
         InscriptionActivite $inscription
     ) {
-        $parent = $request->user()->parentEleve;
+        $parent = $this->parentConnecte($request);
 
+        $ecoleId = $parent->ecole_id;
+
+        // Vérifier que la demande appartient à l'établissement.
         abort_if(
-            ! $parent,
-            403,
-            'Aucune fiche parent associée à votre compte.'
+            (int) $inscription->ecole_id !== (int) $ecoleId,
+            404
         );
 
-        // Vérifier que la demande concerne bien l'un de ses enfants.
+        // Vérifier que la demande concerne l'un de ses enfants.
         $appartientAuParent = $parent->eleves()
             ->where('eleves.id', $inscription->eleve_id)
+            ->where('eleves.ecole_id', $ecoleId)
             ->exists();
 
         abort_if(
@@ -186,11 +235,28 @@ class EspaceParentActiviteController extends Controller
                 );
         }
 
-        DB::transaction(function () use ($inscription) {
-            // Recharger et verrouiller la demande pendant l'opération.
-            $demande = InscriptionActivite::whereKey($inscription->id)
+        DB::transaction(function () use (
+            $inscription,
+            $ecoleId,
+            $parent
+        ) {
+            // Recharger et verrouiller la demande.
+            $demande = InscriptionActivite::where('ecole_id', $ecoleId)
+                ->whereKey($inscription->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            // Revérifier l'appartenance au parent.
+            $appartientAuParent = $parent->eleves()
+                ->where('eleves.id', $demande->eleve_id)
+                ->where('eleves.ecole_id', $ecoleId)
+                ->exists();
+
+            abort_if(
+                ! $appartientAuParent,
+                403,
+                'Vous ne pouvez pas annuler cette demande.'
+            );
 
             if ($demande->statut !== 'en_attente') {
                 throw ValidationException::withMessages([
@@ -199,19 +265,37 @@ class EspaceParentActiviteController extends Controller
                 ]);
             }
 
-            // Rechercher une éventuelle créance liée à cette inscription.
-            $fraisActivite = EleveFrais::where(
-                'inscription_activite_id',
-                $demande->id
+            // Vérifier les relations de la demande.
+            $relationsValides = ActiviteParascolaire::where(
+                'ecole_id',
+                $ecoleId
             )
+                ->whereKey($demande->activite_parascolaire_id)
+                ->exists()
+            && AnneeScolaire::where('ecole_id', $ecoleId)
+                ->whereKey($demande->annee_scolaire_id)
+                ->exists();
+
+            abort_unless(
+                $relationsValides,
+                403,
+                'Les informations de cette demande sont invalides.'
+            );
+
+            // Rechercher une éventuelle créance liée
+            // à cette inscription et à cet établissement.
+            $fraisActivite = EleveFrais::where('ecole_id', $ecoleId)
+                ->where('eleve_id', $demande->eleve_id)
+                ->where('inscription_activite_id', $demande->id)
                 ->lockForUpdate()
                 ->first();
 
             if ($fraisActivite) {
                 $montantPaye = (float) $fraisActivite
                     ->detailsPaiements()
-                    ->whereHas('paiement', function ($query) {
-                        $query->where('statut', 'valide');
+                    ->whereHas('paiement', function ($query) use ($ecoleId) {
+                        $query->where('ecole_id', $ecoleId)
+                            ->where('statut', 'valide');
                     })
                     ->sum('montant_paye');
 
@@ -227,7 +311,7 @@ class EspaceParentActiviteController extends Controller
                 ]);
             }
 
-            // Conserver la demande dans la base avec le statut annulée.
+            // Conserver la demande avec le statut annulée.
             $demande->update([
                 'statut'                  => 'annulee',
                 'notification_parent_vue' => true,

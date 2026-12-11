@@ -7,24 +7,29 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class InscriptionActivite extends Model
 {
-    // Nom exact de la table créée par la migration.
     protected $table = 'inscriptions_activites';
 
     protected $fillable = [
-    'eleve_id',
-    'activite_parascolaire_id',
-    'annee_scolaire_id',
-    'date_demande',
-    'tarif_applique',
-    'statut',
-    'observations',
-    'notification_parent_vue',
-];
+        'eleve_id',
+        'activite_parascolaire_id',
+        'annee_scolaire_id',
+        'date_demande',
+        'tarif_applique',
+        'statut',
+        'observations',
+        'notification_parent_vue',
+        'ecole_id',
+    ];
 
     protected $casts = [
         'date_demande'   => 'date',
         'tarif_applique' => 'decimal:2',
     ];
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     public function eleve(): BelongsTo
     {

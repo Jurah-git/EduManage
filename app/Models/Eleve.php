@@ -17,25 +17,29 @@ class Eleve extends Model
         'classe_id',
         'numero_classe',
         'photo',
+        'user_id',
+        'ecole_id',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELATION CLASSE
-    |--------------------------------------------------------------------------
-    */
+    /**
+     * Établissement de l'élève.
+     */
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
-    public function classe()
+    /**
+     * Classe de l'élève.
+     */
+    public function classe(): BelongsTo
     {
         return $this->belongsTo(Classe::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELATION PARENTS
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * Parents de l'élève.
+     */
     public function parents(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -52,49 +56,44 @@ class Eleve extends Model
             ->withTimestamps();
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELATION COMPTE UTILISATEUR
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * Compte utilisateur associé.
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELATION INSCRIPTIONS
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * Inscriptions scolaires.
+     */
     public function inscriptions(): HasMany
     {
         return $this->hasMany(Inscription::class, 'eleve_id');
     }
 
+    /**
+     * Inscriptions aux activités.
+     */
     public function inscriptionsActivites(): HasMany
     {
-        return $this->hasMany(
-            InscriptionActivite::class,
-            'eleve_id'
-        );
+        return $this->hasMany(InscriptionActivite::class, 'eleve_id');
     }
 
+    /**
+     * Emprunts de livres.
+     */
     public function emprunts(): HasMany
     {
         return $this->hasMany(Emprunt::class, 'eleve_id');
     }
 
     /**
-     * URL d'affichage de la photo de l'élève.
-     * Compatible avec Backblaze B2 et les anciennes photos locales.
+     * URL de la photo de l'élève.
      */
     public function getPhotoUrlAttribute(): ?string
     {
         return app(\App\Services\ImageStorageService::class)
             ->url($this->photo);
     }
-
 }

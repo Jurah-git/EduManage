@@ -19,6 +19,7 @@ class Paiement extends Model
         'mode_paiement',
         'statut',
         'observations',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -29,31 +30,31 @@ class Paiement extends Model
         ];
     }
 
-    // Élève concerné par le paiement.
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function eleve(): BelongsTo
     {
         return $this->belongsTo(Eleve::class, 'eleve_id');
     }
 
-    // Utilisateur ayant encaissé le paiement.
     public function utilisateur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    // Répartition du paiement entre les frais.
     public function details(): HasMany
     {
         return $this->hasMany(DetailPaiement::class, 'paiement_id');
     }
 
-    // Reçu associé au paiement.
     public function recu(): HasOne
     {
         return $this->hasOne(Recu::class, 'paiement_id');
     }
 
-    // Historique de l'annulation éventuelle.
     public function annulation(): HasOne
     {
         return $this->hasOne(AnnulationPaiement::class, 'paiement_id');

@@ -7,48 +7,85 @@ use App\Models\Eleve;
 use App\Models\Inscription;
 use App\Services\GenerationAutomatiqueFrais;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class InscriptionController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | LISTE DES INSCRIPTIONS
-    |--------------------------------------------------------------------------
-    */
+    /**
+     * Récupérer l'établissement de l'utilisateur connecté.
+     */
+    private function ecoleId(): int
+    {
+        $user = auth()->user();
 
+        abort_if(
+            ! $user || ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        return (int) $user->ecole_id;
+    }
+
+    /**
+     * Vérifier qu'une inscription appartient à l'établissement.
+     */
+    private function verifierInscription(Inscription $inscription, int $ecoleId): void
+    {
+        abort_unless(
+            (int) $inscription->ecole_id === $ecoleId,
+            404,
+            'Cette inscription est introuvable dans votre établissement.'
+        );
+    }
+
+    /**
+     * LISTE DES INSCRIPTIONS
+     */
     public function index(Request $request)
     {
-        $query = Inscription::with([
-            'eleve',
-            'classe',
-            'anneeScolaire',
-        ]);
+        $ecoleId = $this->ecoleId();
 
-        // Recherche par nom, prénom ou matricule
+        $query = Inscription::where('ecole_id', $ecoleId)
+            ->with([
+                'eleve'         => function ($q) use ($ecoleId) {
+                    $q->where('ecole_id', $ecoleId);
+                },
+                'classe'        => function ($q) use ($ecoleId) {
+                    $q->where('ecole_id', $ecoleId);
+                },
+                'anneeScolaire' => function ($q) use ($ecoleId) {
+                    $q->where('ecole_id', $ecoleId);
+                },
+            ]);
+
+        // Recherche par nom, prénom ou matricule.
         if ($request->filled('recherche')) {
             $recherche = $request->recherche;
 
-            $query->whereHas('eleve', function ($q) use ($recherche) {
-                $q->where('nom', 'like', "%{$recherche}%")
-                    ->orWhere('prenom', 'like', "%{$recherche}%")
-                    ->orWhere('matricule', 'like', "%{$recherche}%");
+            $query->whereHas('eleve', function ($q) use ($recherche, $ecoleId) {
+                $q->where('ecole_id', $ecoleId)
+                    ->where(function ($subQuery) use ($recherche) {
+                        $subQuery->where('nom', 'like', "%{$recherche}%")
+                            ->orWhere('prenom', 'like', "%{$recherche}%")
+                            ->orWhere('matricule', 'like', "%{$recherche}%");
+                    });
             });
         }
 
-        // Filtre par année scolaire
+        // Filtre par année scolaire.
         if ($request->filled('annee_scolaire_id')) {
-            $query->where(
-                'annee_scolaire_id',
-                $request->annee_scolaire_id
-            );
+            $query->where('annee_scolaire_id', $request->annee_scolaire_id);
         }
 
-        // Filtre par classe
+        // Filtre par classe.
         if ($request->filled('classe_id')) {
             $query->where('classe_id', $request->classe_id);
         }
 
-        // Filtre par statut
+        // Filtre par statut.
         if ($request->filled('statut')) {
             $query->where('statut', $request->statut);
         }
@@ -58,21 +95,30 @@ class InscriptionController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-// =====================================================
-// STATISTIQUES GLOBALES (indépendantes des filtres)
-// =====================================================
+        /*
+        |--------------------------------------------------------------------------
+        | STATISTIQUES DE L'ÉTABLISSEMENT
+        |--------------------------------------------------------------------------
+        */
 
-        $totalInscriptions = Inscription::count();
-
-        $totalValidees = Inscription::where('statut', 'validee')
+        $totalInscriptions = Inscription::where('ecole_id', $ecoleId)
             ->count();
 
-        $totalEnAttente = Inscription::where('statut', 'en_attente')
+        $totalValidees = Inscription::where('ecole_id', $ecoleId)
+            ->where('statut', 'validee')
             ->count();
 
-        $anneesScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
+        $totalEnAttente = Inscription::where('ecole_id', $ecoleId)
+            ->where('statut', 'en_attente')
+            ->count();
 
-        $classes = Classe::orderBy('nom')->get();
+        $anneesScolaires = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->orderBy('date_debut', 'desc')
+            ->get();
+
+        $classes = Classe::where('ecole_id', $ecoleId)
+            ->orderBy('nom')
+            ->get();
 
         return view('inscriptions.index', compact(
             'inscriptions',
@@ -84,27 +130,31 @@ class InscriptionController extends Controller
         ));
     }
 
-    /*
-|--------------------------------------------------------------------------
-| FORMULAIRE NOUVELLE INSCRIPTION
-|--------------------------------------------------------------------------
-*/
-
+    /**
+     * FORMULAIRE NOUVELLE INSCRIPTION
+     */
     public function create()
     {
-        $eleves = Eleve::orderBy('nom')
+        $ecoleId = $this->ecoleId();
+
+        $eleves = Eleve::where('ecole_id', $ecoleId)
+            ->orderBy('nom')
             ->orderBy('prenom')
             ->get();
 
-        $classes = Classe::orderBy('nom')->get();
+        $classes = Classe::where('ecole_id', $ecoleId)
+            ->orderBy('nom')
+            ->get();
 
-        // Élèves ayant déjà un historique d'inscription
-        $elevesAvecHistorique = Inscription::pluck('eleve_id')
+        // Élèves ayant déjà un historique d'inscription.
+        $elevesAvecHistorique = Inscription::where('ecole_id', $ecoleId)
+            ->pluck('eleve_id')
             ->unique()
             ->values()
             ->toArray();
 
-        $anneeScolaire = AnneeScolaire::where('active', true)
+        $anneeScolaire = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->where('active', true)
             ->first();
 
         return view('inscriptions.create', compact(
@@ -115,25 +165,41 @@ class InscriptionController extends Controller
         ));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | ENREGISTRER UNE INSCRIPTION
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * ENREGISTRER UNE INSCRIPTION
+     */
     public function store(Request $request)
     {
+        $ecoleId = $this->ecoleId();
+
         $validated = $request->validate([
-            'eleve_id'          => 'required|exists:eleves,id',
-            'classe_id'         => 'required|exists:classes,id',
-            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
+            'eleve_id'          => [
+                'required',
+                'integer',
+                Rule::exists('eleves', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+            'classe_id'         => [
+                'required',
+                'integer',
+                Rule::exists('classes', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+            'annee_scolaire_id' => [
+                'required',
+                'integer',
+                Rule::exists('annee_scolaires', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
             'date_inscription'  => 'required|date',
             'type'              => 'nullable|in:nouvelle_inscription,reinscription',
             'observations'      => 'nullable|string|max:5000',
         ]);
 
-        // Vérifier qu'une année scolaire active existe
-        $anneeActive = AnneeScolaire::where('active', true)->first();
+        // Vérifier qu'une année scolaire active existe.
+        $anneeActive = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->where('active', true)
+            ->first();
 
         if (! $anneeActive) {
             return back()
@@ -143,7 +209,7 @@ class InscriptionController extends Controller
                 ]);
         }
 
-        // Vérifier que l'inscription concerne bien l'année active
+        // Vérifier que l'inscription concerne bien l'année active.
         if ((int) $validated['annee_scolaire_id'] !== (int) $anneeActive->id) {
             return back()
                 ->withInput()
@@ -152,8 +218,9 @@ class InscriptionController extends Controller
                 ]);
         }
 
-        // Vérifier si l'élève est déjà inscrit pour cette année
-        $existe = Inscription::where('eleve_id', $validated['eleve_id'])
+        // Vérifier les doublons dans le même établissement.
+        $existe = Inscription::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $validated['eleve_id'])
             ->where('annee_scolaire_id', $validated['annee_scolaire_id'])
             ->exists();
 
@@ -165,16 +232,18 @@ class InscriptionController extends Controller
                 ]);
         }
 
-        // Déterminer automatiquement le type d'inscription
-        $dejaInscrit = Inscription::where('eleve_id', $validated['eleve_id'])
+        // Déterminer automatiquement le type d'inscription.
+        $dejaInscrit = Inscription::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $validated['eleve_id'])
             ->exists();
 
         $typeAutomatique = $dejaInscrit
             ? 'reinscription'
             : 'nouvelle_inscription';
 
-        // Enregistrer l'inscription
-        $inscription = Inscription::create([
+        // Enregistrer l'inscription.
+        Inscription::create([
+            'ecole_id'          => $ecoleId,
             'eleve_id'          => $validated['eleve_id'],
             'classe_id'         => $validated['classe_id'],
             'annee_scolaire_id' => $validated['annee_scolaire_id'],
@@ -189,51 +258,70 @@ class InscriptionController extends Controller
             ->with('success', 'Inscription enregistrée avec succès.');
     }
 
-    /*
-|--------------------------------------------------------------------------
-| DÉTAIL D'UNE INSCRIPTION
-|--------------------------------------------------------------------------
-*/
-
+    /**
+     * DÉTAIL D'UNE INSCRIPTION
+     */
     public function show(Inscription $inscription)
     {
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierInscription($inscription, $ecoleId);
+
         $inscription->load([
-            'eleve',
-            'classe',
-            'anneeScolaire',
+            'eleve'         => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'classe'        => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'anneeScolaire' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
         ]);
 
         return view('inscriptions.show', compact('inscription'));
     }
 
-    /*
-|--------------------------------------------------------------------------
-| FORMULAIRE MODIFICATION INSCRIPTION
-|--------------------------------------------------------------------------
-*/
-
+    /**
+     * FORMULAIRE MODIFICATION INSCRIPTION
+     */
     public function edit(Inscription $inscription)
     {
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierInscription($inscription, $ecoleId);
+
         $inscription->load([
-            'eleve',
-            'classe',
-            'anneeScolaire',
+            'eleve'         => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'classe'        => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'anneeScolaire' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
         ]);
 
-        $eleves = Eleve::orderBy('nom')
+        $eleves = Eleve::where('ecole_id', $ecoleId)
+            ->orderBy('nom')
             ->orderBy('prenom')
             ->get();
 
-        $classes = Classe::orderBy('nom')->get();
+        $classes = Classe::where('ecole_id', $ecoleId)
+            ->orderBy('nom')
+            ->get();
 
-        // Élèves ayant déjà un historique d'inscription
-        $elevesAvecHistorique = Inscription::where('id', '!=', $inscription->id)
+        // Élèves ayant déjà un historique d'inscription.
+        $elevesAvecHistorique = Inscription::where('ecole_id', $ecoleId)
+            ->where('id', '!=', $inscription->id)
             ->pluck('eleve_id')
             ->unique()
             ->values()
             ->toArray();
 
-        $anneesScolaires = AnneeScolaire::orderBy('date_debut', 'desc')
+        $anneesScolaires = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->orderBy('date_debut', 'desc')
             ->get();
 
         return view('inscriptions.edit', compact(
@@ -245,21 +333,37 @@ class InscriptionController extends Controller
         ));
     }
 
-    /*
-|--------------------------------------------------------------------------
-| METTRE À JOUR UNE INSCRIPTION
-|--------------------------------------------------------------------------
-*/
-
+    /**
+     * METTRE À JOUR UNE INSCRIPTION
+     */
     public function update(
         Request $request,
         Inscription $inscription,
         GenerationAutomatiqueFrais $generationFrais
     ) {
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierInscription($inscription, $ecoleId);
+
         $validated = $request->validate([
-            'eleve_id'          => 'required|exists:eleves,id',
-            'classe_id'         => 'required|exists:classes,id',
-            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
+            'eleve_id'          => [
+                'required',
+                'integer',
+                Rule::exists('eleves', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+            'classe_id'         => [
+                'required',
+                'integer',
+                Rule::exists('classes', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
+            'annee_scolaire_id' => [
+                'required',
+                'integer',
+                Rule::exists('annee_scolaires', 'id')
+                    ->where('ecole_id', $ecoleId),
+            ],
             'date_inscription'  => 'required|date',
             'type'              => 'nullable|in:nouvelle_inscription,reinscription',
             'statut'            => 'required|in:en_attente,validee,annulee',
@@ -273,8 +377,8 @@ class InscriptionController extends Controller
             (int) $inscription->eleve_id !== (int) $validated['eleve_id']
             || (int) $inscription->classe_id !== (int) $validated['classe_id']
             || (int) $inscription->annee_scolaire_id !== (int) $validated['annee_scolaire_id']
-            || \Illuminate\Support\Carbon::parse($inscription->date_inscription)->toDateString()
-            !== \Illuminate\Support\Carbon::parse($validated['date_inscription'])->toDateString();
+            || Carbon::parse($inscription->date_inscription)->toDateString()
+            !== Carbon::parse($validated['date_inscription'])->toDateString();
 
             if ($modificationInterdite) {
                 return back()
@@ -298,7 +402,9 @@ class InscriptionController extends Controller
         }
 
         // Vérifier qu'une année scolaire active existe.
-        $anneeActive = AnneeScolaire::where('active', true)->first();
+        $anneeActive = AnneeScolaire::where('ecole_id', $ecoleId)
+            ->where('active', true)
+            ->first();
 
         if (! $anneeActive) {
             return back()
@@ -317,8 +423,9 @@ class InscriptionController extends Controller
                 ]);
         }
 
-        // Vérifier les doublons pour un même élève et une même année.
-        $existe = Inscription::where('eleve_id', $validated['eleve_id'])
+        // Vérifier les doublons dans le même établissement.
+        $existe = Inscription::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $validated['eleve_id'])
             ->where('annee_scolaire_id', $validated['annee_scolaire_id'])
             ->where('id', '!=', $inscription->id)
             ->exists();
@@ -332,7 +439,8 @@ class InscriptionController extends Controller
         }
 
         // Déterminer le type selon l'historique de l'élève.
-        $dejaInscrit = Inscription::where('eleve_id', $validated['eleve_id'])
+        $dejaInscrit = Inscription::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $validated['eleve_id'])
             ->where('id', '!=', $inscription->id)
             ->exists();
 
@@ -340,35 +448,47 @@ class InscriptionController extends Controller
             ? 'reinscription'
             : 'nouvelle_inscription';
 
-        // Conserver l'ancien statut avant la modification.
         $ancienStatut = $inscription->statut;
 
-        // Enregistrer et générer les frais dans une seule transaction.
-        // Si la génération échoue, la modification sera également annulée.
-        \Illuminate\Support\Facades\DB::transaction(function () use (
+        /*
+        |--------------------------------------------------------------------------
+        | ENREGISTREMENT ET GÉNÉRATION AUTOMATIQUE DES FRAIS
+        |--------------------------------------------------------------------------
+        */
+
+        DB::transaction(function () use (
             $inscription,
             $validated,
             $typeAutomatique,
             $ancienStatut,
-            $generationFrais
+            $generationFrais,
+            $ecoleId
         ) {
-            $inscription->update([
+            // Recharger et verrouiller l'inscription dans son établissement.
+            $inscriptionVerrouillee = Inscription::where('ecole_id', $ecoleId)
+                ->whereKey($inscription->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $inscriptionVerrouillee->update([
                 'eleve_id'          => $validated['eleve_id'],
                 'classe_id'         => $validated['classe_id'],
                 'annee_scolaire_id' => $validated['annee_scolaire_id'],
                 'date_inscription'  => $validated['date_inscription'],
                 'type'              => $typeAutomatique,
                 'statut'            => $validated['statut'],
-                'observations'      => $validated['observations'] ?? null,
+                'observations'      => $validated['observations'] ?? $inscriptionVerrouillee->observations,
             ]);
 
             // Générer les frais uniquement lors du passage
             // d'une inscription non validée à une inscription validée.
             if (
                 $ancienStatut !== 'validee'
-                && $inscription->statut === 'validee'
+                && $inscriptionVerrouillee->statut === 'validee'
             ) {
-                $generationFrais->genererFraisInscription($inscription);
+                $generationFrais->genererFraisInscription(
+                    $inscriptionVerrouillee
+                );
             }
         });
 
@@ -377,15 +497,16 @@ class InscriptionController extends Controller
             ->with('success', 'Inscription mise à jour avec succès.');
     }
 
-    /*
-|--------------------------------------------------------------------------
-| SUPPRIMER UNE INSCRIPTION
-|--------------------------------------------------------------------------
-*/
-
+    /**
+     * SUPPRIMER UNE INSCRIPTION
+     */
     public function destroy(Inscription $inscription)
     {
-        // Empêcher la suppression d'une inscription validée
+        $ecoleId = $this->ecoleId();
+
+        $this->verifierInscription($inscription, $ecoleId);
+
+        // Empêcher la suppression d'une inscription validée.
         if ($inscription->statut === 'validee') {
             return redirect()
                 ->route('inscriptions.index')

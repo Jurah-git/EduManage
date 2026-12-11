@@ -3,24 +3,78 @@ namespace App\Http\Controllers;
 
 use App\Models\Classe;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ClasseController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | LISTE
+    | ÉTABLISSEMENT CONNECTÉ
+    |--------------------------------------------------------------------------
+    */
+
+    private function ecoleId(): int
+    {
+        $user = auth()->user();
+
+        if (! $user || ! $user->ecole_id) {
+            abort(403, 'Aucun établissement associé à votre compte.');
+        }
+
+        return (int) $user->ecole_id;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VÉRIFIER L'APPARTENANCE DE LA CLASSE
+    |--------------------------------------------------------------------------
+    */
+
+    private function verifierClasse(Classe $classe): void
+    {
+        abort_unless(
+            (int) $classe->ecole_id === $this->ecoleId(),
+            404
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VÉRIFIER LES PERMISSIONS
+    |--------------------------------------------------------------------------
+    */
+
+    private function verifierPermission(string $permission): void
+    {
+        $user = auth()->user();
+
+        if (! $user || ! $user->aPermission($permission)) {
+            abort(403, 'Vous ne disposez pas de la permission nécessaire.');
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | LISTE DES CLASSES
     |--------------------------------------------------------------------------
     */
 
     public function index(Request $request)
     {
+        $ecoleId = $this->ecoleId();
+
         $perPage = (int) $request->input('per_page', 10);
 
         if (! in_array($perPage, [10, 15, 25, 50])) {
             $perPage = 10;
         }
 
-        $classes = Classe::withCount('eleves')
+        $classes = Classe::where('ecole_id', $ecoleId)
+            ->withCount([
+                'eleves' => function ($query) use ($ecoleId) {
+                    $query->where('eleves.ecole_id', $ecoleId);
+                },
+            ])
             ->orderBy('nom')
             ->paginate($perPage)
             ->withQueryString();
@@ -33,31 +87,43 @@ class ClasseController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | CREATE FORM
+    | FORMULAIRE DE CRÉATION
     |--------------------------------------------------------------------------
     */
+
     public function create()
     {
-        abort_unless(auth()->user()->aPermission('classes.creer'), 403);
+        $this->ecoleId();
+        $this->verifierPermission('classes.creer');
 
         return view('classes.create');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | STORE
+    | ENREGISTRER UNE CLASSE
     |--------------------------------------------------------------------------
     */
+
     public function store(Request $request)
     {
-        abort_unless(auth()->user()->aPermission('classes.creer'), 403);
+        $this->verifierPermission('classes.creer');
+
+        $ecoleId = $this->ecoleId();
 
         $request->validate([
-            'nom' => 'required|unique:classes,nom',
+            'nom' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('classes', 'nom')
+                    ->where(fn($query) => $query->where('ecole_id', $ecoleId)),
+            ],
         ]);
 
         Classe::create([
-            'nom' => $request->nom,
+            'ecole_id' => $ecoleId,
+            'nom'      => $request->nom,
         ]);
 
         return redirect()
@@ -67,27 +133,40 @@ class ClasseController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | EDIT
+    | FORMULAIRE DE MODIFICATION
     |--------------------------------------------------------------------------
     */
+
     public function edit(Classe $classe)
     {
-        abort_unless(auth()->user()->aPermission('classes.modifier'), 403);
+        $this->verifierPermission('classes.modifier');
+        $this->verifierClasse($classe);
 
         return view('classes.edit', compact('classe'));
     }
 
     /*
     |--------------------------------------------------------------------------
-    | UPDATE
+    | MODIFIER UNE CLASSE
     |--------------------------------------------------------------------------
     */
+
     public function update(Request $request, Classe $classe)
     {
-        abort_unless(auth()->user()->aPermission('classes.modifier'), 403);
+        $this->verifierPermission('classes.modifier');
+        $this->verifierClasse($classe);
+
+        $ecoleId = $this->ecoleId();
 
         $request->validate([
-            'nom' => 'required|unique:classes,nom,' . $classe->id,
+            'nom' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('classes', 'nom')
+                    ->where(fn($query) => $query->where('ecole_id', $ecoleId))
+                    ->ignore($classe->id),
+            ],
         ]);
 
         $classe->update([
@@ -101,20 +180,24 @@ class ClasseController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | DELETE
+    | SUPPRIMER UNE CLASSE
     |--------------------------------------------------------------------------
     */
+
     public function destroy(Classe $classe)
     {
-        abort_unless(auth()->user()->aPermission('classes.supprimer'), 403);
+        $this->verifierPermission('classes.supprimer');
+        $this->verifierClasse($classe);
 
-        if ($classe->eleves()->count() > 0) {
+        // Ne jamais supprimer une classe qui possède encore des élèves.
+        if ($classe->eleves()->exists()) {
             return back()->with(
                 'error',
                 'Impossible de supprimer cette classe car elle contient des élèves.'
             );
         }
 
+        // Supprimer les associations avec les matières.
         $classe->matieres()->detach();
 
         $classe->delete();

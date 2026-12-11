@@ -9,13 +9,26 @@ use Illuminate\Http\Request;
 class EspaceEleveController extends Controller
 {
     /**
-     * Récupérer exclusivement la fiche élève du compte connecté.
+     * Récupérer exclusivement la fiche élève du compte connecté
+     * dans son établissement.
      */
     private function eleveConnecte(Request $request)
     {
-        $eleve = $request->user()
-            ->eleve()
-            ->with('classe')
+        $user = $request->user();
+
+        abort_if(
+            ! $user || ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        $eleve = $user->eleve()
+            ->where('ecole_id', $user->ecole_id)
+            ->with([
+                'classe' => function ($query) use ($user) {
+                    $query->where('ecole_id', $user->ecole_id);
+                },
+            ])
             ->first();
 
         abort_if(
@@ -34,9 +47,15 @@ class EspaceEleveController extends Controller
     {
         $eleve = $this->eleveConnecte($request);
 
-        $totalNotes = Note::where('eleve_id', $eleve->id)->count();
+        $ecoleId = $eleve->ecole_id;
 
-        $totalBulletins = Bulletin::where('eleve_id', $eleve->id)->count();
+        $totalNotes = Note::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $eleve->id)
+            ->count();
+
+        $totalBulletins = Bulletin::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $eleve->id)
+            ->count();
 
         return view('espace-eleve.dashboard', compact(
             'eleve',
@@ -52,7 +71,17 @@ class EspaceEleveController extends Controller
     {
         $eleve = $this->eleveConnecte($request);
 
-        $notes = Note::with(['matiere', 'periode'])
+        $ecoleId = $eleve->ecole_id;
+
+        $notes = Note::with([
+            'matiere' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'periode' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+        ])
+            ->where('ecole_id', $ecoleId)
             ->where('eleve_id', $eleve->id)
             ->orderBy('periode_id')
             ->orderBy('matiere_id')
@@ -72,12 +101,13 @@ class EspaceEleveController extends Controller
     {
         $eleve = $this->eleveConnecte($request);
 
-        $bulletins = Bulletin::where('eleve_id', $eleve->id)
+        $bulletins = Bulletin::where('ecole_id', $eleve->ecole_id)
+            ->where('eleve_id', $eleve->id)
             ->latest()
             ->get();
 
         foreach ($bulletins as $bulletin) {
-            $this->preparerBulletin($bulletin);
+            $this->preparerBulletin($bulletin, $eleve->ecole_id);
         }
 
         return view('espace-eleve.bulletins', compact(
@@ -93,14 +123,14 @@ class EspaceEleveController extends Controller
     {
         $eleve = $this->eleveConnecte($request);
 
-        // Vérifier que le bulletin appartient à l'élève connecté.
-        $bulletin = Bulletin::where('eleve_id', $eleve->id)
+        $ecoleId = $eleve->ecole_id;
+
+        $bulletin = Bulletin::where('ecole_id', $ecoleId)
+            ->where('eleve_id', $eleve->id)
             ->findOrFail($bulletin);
 
-        // Préparer l'image et les périodes du bulletin.
-        $this->preparerBulletin($bulletin);
+        $this->preparerBulletin($bulletin, $ecoleId);
 
-        // Récupérer les identifiants des périodes du bulletin.
         $periodeIds = array_filter(
             array_map(
                 'intval',
@@ -109,9 +139,15 @@ class EspaceEleveController extends Controller
             fn($id) => $id > 0
         );
 
-        // Récupérer les notes de cet élève.
-        // Si le bulletin possède des périodes, limiter les notes à celles-ci.
-        $notes = Note::with(['matiere', 'periode'])
+        $notes = Note::with([
+            'matiere' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+            'periode' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            },
+        ])
+            ->where('ecole_id', $ecoleId)
             ->where('eleve_id', $eleve->id)
             ->when(
                 ! empty($periodeIds),
@@ -122,7 +158,6 @@ class EspaceEleveController extends Controller
             ->orderBy('type')
             ->get();
 
-        // Transmettre toutes les données nécessaires à la vue.
         return view('espace-eleve.bulletin', compact(
             'eleve',
             'bulletin',
@@ -137,7 +172,8 @@ class EspaceEleveController extends Controller
     {
         $eleve = $this->eleveConnecte($request);
 
-        $bulletin = Bulletin::where('eleve_id', $eleve->id)
+        $bulletin = Bulletin::where('ecole_id', $eleve->ecole_id)
+            ->where('eleve_id', $eleve->id)
             ->findOrFail($bulletin);
 
         $data = $bulletin->image_base64;
@@ -178,15 +214,21 @@ class EspaceEleveController extends Controller
             ->header('Content-Type', $mime)
             ->header(
                 'Content-Disposition',
-                'attachment; filename="bulletin_' . $bulletin->id . '.' . $extensions[$mime] . '"'
+                'attachment; filename="bulletin_' .
+                $bulletin->id .
+                '.' .
+                $extensions[$mime] .
+                '"'
             );
     }
 
     /**
      * Préparer l'image et les périodes d'un bulletin.
      */
-    private function preparerBulletin(Bulletin $bulletin): void
-    {
+    private function preparerBulletin(
+        Bulletin $bulletin,
+        int $ecoleId
+    ): void {
         $bulletin->image_src    = null;
         $bulletin->periode_noms = [];
 
@@ -216,7 +258,8 @@ class EspaceEleveController extends Controller
         );
 
         if (! empty($ids)) {
-            $bulletin->periode_noms = Periode::whereIn('id', $ids)
+            $bulletin->periode_noms = Periode::where('ecole_id', $ecoleId)
+                ->whereIn('id', $ids)
                 ->orderBy('date_debut')
                 ->pluck('nom')
                 ->toArray();

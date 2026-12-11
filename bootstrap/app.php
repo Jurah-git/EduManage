@@ -17,11 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Alias des middlewares personnalisés
         $middleware->alias([
+            'super.admin' => \App\Http\Middleware\SuperAdminOnly::class,
             'admin.only'         => \App\Http\Middleware\AdminOnly::class,
             'permission.globale' => \App\Http\Middleware\VerifierPermissionGlobale::class,
             'parent'             => \App\Http\Middleware\ParentOnly::class,
             'eleve'              => \App\Http\Middleware\EleveOnly::class,
             'non.eleve'          => \App\Http\Middleware\NonEleve::class,
+            'ecole' => \App\Http\Middleware\VerifierEcole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

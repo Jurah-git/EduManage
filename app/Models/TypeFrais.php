@@ -15,6 +15,7 @@ class TypeFrais extends Model
         'description',
         'frequence',
         'actif',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -24,13 +25,16 @@ class TypeFrais extends Model
         ];
     }
 
-    // Un type de frais peut avoir plusieurs tarifs.
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function tarifs(): HasMany
     {
         return $this->hasMany(TarifFrais::class, 'type_frais_id');
     }
 
-    // Activité parascolaire associée à ce type de frais.
     public function activiteParascolaire(): BelongsTo
     {
         return $this->belongsTo(

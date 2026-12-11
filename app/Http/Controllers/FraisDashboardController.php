@@ -1,24 +1,33 @@
 <?php
-namespace App\Http\Controllers;
+    namespace App\Http\Controllers;
 
-use App\Models\EleveFrais;
-use App\Models\Paiement;
+    use App\Models\EleveFrais;
+    use App\Models\Paiement;
 
-class FraisDashboardController extends Controller
-{
+    class FraisDashboardController extends Controller
+    {
     /**
-     * Tableau de bord financier
+     * Tableau de bord financier de l'établissement.
      */
     public function index()
     {
         $user = auth()->user();
 
-        // Vérification de la permission
+        // Vérification de la permission.
         abort_unless(
             $user && $user->aPermission('frais.dashboard'),
             403,
             'Vous n’avez pas la permission d’accéder au tableau de bord financier.'
         );
+
+        // Vérification du contexte établissement.
+        abort_if(
+            ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        $ecoleId = $user->ecole_id;
 
         /*
         |--------------------------------------------------------------------------
@@ -26,26 +35,31 @@ class FraisDashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        // Total encaissé depuis le début
-        $totalEncaisse = Paiement::where('statut', 'valide')
+        // Total encaissé depuis le début.
+        $totalEncaisse = Paiement::where('ecole_id', $ecoleId)
+            ->where('statut', 'valide')
             ->sum('montant_total');
 
-        // Total encaissé pendant le mois actuel
-        $totalEncaisseMois = Paiement::where('statut', 'valide')
+        // Total encaissé pendant le mois actuel.
+        $totalEncaisseMois = Paiement::where('ecole_id', $ecoleId)
+            ->where('statut', 'valide')
             ->whereYear('date_paiement', now()->year)
             ->whereMonth('date_paiement', now()->month)
             ->sum('montant_total');
 
-        // Total des paiements annulés
-        $totalAnnule = Paiement::where('statut', 'annule')
+        // Total des paiements annulés.
+        $totalAnnule = Paiement::where('ecole_id', $ecoleId)
+            ->where('statut', 'annule')
             ->sum('montant_total');
 
-        // Nombre de paiements validés
-        $nombrePaiements = Paiement::where('statut', 'valide')
+        // Nombre de paiements validés.
+        $nombrePaiements = Paiement::where('ecole_id', $ecoleId)
+            ->where('statut', 'valide')
             ->count();
 
-        // Nombre de paiements validés ce mois
-        $nombrePaiementsMois = Paiement::where('statut', 'valide')
+        // Nombre de paiements validés ce mois.
+        $nombrePaiementsMois = Paiement::where('ecole_id', $ecoleId)
+            ->where('statut', 'valide')
             ->whereYear('date_paiement', now()->year)
             ->whereMonth('date_paiement', now()->month)
             ->count();
@@ -57,20 +71,37 @@ class FraisDashboardController extends Controller
         */
 
         $fraisEnAttente = EleveFrais::with([
-            'eleve.classe',
-            'tarifFrais.typeFrais',
+            'eleve'      => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId)
+                    ->with([
+                        'classe' => function ($classeQuery) use ($ecoleId) {
+                            $classeQuery->where('ecole_id', $ecoleId);
+                        },
+                    ]);
+            },
+            'tarifFrais' => function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId)
+                    ->with([
+                        'typeFrais' => function ($typeQuery) use ($ecoleId) {
+                            $typeQuery->where('ecole_id', $ecoleId);
+                        },
+                    ]);
+            },
         ])
             ->withSum([
-                'detailsPaiements as montant_regle' => function ($query) {
-                    $query->whereHas('paiement', function ($paiement) {
-                        $paiement->where('statut', 'valide');
-                    });
+                'detailsPaiements as montant_regle' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->whereHas('paiement', function ($paiement) use ($ecoleId) {
+                            $paiement->where('ecole_id', $ecoleId)
+                                ->where('statut', 'valide');
+                        });
                 },
             ], 'montant_paye')
+            ->where('ecole_id', $ecoleId)
             ->whereIn('statut', ['impaye', 'partiel'])
             ->get();
 
-        // Calcul du reste à payer en tenant compte des paiements validés
+        // Calcul du reste à payer en tenant compte des paiements validés.
         $totalResteARecouvrer = $fraisEnAttente->sum(function ($frais) {
             $montantDu    = (float) $frais->montant_du;
             $montantRegle = (float) ($frais->montant_regle ?? 0);
@@ -78,17 +109,17 @@ class FraisDashboardController extends Controller
             return max(0, $montantDu - $montantRegle);
         });
 
-        // Nombre de frais totalement impayés
+        // Nombre de frais totalement impayés.
         $nombreFraisImpayes = $fraisEnAttente
             ->where('statut', 'impaye')
             ->count();
 
-        // Nombre de frais partiellement payés
+        // Nombre de frais partiellement payés.
         $nombreFraisPartiels = $fraisEnAttente
             ->where('statut', 'partiel')
             ->count();
 
-        // Nombre d'élèves ayant encore un solde à payer
+        // Nombre d'élèves ayant encore un solde à payer.
         $nombreElevesAvecSolde = $fraisEnAttente
             ->filter(function ($frais) {
                 $montantDu    = (float) $frais->montant_du;
@@ -106,11 +137,23 @@ class FraisDashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $derniersPaiements = Paiement::with([
-            'eleve.classe',
-            'utilisateur',
-            'recu',
-        ])
+        $derniersPaiements = Paiement::where('ecole_id', $ecoleId)
+            ->with([
+                'eleve'       => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->with([
+                            'classe' => function ($classeQuery) use ($ecoleId) {
+                                $classeQuery->where('ecole_id', $ecoleId);
+                            },
+                        ]);
+                },
+                'utilisateur' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+                'recu'        => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                },
+            ])
             ->latest('date_paiement')
             ->latest('id')
             ->take(8)
@@ -131,6 +174,7 @@ class FraisDashboardController extends Controller
                 MONTH(date_paiement) as mois,
                 SUM(montant_total) as total
             ')
+            ->where('ecole_id', $ecoleId)
             ->where('statut', 'valide')
             ->whereBetween('date_paiement', [
                 $debutPeriode,

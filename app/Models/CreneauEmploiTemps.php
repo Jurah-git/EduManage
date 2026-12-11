@@ -16,7 +16,13 @@ class CreneauEmploiTemps extends Model
         'jour',
         'heure_debut',
         'heure_fin',
+        'ecole_id',
     ];
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     public function emploiTemps(): BelongsTo
     {

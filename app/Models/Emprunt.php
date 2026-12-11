@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +9,7 @@ class Emprunt extends Model
     protected $table = 'emprunts';
 
     protected $fillable = [
+        'ecole_id',
         'livre_id',
         'eleve_id',
         'user_id',
@@ -23,10 +23,15 @@ class Emprunt extends Model
     protected function casts(): array
     {
         return [
-            'date_emprunt' => 'date',
+            'date_emprunt'       => 'date',
             'date_retour_prevue' => 'date',
-            'date_retour' => 'date',
+            'date_retour'        => 'date',
         ];
+    }
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
     }
 
     public function livre(): BelongsTo
@@ -47,7 +52,7 @@ class Emprunt extends Model
     public function estEnRetard(): bool
     {
         return $this->statut === 'en_cours'
-            && $this->date_retour_prevue !== null
-            && $this->date_retour_prevue->isBefore(today());
+        && $this->date_retour_prevue !== null
+        && $this->date_retour_prevue->isBefore(today());
     }
 }

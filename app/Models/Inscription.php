@@ -15,6 +15,7 @@ class Inscription extends Model
         'statut',
         'frais_inscription',
         'observations',
+        'ecole_id',
     ];
 
     protected $casts = [
@@ -22,33 +23,20 @@ class Inscription extends Model
         'frais_inscription' => 'decimal:2',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relation avec l'élève
-    |--------------------------------------------------------------------------
-    */
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     public function eleve(): BelongsTo
     {
         return $this->belongsTo(Eleve::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relation avec la classe
-    |--------------------------------------------------------------------------
-    */
-
     public function classe(): BelongsTo
     {
         return $this->belongsTo(Classe::class);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Relation avec l'année scolaire
-    |--------------------------------------------------------------------------
-    */
 
     public function anneeScolaire(): BelongsTo
     {

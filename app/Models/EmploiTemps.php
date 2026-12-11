@@ -14,7 +14,13 @@ class EmploiTemps extends Model
         'annee_scolaire_id',
         'titre',
         'statut',
+        'ecole_id',
     ];
+
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
 
     public function classe(): BelongsTo
     {

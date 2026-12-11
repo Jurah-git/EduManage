@@ -8,18 +8,142 @@ use Illuminate\Validation\Rule;
 
 class EnseignantController extends Controller
 {
+    /**
+     * Identifiant de l'établissement connecté.
+     */
+    private function ecoleId(): int
+    {
+        $user = auth()->user();
+
+        abort_if(
+            ! $user || ! $user->ecole_id,
+            403,
+            'Aucun établissement associé à votre compte.'
+        );
+
+        return (int) $user->ecole_id;
+    }
+
+    /**
+     * Vérifier que l'enseignant appartient à l'établissement.
+     */
+    private function verifierEnseignant(Enseignant $enseignant): void
+    {
+        abort_unless(
+            (int) $enseignant->ecole_id === $this->ecoleId(),
+            404
+        );
+    }
+
+    /**
+     * Règles de validation communes.
+     */
+    private function reglesValidation(
+        int $ecoleId,
+        ?int $enseignantId = null
+    ): array {
+        $emailRule = Rule::unique('enseignants', 'email')
+            ->where(function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            });
+
+        if ($enseignantId !== null) {
+            $emailRule->ignore($enseignantId);
+        }
+
+        return [
+            'nom'              => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'prenom'           => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'sexe'             => [
+                'nullable',
+                Rule::in(['Masculin', 'Féminin']),
+            ],
+
+            'date_naissance'   => [
+                'nullable',
+                'date',
+                'before_or_equal:today',
+            ],
+
+            'telephone'        => [
+                'nullable',
+                'string',
+                'max:30',
+            ],
+
+            'email'            => [
+                'nullable',
+                'email',
+                'max:255',
+                $emailRule,
+            ],
+
+            'adresse'          => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
+
+            'diplome'          => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'specialite'       => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'date_recrutement' => [
+                'nullable',
+                'date',
+                'before_or_equal:today',
+            ],
+
+            'statut'           => [
+                'required',
+                Rule::in(['actif', 'inactif']),
+            ],
+
+            'photo'            => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ];
+    }
+
     /*
     |--------------------------------------------------------------------------
     | LISTE
     |--------------------------------------------------------------------------
     */
+
     public function index(Request $request)
     {
-        abort_unless(auth()->user()->aPermission('enseignants.voir'), 403);
+        abort_unless(
+            auth()->user()->aPermission('enseignants.voir'),
+            403
+        );
+
+        $ecoleId = $this->ecoleId();
 
         $recherche = $request->input('recherche');
 
-        $enseignants = Enseignant::query()
+        $enseignants = Enseignant::where('ecole_id', $ecoleId)
             ->when($recherche, function ($query, $recherche) {
                 $query->where(function ($q) use ($recherche) {
                     $q->where('matricule', 'like', "%{$recherche}%")
@@ -34,7 +158,10 @@ class EnseignantController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('enseignants.index', compact('enseignants', 'recherche'));
+        return view('enseignants.index', compact(
+            'enseignants',
+            'recherche'
+        ));
     }
 
     /*
@@ -42,9 +169,15 @@ class EnseignantController extends Controller
     | FORMULAIRE AJOUT
     |--------------------------------------------------------------------------
     */
+
     public function create()
     {
-        abort_unless(auth()->user()->aPermission('enseignants.creer'), 403);
+        abort_unless(
+            auth()->user()->aPermission('enseignants.creer'),
+            403
+        );
+
+        $this->ecoleId();
 
         return view('enseignants.create');
     }
@@ -54,32 +187,43 @@ class EnseignantController extends Controller
     | ENREGISTRER
     |--------------------------------------------------------------------------
     */
-    public function store(Request $request, ImageStorageService $imageStorage)
-    {
-        abort_unless(auth()->user()->aPermission('enseignants.creer'), 403);
 
-        $validated = $request->validate([
-            'nom'              => ['required', 'string', 'max:100'],
-            'prenom'           => ['required', 'string', 'max:100'],
-            'sexe'             => ['nullable', Rule::in(['Masculin', 'Féminin'])],
-            'date_naissance'   => ['nullable', 'date', 'before_or_equal:today'],
-            'telephone'        => ['nullable', 'string', 'max:30'],
-            'email'            => ['nullable', 'email', 'max:255', 'unique:enseignants,email'],
-            'adresse'          => ['nullable', 'string', 'max:2000'],
-            'diplome'           => ['nullable', 'string', 'max:255'],
-            'specialite'       => ['nullable', 'string', 'max:255'],
-            'date_recrutement' => ['nullable', 'date', 'before_or_equal:today'],
-            'statut'           => ['required', Rule::in(['actif', 'inactif'])],
-            'photo'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ], [
-            'nom.required'                     => 'Le nom est obligatoire.',
-            'prenom.required'                  => 'Le prénom est obligatoire.',
-            'date_naissance.before_or_equal'   => 'La date de naissance ne peut pas être dans le futur.',
-            'date_recrutement.before_or_equal' => 'La date de recrutement ne peut pas être dans le futur.',
-            'email.unique'                     => 'Cette adresse e-mail est déjà utilisée.',
-            'photo.image'                      => 'Le fichier doit être une image.',
-            'photo.max'                        => 'La photo ne doit pas dépasser 2 Mo.',
-        ]);
+    public function store(
+        Request $request,
+        ImageStorageService $imageStorage
+    ) {
+        abort_unless(
+            auth()->user()->aPermission('enseignants.creer'),
+            403
+        );
+
+        $ecoleId = $this->ecoleId();
+
+        $validated = $request->validate(
+            $this->reglesValidation($ecoleId),
+            [
+                'nom.required'                     =>
+                'Le nom est obligatoire.',
+
+                'prenom.required'                  =>
+                'Le prénom est obligatoire.',
+
+                'date_naissance.before_or_equal'   =>
+                'La date de naissance ne peut pas être dans le futur.',
+
+                'date_recrutement.before_or_equal' =>
+                'La date de recrutement ne peut pas être dans le futur.',
+
+                'email.unique'                     =>
+                'Cette adresse e-mail est déjà utilisée dans cet établissement.',
+
+                'photo.image'                      =>
+                'Le fichier doit être une image.',
+
+                'photo.max'                        =>
+                'La photo ne doit pas dépasser 2 Mo.',
+            ]
+        );
 
         $photoPath = null;
 
@@ -93,6 +237,9 @@ class EnseignantController extends Controller
                 $validated['photo'] = $photoPath;
             }
 
+            // L'établissement est toujours déterminé côté serveur.
+            $validated['ecole_id'] = $ecoleId;
+
             $enseignant = Enseignant::create($validated);
 
         } catch (\Throwable $e) {
@@ -105,7 +252,10 @@ class EnseignantController extends Controller
 
         return redirect()
             ->route('enseignants.show', $enseignant)
-            ->with('success', 'Enseignant ajouté avec succès. Matricule : ' . $enseignant->matricule);
+            ->with(
+                'success',
+                'Enseignant ajouté avec succès. Matricule : ' . $enseignant->matricule
+            );
     }
 
     /*
@@ -113,9 +263,15 @@ class EnseignantController extends Controller
     | CONSULTER UNE FICHE
     |--------------------------------------------------------------------------
     */
+
     public function show(Enseignant $enseignant)
     {
-        abort_unless(auth()->user()->aPermission('enseignants.show'), 403);
+        abort_unless(
+            auth()->user()->aPermission('enseignants.show'),
+            403
+        );
+
+        $this->verifierEnseignant($enseignant);
 
         return view('enseignants.show', compact('enseignant'));
     }
@@ -125,46 +281,48 @@ class EnseignantController extends Controller
     | FORMULAIRE MODIFICATION
     |--------------------------------------------------------------------------
     */
+
     public function edit(Enseignant $enseignant)
     {
-        abort_unless(auth()->user()->aPermission('enseignants.modifier'), 403);
+        abort_unless(
+            auth()->user()->aPermission('enseignants.modifier'),
+            403
+        );
+
+        $this->verifierEnseignant($enseignant);
 
         return view('enseignants.edit', compact('enseignant'));
     }
 
     /*
     |--------------------------------------------------------------------------
-    | METTRE A JOUR
+    | METTRE À JOUR
     |--------------------------------------------------------------------------
     */
+
     public function update(
         Request $request,
         Enseignant $enseignant,
         ImageStorageService $imageStorage
     ) {
-        abort_unless(auth()->user()->aPermission('enseignants.modifier'), 403);
+        abort_unless(
+            auth()->user()->aPermission('enseignants.modifier'),
+            403
+        );
 
-        $validated = $request->validate([
-            'nom'              => ['required', 'string', 'max:100'],
-            'prenom'           => ['required', 'string', 'max:100'],
-            'sexe'             => ['nullable', Rule::in(['Masculin', 'Féminin'])],
-            'date_naissance'   => ['nullable', 'date', 'before_or_equal:today'],
-            'telephone'        => ['nullable', 'string', 'max:30'],
-            'email'            => [
-                'nullable',
-                'email',
-                'max:255',
-                Rule::unique('enseignants', 'email')->ignore($enseignant->id),
-            ],
-            'adresse'          => ['nullable', 'string', 'max:2000'],
-            'diplome'           => ['nullable', 'string', 'max:255'],
-            'specialite'       => ['nullable', 'string', 'max:255'],
-            'date_recrutement' => ['nullable', 'date', 'before_or_equal:today'],
-            'statut'           => ['required', Rule::in(['actif', 'inactif'])],
-            'photo'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $this->verifierEnseignant($enseignant);
 
-        unset($validated['matricule']);
+        $ecoleId = $this->ecoleId();
+
+        $validated = $request->validate(
+            $this->reglesValidation($ecoleId, $enseignant->id)
+        );
+
+        // Empêcher toute modification de l'identité SaaS.
+        unset(
+            $validated['matricule'],
+            $validated['ecole_id']
+        );
 
         $anciennePhoto = $enseignant->photo;
         $nouvellePhoto = null;
@@ -189,14 +347,17 @@ class EnseignantController extends Controller
             throw $e;
         }
 
-        // Supprimer l'ancienne photo uniquement après la mise à jour réussie.
+        // Supprimer l'ancienne photo uniquement après sauvegarde réussie.
         if ($nouvellePhoto && $anciennePhoto) {
             $imageStorage->delete($anciennePhoto);
         }
 
         return redirect()
             ->route('enseignants.show', $enseignant)
-            ->with('success', 'Fiche de l’enseignant modifiée avec succès.');
+            ->with(
+                'success',
+                'Fiche de l’enseignant modifiée avec succès.'
+            );
     }
 
     /*
@@ -204,11 +365,17 @@ class EnseignantController extends Controller
     | SUPPRIMER
     |--------------------------------------------------------------------------
     */
+
     public function destroy(
         Enseignant $enseignant,
         ImageStorageService $imageStorage
     ) {
-        abort_unless(auth()->user()->aPermission('enseignants.supprimer'), 403);
+        abort_unless(
+            auth()->user()->aPermission('enseignants.supprimer'),
+            403
+        );
+
+        $this->verifierEnseignant($enseignant);
 
         $anciennePhoto = $enseignant->photo;
 

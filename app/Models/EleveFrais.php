@@ -20,6 +20,7 @@ class EleveFrais extends Model
         'annee',
         'date_echeance',
         'statut',
+        'ecole_id',
     ];
 
     protected function casts(): array
@@ -32,25 +33,26 @@ class EleveFrais extends Model
         ];
     }
 
-    // Élève concerné.
+    public function ecole(): BelongsTo
+    {
+        return $this->belongsTo(Ecole::class);
+    }
+
     public function eleve(): BelongsTo
     {
         return $this->belongsTo(Eleve::class, 'eleve_id');
     }
 
-    // Tarif à l'origine de ce frais.
     public function tarifFrais(): BelongsTo
     {
         return $this->belongsTo(TarifFrais::class, 'tarif_frais_id');
     }
 
-    // Détails des paiements affectés à ce frais.
     public function detailsPaiements(): HasMany
     {
         return $this->hasMany(DetailPaiement::class, 'eleve_frais_id');
     }
 
-    // Inscription parascolaire à l'origine de cette créance.
     public function inscriptionActivite(): BelongsTo
     {
         return $this->belongsTo(
