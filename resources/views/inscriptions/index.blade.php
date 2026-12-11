@@ -249,7 +249,7 @@
                                 <th>Année scolaire</th>
                                 <th>Type</th>
                                 <th>Date</th>
-                                <th>Frais</th>
+                                
                                 <th>Statut</th>
                                 <th class="text-end inscriptions-col-actions">Actions</th>
                             </tr>
@@ -326,14 +326,7 @@
                                         </div>
                                     </td>
 
-                                    {{-- FRAIS --}}
-                                    <td>
-                                        <span class="inscriptions-fees">
-                                            {{ number_format((float) $inscription->frais_inscription, 0, ',', ' ') }}
-                                            <small>Ar</small>
-                                        </span>
-                                    </td>
-
+                                   
                                     {{-- STATUT --}}
                                     <td>
                                         @if ($inscription->statut === 'validee')
@@ -397,7 +390,7 @@
 
                                 {{-- AUCUN RÉSULTAT --}}
                                 <tr>
-                                    <td colspan="8" class="inscriptions-empty-cell">
+                                    <td colspan="7" class="inscriptions-empty-cell">
                                         <div class="inscriptions-empty-state">
                                             <div class="inscriptions-empty-icon">
                                                 <i class="bi bi-folder-x"></i>

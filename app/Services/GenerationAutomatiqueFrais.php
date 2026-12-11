@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Models\EleveFrais;
@@ -14,22 +15,30 @@ class GenerationAutomatiqueFrais
      * Générer les frais d'inscription ou de réinscription
      * correspondant à une inscription validée.
      */
-
     public function genererFraisInscription(Inscription $inscription): int
     {
         if ($inscription->statut !== 'validee') {
             return 0;
         }
 
+        $eleve = $inscription->eleve;
+
+        if (!$eleve) {
+            throw ValidationException::withMessages([
+                'eleve' => "L'élève associé à cette inscription est introuvable.",
+            ]);
+        }
+
+        $ecoleId = $eleve->ecole_id;
         $dateInscription = Carbon::parse($inscription->date_inscription);
 
         if ($inscription->type === 'nouvelle_inscription') {
-            $nomType             = "Frais d'inscription";
-            $clePeriode          = 'INS-UNIQUE';
+            $nomType = "Frais d'inscription";
+            $clePeriode = 'INS-UNIQUE';
             $frequencesAcceptees = ['unique', 'annuelle'];
         } elseif ($inscription->type === 'reinscription') {
-            $nomType             = 'Frais de réinscription';
-            $clePeriode          = 'INS-' . $inscription->annee_scolaire_id;
+            $nomType = 'Frais de réinscription';
+            $clePeriode = 'INS-' . $inscription->annee_scolaire_id;
             $frequencesAcceptees = ['annuelle'];
         } else {
             throw ValidationException::withMessages([
@@ -37,7 +46,7 @@ class GenerationAutomatiqueFrais
             ]);
         }
 
-        // Rechercher le tarif correspondant à la classe et à l'année scolaire.
+        // Rechercher les tarifs actifs correspondant à la classe et à l'année scolaire.
         $tarifs = TarifFrais::with('typeFrais')
             ->where('annee_scolaire_id', $inscription->annee_scolaire_id)
             ->where('classe_id', $inscription->classe_id)
@@ -50,7 +59,10 @@ class GenerationAutomatiqueFrais
                 $query->whereNull('date_fin')
                     ->orWhereDate('date_fin', '>=', $dateInscription);
             })
-            ->whereHas('typeFrais', function ($query) use ($nomType, $frequencesAcceptees) {
+            ->whereHas('typeFrais', function ($query) use (
+                $nomType,
+                $frequencesAcceptees
+            ) {
                 $query->where('nom', $nomType)
                     ->whereIn('frequence', $frequencesAcceptees)
                     ->where('actif', true);
@@ -63,9 +75,10 @@ class GenerationAutomatiqueFrais
             ]);
         }
 
-        // Les frais d'inscription initiale ne doivent être générés qu'une seule fois.
+        // Les frais d'inscription initiale ne sont générés qu'une seule fois.
         if ($clePeriode === 'INS-UNIQUE') {
-            $dejaCree = EleveFrais::where('eleve_id', $inscription->eleve_id)
+            $dejaCree = EleveFrais::where('ecole_id', $ecoleId)
+                ->where('eleve_id', $inscription->eleve_id)
                 ->where('cle_periode', 'INS-UNIQUE')
                 ->whereHas('tarifFrais.typeFrais', function ($query) {
                     $query->where('nom', "Frais d'inscription");
@@ -84,6 +97,7 @@ class GenerationAutomatiqueFrais
             $tarifs,
             $clePeriode,
             $dateInscription,
+            $ecoleId,
             &$crees
         ) {
             foreach ($tarifs as $tarif) {
@@ -91,15 +105,22 @@ class GenerationAutomatiqueFrais
                     ? Carbon::parse($tarif->date_debut)
                     : $dateInscription->copy();
 
+                // Les identifiants déterminent l'existence du frais.
+                // Les autres champs sont renseignés lors de sa création.
                 $frais = EleveFrais::firstOrCreate(
                     [
-                        'ecole_id'      => $inscription->eleve->ecole_id,
-                        'libelle'       => $tarif->typeFrais->nom,
-                        'montant_du'    => $tarif->montant,
-                        'mois'          => null,
-                        'annee'         => $dateInscription->year,
-                        'date_echeance' => $dateEcheance->toDateString(),
-                        'statut'        => 'impaye',
+                        'ecole_id'       => $ecoleId,
+                        'eleve_id'       => $inscription->eleve_id,
+                        'tarif_frais_id' => $tarif->id,
+                        'cle_periode'    => $clePeriode,
+                    ],
+                    [
+                        'libelle'        => $tarif->typeFrais->nom,
+                        'montant_du'     => $tarif->montant,
+                        'mois'           => null,
+                        'annee'          => $dateInscription->year,
+                        'date_echeance'  => $dateEcheance->toDateString(),
+                        'statut'         => 'impaye',
                     ]
                 );
 
@@ -111,5 +132,4 @@ class GenerationAutomatiqueFrais
 
         return $crees;
     }
-
 }
