@@ -559,22 +559,8 @@
 
 
                 <div class="logo-box">
-
-                    @if (isset($ecole) && $ecole && $ecole->logo)
-                        <img src="{{ $ecole->logo_url }}" alt="Logo de l'école" class="app-logo">
-                    @else
-                        <div class="app-logo d-flex align-items-center justify-content-center"
-                            style="background: linear-gradient(135deg, #34495e, #1abc9c);
-                            color: white;
-                            border-radius: 14px;
-                            width: 160px;
-                            height: 160px;
-                            font-size: 60px;
-                            flex-shrink: 0;">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                    @endif
-
+                    <img src="{{ asset('images/Logo.jpeg') }}" alt="Logo EduManage"
+                        class="app-logo">
                 </div>
 
 
