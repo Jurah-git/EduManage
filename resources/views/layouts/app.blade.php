@@ -3,6 +3,7 @@
 
 
 
+
 @php
     $notificationMessages = collect();
     $notificationAnnouncements = collect();
@@ -18,37 +19,47 @@
     if (Auth::check()) {
         $userConnecte = Auth::user();
         $parentConnecte = $userConnecte->parentEleve;
+        $ecoleId = (int) $userConnecte->ecole_id;
+
+        $estAdministrateur = (int) $userConnecte->id === 1 || $userConnecte->hasRole('Administrateur');
 
         // ==========================================
         // NOTIFICATIONS DES MESSAGES
         // ==========================================
 
-        $messageQuery = \App\Models\Message::query()->where('sender_id', '!=', $userConnecte->id)->whereNull('read_at');
+        if ($ecoleId > 0) {
+            $messageQuery = \App\Models\Message::query()
+                ->where('ecole_id', $ecoleId)
+                ->where('sender_id', '!=', $userConnecte->id)
+                ->whereNull('read_at')
+                ->whereHas('conversation', function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId);
+                });
 
-        if ((int) $userConnecte->id === 1) {
-            // Administrateur : messages entrants de toutes les conversations.
-        } elseif ($parentConnecte) {
-            $messageQuery->whereHas('conversation', function ($query) use ($parentConnecte) {
-                $query->where('parent_id', $parentConnecte->id);
-            });
-        } else {
-            $messageQuery->whereRaw('1 = 0');
+            if (!$estAdministrateur && $parentConnecte && (int) $parentConnecte->ecole_id === $ecoleId) {
+                $messageQuery->whereHas('conversation', function ($query) use ($parentConnecte, $ecoleId) {
+                    $query->where('parent_id', $parentConnecte->id)->where('ecole_id', $ecoleId);
+                });
+            } elseif (!$estAdministrateur) {
+                $messageQuery->whereRaw('1 = 0');
+            }
+
+            $notificationMessageCount = (clone $messageQuery)->count();
+
+            $notificationMessages = (clone $messageQuery)
+                ->with(['conversation.parent.user', 'expediteur'])
+                ->latest()
+                ->take(6)
+                ->get();
         }
-
-        $notificationMessageCount = (clone $messageQuery)->count();
-
-        $notificationMessages = (clone $messageQuery)
-            ->with(['conversation.parent.user', 'expediteur'])
-            ->latest()
-            ->take(6)
-            ->get();
 
         // ==========================================
         // NOTIFICATIONS DES ANNONCES
         // ==========================================
 
-        if ((int) $userConnecte->id !== 1 && $parentConnecte) {
+        if ($ecoleId > 0 && !$estAdministrateur && $parentConnecte && (int) $parentConnecte->ecole_id === $ecoleId) {
             $annonceQuery = \App\Models\Annonce::query()
+                ->where('ecole_id', $ecoleId)
                 ->where('statut', 'publie')
                 ->whereIn('public_cible', ['tous', 'parents'])
                 ->whereNotNull('date_publication')
@@ -64,11 +75,12 @@
 
         // ==========================================
         // NOTIFICATIONS DES DEMANDES D'ACTIVITÉS
-        // ADMINISTRATEUR UNIQUEMENT
+        // ADMINISTRATEURS DE L'ÉCOLE
         // ==========================================
 
-        if ((int) $userConnecte->id === 1) {
+        if ($ecoleId > 0 && $estAdministrateur) {
             $activityRequestQuery = \App\Models\InscriptionActivite::query()
+                ->where('ecole_id', $ecoleId)
                 ->where('statut', 'en_attente')
                 ->where('notification_vue', false);
 
@@ -85,10 +97,11 @@
         // NOTIFICATIONS DES RÉPONSES AUX PARENTS
         // ==========================================
 
-        if ((int) $userConnecte->id !== 1 && $parentConnecte) {
+        if ($ecoleId > 0 && !$estAdministrateur && $parentConnecte && (int) $parentConnecte->ecole_id === $ecoleId) {
             $elevesIdsParent = $parentConnecte->eleves()->pluck('eleves.id');
 
             $parentActivityQuery = \App\Models\InscriptionActivite::query()
+                ->where('ecole_id', $ecoleId)
                 ->whereIn('eleve_id', $elevesIdsParent)
                 ->whereIn('statut', ['acceptee', 'refusee', 'annulee'])
                 ->where('notification_parent_vue', false);
@@ -2571,7 +2584,7 @@
                                     @endphp
 
                                     @if ($conversation)
-                                        @if ((int) Auth::id() === 1)
+                                        @if ($estAdministrateur)
                                             <a href="{{ route('admin.messagerie.show', $conversation->id) }}"
                                                 class="notification-item">
                                             @else
@@ -2915,15 +2928,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                                                                                            <li>
-                                                                                                                                                                                                                                                <button type="button"
-                                                                                                                                                                                                                                                    class="dropdown-item"
-                                                                                                                                                                                                                                                    data-theme="${theme.id}">
-                                                                                                                                                                                                                                                    <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                                                                                                    <span>${theme.label}</span>
-                                                                                                                                                                                                                                                </button>
-                                                                                                                                                                                                                                            </li>
-                                                                                                                                                                                                                                        `).join('')}
+                                                                                                                                                                                                                                                <li>
+                                                                                                                                                                                                                                                    <button type="button"
+                                                                                                                                                                                                                                                        class="dropdown-item"
+                                                                                                                                                                                                                                                        data-theme="${theme.id}">
+                                                                                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                                                                                        <span>${theme.label}</span>
+                                                                                                                                                                                                                                                    </button>
+                                                                                                                                                                                                                                                </li>
+                                                                                                                                                                                                                                            `).join('')}
             </ul>
         `;
 
@@ -3055,8 +3068,8 @@
 
     <script>
         /* ==========================================
-                                                                                                                                                               SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                                                                                            ========================================== */
+                                                                                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                                                                                ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';

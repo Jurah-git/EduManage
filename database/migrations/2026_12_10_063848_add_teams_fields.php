@@ -10,31 +10,28 @@ return new class extends Migration
     public function up(): void
     {
         if (! config('permission.teams')) {
-            throw new RuntimeException(
-                'Activez permission.teams avant cette migration.'
-            );
+            throw new RuntimeException('Activez permission.teams avant cette migration.');
         }
 
-        $tables  = config('permission.table_names');
+        $tables = config('permission.table_names');
         $columns = config('permission.column_names');
 
-        $team       = $columns['team_foreign_key'] ?? 'team_id';
-        $role       = $columns['role_pivot_key'] ?? 'role_id';
+        $team = $columns['team_foreign_key'] ?? 'team_id';
+        $role = $columns['role_pivot_key'] ?? 'role_id';
         $permission = $columns['permission_pivot_key'] ?? 'permission_id';
-        $model      = $columns['model_morph_key'] ?? 'model_id';
+        $model = $columns['model_morph_key'] ?? 'model_id';
 
-        $roles            = $tables['roles'];
-        $modelRoles       = $tables['model_has_roles'];
+        $roles = $tables['roles'];
+        $modelRoles = $tables['model_has_roles'];
         $modelPermissions = $tables['model_has_permissions'];
 
-        // SQLite : les tests peuvent démarrer sans établissement.
         $schoolId = 1;
 
         if (Schema::hasTable('ecoles')) {
             $schoolId = (int) (DB::table('ecoles')->value('id') ?? 1);
         }
 
-        // 1. Configurer la table roles.
+        // 1. Configurer les rôles.
         if (! Schema::hasColumn($roles, $team)) {
             Schema::table($roles, function (Blueprint $table) use ($team) {
                 $table->unsignedBigInteger($team)->nullable();
@@ -42,12 +39,7 @@ return new class extends Migration
 
             Schema::table($roles, function (Blueprint $table) use ($team) {
                 $table->dropUnique('roles_name_guard_name_unique');
-
-                $table->index(
-                    $team,
-                    'roles_team_foreign_key_index'
-                );
-
+                $table->index($team, 'roles_team_foreign_key_index');
                 $table->unique(
                     [$team, 'name', 'guard_name'],
                     'roles_team_name_guard_unique'
@@ -55,19 +47,24 @@ return new class extends Migration
             });
         }
 
-        // 2. Configurer les deux tables pivot.
-        foreach ([
+        // 2. Ajouter team_id et son index aux tables pivot.
+        // TiDB interdit la suppression des clés primaires clusterisées.
+        // On conserve donc les clés primaires originales.
+        $pivotDefinitions = [
             $modelPermissions => [
-                'pivot'   => $permission,
-                'primary' => 'model_has_permissions_permission_model_type_primary',
-                'index'   => 'model_has_permissions_team_foreign_key_index',
+                'pivot' => $permission,
+                'index' => 'model_has_permissions_team_foreign_key_index',
+                'referenced' => $tables['permissions'],
             ],
-            $modelRoles       => [
-                'pivot'   => $role,
-                'primary' => 'model_has_roles_role_model_type_primary',
-                'index'   => 'model_has_roles_team_foreign_key_index',
+            $modelRoles => [
+                'pivot' => $role,
+                'index' => 'model_has_roles_team_foreign_key_index',
+                'referenced' => $roles,
             ],
-        ] as $tableName => $definition) {
+        ];
+
+        foreach ($pivotDefinitions as $tableName => $definition) {
+            $pivot = $definition['pivot'];
 
             if (! Schema::hasColumn($tableName, $team)) {
                 Schema::table($tableName, function (Blueprint $table) use ($team) {
@@ -75,41 +72,37 @@ return new class extends Migration
                 });
             }
 
-            Schema::table($tableName, function (Blueprint $table) use (
-                $team,
-                $definition,
-                $model,
-                $tableName,
-                $modelRoles,
-                $roles,
-                $tables
-            ) {
-                if (DB::getDriverName() !== 'sqlite') {
-                    $table->dropForeign([$definition['pivot']]);
-                }
+            $indexExists = DB::table('information_schema.STATISTICS')
+                ->where('TABLE_SCHEMA', DB::getDatabaseName())
+                ->where('TABLE_NAME', $tableName)
+                ->where('INDEX_NAME', $definition['index'])
+                ->exists();
 
-                $table->dropPrimary();
-
-                if (DB::getDriverName() !== 'sqlite') {
+            if (! $indexExists) {
+                Schema::table($tableName, function (Blueprint $table) use ($team, $definition) {
                     $table->index($team, $definition['index']);
+                });
+            }
+
+            // Restaurer une éventuelle clé étrangère supprimée
+            // lors de la précédente tentative.
+            if (DB::getDriverName() !== 'sqlite') {
+                $foreignKeyExists = DB::table('information_schema.KEY_COLUMN_USAGE')
+                    ->where('TABLE_SCHEMA', DB::getDatabaseName())
+                    ->where('TABLE_NAME', $tableName)
+                    ->where('COLUMN_NAME', $pivot)
+                    ->whereNotNull('REFERENCED_TABLE_NAME')
+                    ->exists();
+
+                if (! $foreignKeyExists) {
+                    Schema::table($tableName, function (Blueprint $table) use ($pivot, $definition) {
+                        $table->foreign($pivot)
+                            ->references('id')
+                            ->on($definition['referenced'])
+                            ->onDelete('cascade');
+                    });
                 }
-
-                $table->primary(
-                    [$team, $definition['pivot'], $model, 'model_type'],
-                    $definition['primary']
-                );
-
-                if (DB::getDriverName() !== 'sqlite') {
-                    $referencedTable = $tableName === $modelRoles
-                        ? $roles
-                        : $tables['permissions'];
-
-                    $table->foreign($definition['pivot'])
-                        ->references('id')
-                        ->on($referencedTable)
-                        ->onDelete('cascade');
-                }
-            });
+            }
         }
 
         // 3. Affecter les rôles aux établissements.
@@ -121,7 +114,7 @@ return new class extends Migration
             ->where('name', 'Super Administrateur SaaS')
             ->update([$team => null]);
 
-        // 4. Affecter les pivots selon l'établissement de chaque utilisateur.
+        // 4. Affecter les pivots selon l'établissement des utilisateurs.
         foreach ([$modelRoles, $modelPermissions] as $pivotTable) {
             $assignments = DB::table($pivotTable)
                 ->where('model_type', 'App\\Models\\User')

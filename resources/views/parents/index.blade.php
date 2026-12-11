@@ -8,8 +8,9 @@
         $peutCreer = $user->aPermission('parents.creer');
         $peutModifier = $user->aPermission('parents.modifier');
         $peutSupprimer = $user->aPermission('parents.supprimer');
+        $peutVoirMessagerie = $user->aPermission('messagerie_parents.voir');
 
-        $afficherActions = $peutVoir || $peutModifier || $peutSupprimer;
+        $afficherActions = $peutVoir || $peutModifier || $peutSupprimer || $peutVoirMessagerie;
     @endphp
 
     <div class="parents-page">
@@ -255,6 +256,14 @@
                         @if ($afficherActions)
                             <div class="parents-actions">
 
+                                @if ($peutVoirMessagerie)
+                                    <a href="{{ route('admin.messagerie.parent', $parent) }}"
+                                        class="parents-action-btn discussion" title="Voir la discussion avec ce parent"
+                                        aria-label="Discussions">
+                                        <i class="bi bi-chat-dots-fill"></i>
+                                    </a>
+                                @endif
+
                                 @if ($peutVoir)
                                     <a href="{{ route('parents.show', $parent) }}" class="parents-action-btn view"
                                         title="Consulter la fiche">
@@ -337,13 +346,13 @@
 
     <style>
         /* =====================================================
-                       PARENTS - DESIGN PREMIUM EDUMANAGE
-                    ===================================================== */
+                           PARENTS - DESIGN PREMIUM EDUMANAGE
+                        ===================================================== */
 
 
         /* =========================================
-       BANDEAU PREMIUM - GESTION DES PARENTS
-    ========================================= */
+           BANDEAU PREMIUM - GESTION DES PARENTS
+        ========================================= */
 
         .parents-page .parents-hero {
             position: relative;
@@ -982,6 +991,19 @@
             color: #ffffff;
         }
 
+        .parents-action-btn.discussion {
+            color: #0d9488;
+            background: rgba(13, 148, 136, .09);
+            border-color: rgba(13, 148, 136, .25);
+        }
+
+        .parents-action-btn.discussion:hover {
+            background: #0d9488;
+            border-color: #0d9488;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
         .parents-action-btn.edit:hover {
             background: #d49b00;
             border-color: #d49b00;
@@ -1056,8 +1078,8 @@
         }
 
         /* =====================================================
-                       MODE SOMBRE
-                    ===================================================== */
+                           MODE SOMBRE
+                        ===================================================== */
 
         html[data-app-theme="dark"] .parents-page {
             --pa-navy: #f1f5f9;
@@ -1140,8 +1162,8 @@
         }
 
         /* =====================================================
-                       ULTRA PRO
-                    ===================================================== */
+                           ULTRA PRO
+                        ===================================================== */
 
         html[data-app-theme="ultra-pro"] .parents-page {
             --pa-navy: #f5f7fb;
@@ -1175,8 +1197,8 @@
         }
 
         /* =====================================================
-                       ÉMERAUDE
-                    ===================================================== */
+                           ÉMERAUDE
+                        ===================================================== */
 
         html[data-app-theme="emerald"] .parents-page {
             --pa-navy: #073b32;
@@ -1197,8 +1219,8 @@
         }
 
         /* =====================================================
-                       CRÈME PRESTIGE
-                    ===================================================== */
+                           CRÈME PRESTIGE
+                        ===================================================== */
 
         html[data-app-theme="warm"] .parents-page {
             --pa-navy: #49351f;

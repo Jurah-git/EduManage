@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\ParentEleve;
 use App\Services\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,48 +97,47 @@ class AdminMessagerieController extends Controller
     /**
      * Liste des conversations de l'établissement.
      */
-   
-public function index()
-{
-    $this->verifierPermission('voir');
 
-    $ecoleId = $this->ecoleId();
+    public function index()
+    {
+        $this->verifierPermission('voir');
 
-    $conversations = Conversation::where('ecole_id', $ecoleId)
-        ->whereHas('parent', function ($query) use ($ecoleId) {
-            $query->where('ecole_id', $ecoleId);
-        })
-        ->with([
-            'parent' => function ($query) use ($ecoleId) {
-                $query->where('ecole_id', $ecoleId)
-                    ->with([
-                        'user' => function ($userQuery) use ($ecoleId) {
-                            $userQuery->where('ecole_id', $ecoleId);
-                        },
-                    ]);
-            },
-            'dernierMessage' => function ($query) use ($ecoleId) {
-                $query->where('ecole_id', $ecoleId)
-                    ->with([
-                        'expediteur' => function ($userQuery) use ($ecoleId) {
-                            $userQuery->where('ecole_id', $ecoleId);
-                        },
-                    ]);
-            },
-        ])
-        ->withCount([
-            'messages as messages_non_lus' => function ($query) use ($ecoleId) {
-                $query->where('ecole_id', $ecoleId)
-                    ->where('sender_id', '!=', auth()->id())
-                    ->whereNull('read_at');
-            },
-        ])
-        ->orderByDesc('last_message_at')
-        ->paginate(20);
+        $ecoleId = $this->ecoleId();
 
-    return view('admin.messagerie.index', compact('conversations'));
-}
+        $conversations = Conversation::where('ecole_id', $ecoleId)
+            ->whereHas('parent', function ($query) use ($ecoleId) {
+                $query->where('ecole_id', $ecoleId);
+            })
+            ->with([
+                'parent'         => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->with([
+                            'user' => function ($userQuery) use ($ecoleId) {
+                                $userQuery->where('ecole_id', $ecoleId);
+                            },
+                        ]);
+                },
+                'dernierMessage' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->with([
+                            'expediteur' => function ($userQuery) use ($ecoleId) {
+                                $userQuery->where('ecole_id', $ecoleId);
+                            },
+                        ]);
+                },
+            ])
+            ->withCount([
+                'messages as messages_non_lus' => function ($query) use ($ecoleId) {
+                    $query->where('ecole_id', $ecoleId)
+                        ->where('sender_id', '!=', auth()->id())
+                        ->whereNull('read_at');
+                },
+            ])
+            ->orderByDesc('last_message_at')
+            ->paginate(20);
 
+        return view('admin.messagerie.index', compact('conversations'));
+    }
 
     /**
      * Afficher une conversation et marquer ses messages comme lus.
@@ -348,5 +348,38 @@ public function index()
             'success',
             'Message supprimé pour tout le monde.'
         );
+    }
+
+    /**
+     * Ouvrir ou créer la discussion avec un parent.
+     */
+    public function ouvrirPourParent(ParentEleve $parent)
+    {
+        $this->verifierPermission('voir');
+
+        $ecoleId = $this->ecoleId();
+
+        // Vérifier que le parent appartient à l'établissement connecté.
+        abort_unless(
+            (int) $parent->ecole_id === $ecoleId,
+            404
+        );
+
+        // Rechercher la discussion existante.
+        $conversation = Conversation::where('ecole_id', $ecoleId)
+            ->where('parent_id', $parent->id)
+            ->latest('last_message_at')
+            ->first();
+
+        // Créer une discussion si aucune n'existe.
+        if (! $conversation) {
+            $conversation = Conversation::create([
+                'parent_id'       => $parent->id,
+                'ecole_id'        => $ecoleId,
+                'last_message_at' => now(),
+            ]);
+        }
+
+        return redirect()->route('admin.messagerie.show', $conversation);
     }
 }

@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+'superadmin_bootstrap_token' => env('SUPERADMIN_BOOTSTRAP_TOKEN'),
+
 ];

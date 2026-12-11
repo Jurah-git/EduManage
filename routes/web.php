@@ -936,6 +936,9 @@ Route::middleware(['auth', 'ecole', 'admin.only'])
     ->group(function () {
         Route::get('/', 'index')->name('index');
 
+        Route::get('/parent/{parent}', 'ouvrirPourParent')
+            ->name('parent');
+
         Route::get('/{conversation}', 'show')->name('show');
 
         Route::post('/{conversation}/repondre', 'repondre')
