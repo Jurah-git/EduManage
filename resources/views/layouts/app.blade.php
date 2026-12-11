@@ -1937,20 +1937,15 @@
 
         <div class="sidebar-header">
 
-            @if (isset($ecole) && $ecole && $ecole->logo)
-                <img src="{{ $ecole->logo_url }}" alt="Logo de l'école" class="app-logo">
+
+            @if (isset($ecole) && $ecole && !empty($ecole->logo_url))
+                <img src="{{ $ecole->logo_url }}" alt="Logo de l'école" class="app-logo"
+                    onerror="this.onerror=null; this.src='{{ asset('images/Logo%20Edumanage_apprentissage.jpeg') }}';">
             @else
-                <div class="app-logo d-flex align-items-center justify-content-center"
-                    style="background: linear-gradient(135deg, #34495e, #1abc9c);
-                    color: white;
-                    border-radius: 14px;
-                    width: 55px;
-                    height: 55px;
-                    font-size: 27px;
-                    flex-shrink: 0;">
-                    <i class="bi bi-mortarboard-fill"></i>
-                </div>
+                <img src="{{ asset('images/Logo%20Edumanage_apprentissage.jpeg') }}" alt="Logo EduManage"
+                    class="app-logo">
             @endif
+
 
             <div class="sidebar-title">
                 @if (auth()->user()->hasRole('Super Administrateur SaaS'))
@@ -2928,15 +2923,15 @@
 
             <ul class="dropdown-menu dropdown-menu-end theme-menu">
                 ${themes.map(theme => `
-                                                                                                                                                                                                                                                <li>
-                                                                                                                                                                                                                                                    <button type="button"
-                                                                                                                                                                                                                                                        class="dropdown-item"
-                                                                                                                                                                                                                                                        data-theme="${theme.id}">
-                                                                                                                                                                                                                                                        <i class="bi ${theme.icon}"></i>
-                                                                                                                                                                                                                                                        <span>${theme.label}</span>
-                                                                                                                                                                                                                                                    </button>
-                                                                                                                                                                                                                                                </li>
-                                                                                                                                                                                                                                            `).join('')}
+                                                                                                                                                                                                                                                    <li>
+                                                                                                                                                                                                                                                        <button type="button"
+                                                                                                                                                                                                                                                            class="dropdown-item"
+                                                                                                                                                                                                                                                            data-theme="${theme.id}">
+                                                                                                                                                                                                                                                            <i class="bi ${theme.icon}"></i>
+                                                                                                                                                                                                                                                            <span>${theme.label}</span>
+                                                                                                                                                                                                                                                        </button>
+                                                                                                                                                                                                                                                    </li>
+                                                                                                                                                                                                                                                `).join('')}
             </ul>
         `;
 
@@ -3068,8 +3063,8 @@
 
     <script>
         /* ==========================================
-                                                                                                                                                                   SIDEBAR RÉTRACTABLE - EDUMANAGE
-                                                                                                                                                                ========================================== */
+                                                                                                                                                                       SIDEBAR RÉTRACTABLE - EDUMANAGE
+                                                                                                                                                                    ========================================== */
 
         (function() {
             const STORAGE_KEY = 'edumanage_sidebar_collapsed';
