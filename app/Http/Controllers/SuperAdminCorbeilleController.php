@@ -169,4 +169,372 @@ class SuperAdminCorbeilleController extends Controller
             ->route('super-admin.corbeille.index')
             ->with('success', "L'établissement a été restauré avec succès.");
     }
+
+    private function utilisateurProtege(User $user): bool
+    {
+        return in_array((int) $user->id, [1, 11, 12, 15], true)
+            || in_array(strtolower($user->email), [
+                'jurah@gmail.com',
+                'fina@gmail.com',
+                'enseignant@gmail.com',
+                'darkandriamanjaka@gmail.com',
+            ], true);
+    }
+
+    public function supprimerCompte(Request $request, $id)
+    {
+        $this->verifierAcces($request);
+
+        $request->validate([
+            'confirmation' => ['required', 'in:SUPPRIMER'],
+        ]);
+
+        DB::transaction(function () use ($request, $id) {
+
+            $compte = $this->administrateurs()
+                ->onlyTrashed()
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            abort_if(
+                $this->utilisateurProtege($compte)
+                || (int) $compte->id === (int) $request->user()->id
+                ,
+                403,
+                'Ce compte est protégé.'
+            );
+
+            $dependances = [
+                'paiements' => 'user_id',
+                'annulations_paiements' => 'user_id',
+                'messages' => 'sender_id',
+            ];
+
+            foreach ($dependances as $table => $colonne) {
+                if (DB::table($table)
+                    ->where($colonne, $compte->id)
+                    ->exists()) {
+
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'suppression' => "Suppression impossible : ce compte possède un historique dans la table {$table}.",
+                    ]);
+                }
+            }
+
+            foreach (['model_has_roles', 'model_has_permissions'] as $table) {
+                DB::table($table)
+                    ->where('model_type', User::class)
+                    ->where('model_id', $compte->id)
+                    ->delete();
+            }
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('push_subscriptions')) {
+                DB::table('push_subscriptions')
+                    ->where('user_id', $compte->id)
+                    ->delete();
+            }
+
+            
+            DB::table('sessions')
+                ->where('user_id', $compte->id)
+                ->delete();
+
+            DB::table('password_reset_tokens')
+                ->where('email', $compte->email)
+                ->delete();
+
+if (! $compte->forceDelete()) {
+                throw new \RuntimeException(
+                    'La suppression définitive a échoué.'
+                );
+            }
+        });
+
+        app(\Spatie\Permission\PermissionRegistrar::class)
+            ->forgetCachedPermissions();
+
+        Log::warning('Suppression définitive compte SaaS', [
+            'super_admin_id' => $request->user()->id,
+            'compte_id' => $id,
+        ]);
+
+        return redirect()
+            ->route('super-admin.corbeille.index')
+            ->with('success', 'Le compte a été supprimé définitivement.');
+    }
+
+    public function supprimerEcole(Request $request, $id)
+    {
+        $this->verifierAcces($request);
+
+        $request->validate([
+            'confirmation' => ['required', 'in:SUPPRIMER'],
+        ]);
+
+        abort_if((int) $id === 1, 403,
+            "L'établissement principal est protégé."
+        );
+
+        DB::transaction(function () use ($request, $id) {
+
+            $ecole = Ecole::onlyTrashed()
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            $ecoleId = $ecole->id;
+
+            $utilisateurs = User::withTrashed()
+                ->where('ecole_id', $ecoleId)
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($utilisateurs as $user) {
+                abort_if(
+                    $this->utilisateurProtege($user)
+                    || (int) $user->id === (int) $request->user()->id,
+                    403,
+                    "Cet établissement contient un compte protégé."
+                );
+            }
+
+            // Tables appartenant directement à l'établissement.
+            // Ordre : enfants avant parents.
+
+            $tables = [
+                'annulations_paiements',
+                'details_paiements',
+                'recus',
+                'paiements',
+                'eleves_frais',
+                'inscriptions_activites',
+                'tarifs_frais',
+                'types_frais',
+                'inscriptions',
+                'creneaux_emploi_temps',
+                'emplois_temps',
+                'emprunts',
+                'notes',
+                'bulletins',
+                'messages',
+                'conversations',
+                'annonces',
+                'eleves',
+                'parents',
+                'livres',
+                'categories_livres',
+                'matieres',
+                'enseignants',
+                'salles',
+                'classes',
+                'periodes',
+                'annee_scolaires',
+                'activite_parascolaires',
+                'ecole_settings',
+                'users',
+            ];
+
+            // Vérifier que le schéma correspond à celui attendu.
+
+            $tablesReelles = DB::table('information_schema.COLUMNS')
+                ->whereRaw('TABLE_SCHEMA = DATABASE()')
+                ->where('COLUMN_NAME', 'ecole_id')
+                ->pluck('TABLE_NAME')
+                ->all();
+
+            if (array_diff($tablesReelles, $tables)
+                || array_diff($tables, $tablesReelles)) {
+
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'suppression' => "Le schéma de la base a changé. La suppression est bloquée par sécurité.",
+                ]);
+            }
+
+            // Vérifier les références entre établissements.
+
+            $relations = DB::table('information_schema.KEY_COLUMN_USAGE')
+                ->whereRaw('TABLE_SCHEMA = DATABASE()')
+                ->whereNotNull('REFERENCED_TABLE_NAME')
+                ->get();
+
+            foreach ($relations as $relation) {
+
+                $enfant = $relation->TABLE_NAME;
+                $parent = $relation->REFERENCED_TABLE_NAME;
+
+                if (! in_array($enfant, $tables, true)
+                    || ! in_array($parent, $tables, true)) {
+                    continue;
+                }
+
+                $existe = DB::table($enfant . ' as enfant')
+                    ->join(
+                        $parent . ' as parent',
+                        'enfant.' . $relation->COLUMN_NAME,
+                        '=',
+                        'parent.' . $relation->REFERENCED_COLUMN_NAME
+                    )
+                    ->where('parent.ecole_id', $ecoleId)
+                    ->where(function ($query) use ($ecoleId) {
+                        $query->whereNull('enfant.ecole_id')
+                            ->orWhere('enfant.ecole_id', '!=', $ecoleId);
+                    })
+                    ->exists();
+
+                if ($existe) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'suppression' => "Référence externe détectée dans {$enfant}. Suppression bloquée.",
+                    ]);
+                }
+            }
+
+            // Relations indirectes.
+
+            $pivots = [
+                'classe_matiere' => [
+                    'classe_id' => 'classes',
+                    'matiere_id' => 'matieres',
+                ],
+                'classe_matiere_coefficients' => [
+                    'classe_id' => 'classes',
+                    'matiere_id' => 'matieres',
+                ],
+                'eleve_parent' => [
+                    'eleve_id' => 'eleves',
+                    'parent_id' => 'parents',
+                ],
+                'annonce_parent_lues' => [
+                    'annonce_id' => 'annonces',
+                    'parent_id' => 'parents',
+                ],
+                'message_user_hides' => [
+                    'message_id' => 'messages',
+                    'user_id' => 'users',
+                ],
+            ];
+
+            foreach ($pivots as $table => $colonnes) {
+
+                $query = DB::table($table);
+
+                foreach ($colonnes as $colonne => $parent) {
+                    $query->whereIn(
+                        $colonne,
+                        DB::table($parent)
+                            ->where('ecole_id', $ecoleId)
+                            ->select('id')
+                    );
+                }
+
+                $query->delete();
+
+                // Bloquer si une liaison externe subsiste.
+
+                foreach ($colonnes as $colonne => $parent) {
+
+                    if (DB::table($table)
+                        ->whereIn(
+                            $colonne,
+                            DB::table($parent)
+                                ->where('ecole_id', $ecoleId)
+                                ->select('id')
+                        )
+                        ->exists()) {
+
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'suppression' => "Liaison externe détectée dans {$table}.",
+                        ]);
+                    }
+                }
+            }
+
+            // Sessions, notifications et réinitialisations.
+
+            $userIds = $utilisateurs->pluck('id')->all();
+            $emails = $utilisateurs->pluck('email')->all();
+
+            DB::table('sessions')
+                ->whereIn('user_id', $userIds)
+                ->delete();
+
+            DB::table('push_subscriptions')
+                ->whereIn('user_id', $userIds)
+                ->delete();
+
+            DB::table('password_reset_tokens')
+                ->whereIn('email', $emails)
+                ->delete();
+
+            // Permissions individuelles.
+
+            foreach (['model_has_roles', 'model_has_permissions'] as $table) {
+
+                DB::table($table)
+                    ->where('model_type', User::class)
+                    ->whereIn('model_id', $userIds)
+                    ->delete();
+
+                DB::table($table)
+                    ->where('team_id', $ecoleId)
+                    ->delete();
+            }
+
+            // Rôles propres à l'établissement.
+
+            $roleIds = DB::table('roles')
+                ->where('team_id', $ecoleId)
+                ->pluck('id');
+
+            DB::table('role_has_permissions')
+                ->whereIn('role_id', $roleIds)
+                ->delete();
+
+            DB::table('roles')
+                ->where('team_id', $ecoleId)
+                ->delete();
+
+            // Suppression définitive des données scolaires.
+
+            foreach ($tables as $table) {
+                DB::table($table)
+                    ->where('ecole_id', $ecoleId)
+                    ->delete();
+            }
+
+            // Vérification finale.
+
+            foreach ($tables as $table) {
+                if (DB::table($table)
+                    ->where('ecole_id', $ecoleId)
+                    ->exists()) {
+
+                    throw new \RuntimeException(
+                        "Des données subsistent dans {$table}."
+                    );
+                }
+            }
+
+            // Supprimer définitivement l'établissement.
+
+            if (! $ecole->forceDelete()) {
+                throw new \RuntimeException(
+                    "La suppression définitive a échoué."
+                );
+            }
+        });
+
+        app(\Spatie\Permission\PermissionRegistrar::class)
+            ->forgetCachedPermissions();
+
+        Log::warning('Suppression définitive établissement SaaS', [
+            'super_admin_id' => $request->user()->id,
+            'ecole_id' => $id,
+        ]);
+
+        return redirect()
+            ->route('super-admin.corbeille.index')
+            ->with(
+                'success',
+                "L'établissement et ses données SQL ont été supprimés définitivement."
+            );
+    }
 }

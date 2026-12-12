@@ -991,9 +991,18 @@ Route::middleware(['auth', 'super.admin'])
             ->whereNumber('id')
             ->name('corbeille.comptes.restore');
 
+        Route::delete('/corbeille/comptes/{id}/force-delete', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'supprimerCompte'])
+            ->whereNumber('id')
+            ->name('corbeille.comptes.force-delete');
+
         Route::patch('/corbeille/ecoles/{id}/restore', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'restaurerEcole'])
             ->whereNumber('id')
             ->name('corbeille.ecoles.restore');
+
+        Route::delete('/corbeille/ecoles/{id}/force-delete', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'supprimerEcole'])
+            ->whereNumber('id')
+            ->name('corbeille.ecoles.force-delete');
+
 
 Route::get('/ecoles', [SuperAdminEcoleController::class, 'index'])
             ->name('ecoles.index');

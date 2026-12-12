@@ -405,6 +405,44 @@
 
                                         </form>
 
+                                        <details class="mt-2">
+                                            <summary class="trash-btn"
+                                                     style="background:#b91c1c;color:#fff;">
+                                                <i class="bi bi-trash3-fill"></i>
+                                                Supprimer définitivement
+                                            </summary>
+
+                                            <form method="POST"
+                                                  class="mt-2"
+                                                  action="{{ route('super-admin.corbeille.comptes.force-delete', $compte->id) }}"
+                                                  onsubmit="return confirm('Cette suppression est irréversible. Continuer ?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <p style="color:var(--red);font-size:12px;">
+                                                    Attention : cette action est irréversible.
+                                                </p>
+
+                                                <input type="text"
+                                                       name="confirmation"
+                                                       placeholder="Saisir SUPPRIMER"
+                                                       pattern="SUPPRIMER"
+                                                       autocomplete="off"
+                                                       required
+                                                       style="width:100%;padding:9px;margin-bottom:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);">
+
+                                                <button type="submit"
+                                                        class="trash-btn"
+                                                        style="background:#b91c1c;color:#fff;">
+                                                    <i class="bi bi-trash3"></i>
+                                                    Confirmer la suppression
+                                                </button>
+
+                                            </form>
+                                        </details>
+
+
                                     @else
 
                                         <span class="trash-badge">
@@ -503,6 +541,87 @@
                                         </button>
 
                                     </form>
+
+                                        @if ((int) $ecole->id !== 1)
+
+                                            <details class="mt-2">
+
+                                                <summary class="trash-btn"
+                                                         style="background:#b91c1c;color:#ffffff;cursor:pointer;">
+
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                    Supprimer définitivement
+
+                                                </summary>
+
+                                                <form method="POST"
+                                                      class="mt-3"
+                                                      action="{{ route('super-admin.corbeille.ecoles.force-delete', $ecole->id) }}"
+                                                      onsubmit="return confirm('ATTENTION : cet établissement et ses données SQL seront supprimés définitivement. Continuer ?')">
+
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <div style="
+                                                        background:rgba(220,38,38,.10);
+                                                        border:1px solid #dc2626;
+                                                        border-radius:10px;
+                                                        padding:12px;
+                                                        margin-bottom:10px;
+                                                        color:var(--text);
+                                                        font-size:12px;
+                                                    ">
+
+                                                        <strong style="color:var(--red);">
+                                                            <i class="bi bi-exclamation-triangle-fill"></i>
+                                                            Suppression irréversible
+                                                        </strong>
+
+                                                        <p class="mt-2 mb-0">
+                                                            Tous les utilisateurs, élèves,
+                                                            enseignants, notes, bulletins,
+                                                            paiements et autres données SQL
+                                                            de cet établissement seront supprimés.
+                                                        </p>
+
+                                                    </div>
+
+                                                    <label class="mb-2"
+                                                           style="font-size:12px;color:var(--text);">
+                                                        Saisissez SUPPRIMER pour confirmer :
+                                                    </label>
+
+                                                    <input type="text"
+                                                           name="confirmation"
+                                                           placeholder="SUPPRIMER"
+                                                           pattern="SUPPRIMER"
+                                                           autocomplete="off"
+                                                           required
+                                                           style="
+                                                               width:100%;
+                                                               padding:10px;
+                                                               border-radius:9px;
+                                                               border:1px solid var(--border);
+                                                               background:var(--surface-soft);
+                                                               color:var(--text);
+                                                               margin-bottom:10px;
+                                                           ">
+
+                                                    <button type="submit"
+                                                            class="trash-btn"
+                                                            style="background:#b91c1c;color:#ffffff;">
+
+                                                        <i class="bi bi-trash3-fill"></i>
+                                                        Confirmer la suppression
+
+                                                    </button>
+
+                                                </form>
+
+                                            </details>
+
+                                        @endif
+
 
                                 </td>
 
