@@ -984,7 +984,18 @@ Route::middleware(['auth', 'super.admin'])
         Route::get('/', [SuperAdminController::class, 'index'])
             ->name('dashboard');
 
-        Route::get('/ecoles', [SuperAdminEcoleController::class, 'index'])
+        Route::get('/corbeille', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'index'])
+            ->name('corbeille.index');
+
+        Route::patch('/corbeille/comptes/{id}/restore', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'restaurerCompte'])
+            ->whereNumber('id')
+            ->name('corbeille.comptes.restore');
+
+        Route::patch('/corbeille/ecoles/{id}/restore', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'restaurerEcole'])
+            ->whereNumber('id')
+            ->name('corbeille.ecoles.restore');
+
+Route::get('/ecoles', [SuperAdminEcoleController::class, 'index'])
             ->name('ecoles.index');
 
         Route::get('/ecoles/create', [SuperAdminEcoleController::class, 'create'])

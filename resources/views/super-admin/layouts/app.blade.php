@@ -782,6 +782,12 @@
                 <i class="bi bi-buildings-fill"></i>
                 Établissements
             </a>
+            <a href="{{ route('super-admin.corbeille.index') }}"
+                class="sa-link {{ request()->routeIs('super-admin.corbeille.*') ? 'active' : '' }}">
+                <i class="bi bi-trash3-fill"></i>
+                Corbeille et récupération
+            </a>
+
 
             <a href="#" class="sa-link disabled" title="Module à développer">
                 <i class="bi bi-person-badge-fill"></i>
