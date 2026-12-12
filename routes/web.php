@@ -987,6 +987,18 @@ Route::middleware(['auth', 'super.admin'])
         Route::get('/corbeille', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'index'])
             ->name('corbeille.index');
 
+        Route::get('/abonnements', [\App\Http\Controllers\SuperAdminAbonnementController::class, 'index'])
+            ->name('abonnements.index');
+
+        Route::post('/abonnements/{id}/renouveler', [\App\Http\Controllers\SuperAdminAbonnementController::class, 'renouveler'])
+            ->whereNumber('id')
+            ->name('abonnements.renouveler');
+
+        Route::get('/abonnements/{id}/historique', [\App\Http\Controllers\SuperAdminAbonnementController::class, 'historique'])
+            ->whereNumber('id')
+            ->name('abonnements.historique');
+
+
         Route::patch('/corbeille/comptes/{id}/restore', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'restaurerCompte'])
             ->whereNumber('id')
             ->name('corbeille.comptes.restore');
@@ -1025,3 +1037,6 @@ Route::get('/ecoles', [SuperAdminEcoleController::class, 'index'])
         Route::delete('/ecoles/{ecole}/administrateur/{user}', [SuperAdminEcoleController::class, 'destroyAdministrateur'])
             ->name('ecoles.administrateur.destroy');
     });
+
+Route::view('/abonnement-expire', 'auth.abonnement-expire')
+    ->name('abonnement.expire');

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -18,9 +19,10 @@ class VerifierEcole
         }
 
         $registrar = app(PermissionRegistrar::class);
+        $ancienneEquipe = $registrar->getPermissionsTeamId();
 
-        // Un utilisateur sans école doit être un Super Administrateur SaaS.
         if (! $user->ecole_id) {
+
             $registrar->setPermissionsTeamId(0);
 
             try {
@@ -31,19 +33,21 @@ class VerifierEcole
                 );
 
                 return $next($request);
+
             } finally {
-                $registrar->setPermissionsTeamId(null);
+                $registrar->setPermissionsTeamId($ancienneEquipe);
             }
         }
 
-        // Définir le contexte de l'établissement avant les contrôles de rôles.
         $registrar->setPermissionsTeamId((int) $user->ecole_id);
 
         try {
+
             $ecole = $user->ecole;
 
             if (! $ecole || $ecole->statut !== 'active') {
-                Auth::logout();
+
+                Auth::guard('web')->logout();
 
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -53,9 +57,21 @@ class VerifierEcole
                 ]);
             }
 
+            if ($ecole->abonnementExpire()) {
+
+                Auth::guard('web')->logout();
+
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()
+                    ->route('abonnement.expire');
+            }
+
             return $next($request);
+
         } finally {
-            $registrar->setPermissionsTeamId(null);
+            $registrar->setPermissionsTeamId($ancienneEquipe);
         }
     }
 }

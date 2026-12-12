@@ -113,7 +113,7 @@ class RapportFinancierController extends Controller
             'annee_scolaire_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('annees_scolaires', 'id')
+                Rule::exists('annee_scolaires', 'id')
                     ->where('ecole_id', $ecoleId),
             ],
             'classe_id' => [

@@ -17,15 +17,15 @@ return new class extends Migration
 
             $table->foreignId('eleve_id')
                 ->constrained('eleves')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->foreignId('activite_parascolaire_id')
                 ->constrained('activite_parascolaires')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->foreignId('annee_scolaire_id')
-                ->constrained('annees_scolaires')
-                ->cascadeOnDelete();
+                ->constrained('annee_scolaires')
+                ->restrictOnDelete();
 
             $table->date('date_demande');
             $table->decimal('tarif_applique', 12, 2)->default(0);

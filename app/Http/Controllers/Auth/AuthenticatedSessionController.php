@@ -39,7 +39,32 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Parent.
-        if ($user->parentEleve) {
+
+        $ecole = $user->ecole;
+
+        if (! $ecole || $ecole->statut !== 'active') {
+
+            Auth::guard('web')->logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Votre établissement est inactif ou indisponible.',
+            ]);
+        }
+
+        if ($ecole->abonnementExpire()) {
+
+            Auth::guard('web')->logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('abonnement.expire');
+        }
+
+if ($user->parentEleve) {
             return redirect()->route('parent.dashboard');
         }
 

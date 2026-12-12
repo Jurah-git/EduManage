@@ -897,6 +897,9 @@
 
                     @csrf
 
+                    <input type="hidden" name="cle_idempotence"
+                        value="{{ old('cle_idempotence', (string) \Illuminate\Support\Str::uuid()) }}">
+
                     <input type="hidden" name="eleve_id" value="{{ $eleveSelectionne->id }}">
 
                     {{-- FRAIS À PAYER --}}

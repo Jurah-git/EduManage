@@ -255,6 +255,10 @@ class PaiementController extends Controller
                 'string',
                 'max:2000',
             ],
+            'cle_idempotence' => [
+                'required',
+                'uuid',
+            ],
             'frais' => [
                 'required',
                 'array',
@@ -264,6 +268,8 @@ class PaiementController extends Controller
                 'nullable',
                 'numeric',
                 'min:0.01',
+                'max:9999999999.99',
+                'decimal:0,2',
             ],
         ], [
             'eleve_id.required' => 'Veuillez sélectionner un élève.',
@@ -297,7 +303,10 @@ class PaiementController extends Controller
             ->map(fn ($id) => (int) $id);
 
         if (
-            $idsFrais->contains(fn ($id) => $id <= 0)
+            $montants->keys()->contains(
+                fn ($id) => ! preg_match('/^[1-9][0-9]*$/D', (string) $id)
+            )
+            || $idsFrais->contains(fn ($id) => $id <= 0)
             || $idsFrais->unique()->count() !== $idsFrais->count()
         ) {
             return back()
@@ -307,13 +316,61 @@ class PaiementController extends Controller
                 ]);
         }
 
+        $montants = $montants->mapWithKeys(
+            fn ($montant, $id) => [
+                (int) $id => number_format((float) $montant, 2, '.', ''),
+            ]
+        )->sortKeys();
+
+        $cleIdempotence = strtolower($donnees['cle_idempotence']);
+
+        $empreinte = hash('sha256', json_encode([
+            'ecole_id' => $ecoleId,
+            'eleve_id' => (int) $eleve->id,
+            'user_id' => (int) auth()->id(),
+            'date_paiement' => Carbon::parse(
+                $donnees['date_paiement']
+            )->format('Y-m-d H:i:s'),
+            'observations' => $donnees['observations'] ?? null,
+            'frais' => $montants->all(),
+        ], JSON_THROW_ON_ERROR));
+
         $resultat = DB::transaction(function () use (
             $donnees,
             $montants,
             $idsFrais,
             $ecoleId,
-            $eleve
+            $eleve,
+            $cleIdempotence,
+            $empreinte
         ) {
+            // Ordre commun de verrouillage : eleve, puis paiement/frais.
+            Eleve::where('ecole_id', $ecoleId)
+                ->whereKey($eleve->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $paiementExistant = Paiement::where('ecole_id', $ecoleId)
+                ->where('cle_idempotence', $cleIdempotence)
+                ->lockForUpdate()
+                ->first();
+
+            if ($paiementExistant) {
+                abort_unless(
+                    hash_equals(
+                        (string) $paiementExistant->empreinte_encaissement,
+                        $empreinte
+                    ),
+                    422,
+                    'Cette operation a deja ete utilisee avec des donnees differentes.'
+                );
+
+                return [
+                    'paiement' => $paiementExistant,
+                    'deja_enregistre' => true,
+                ];
+            }
+
             // Verrouiller uniquement les frais de cet élève et de cet établissement.
             $lignes = EleveFrais::where('ecole_id', $ecoleId)
                 ->where('eleve_id', $eleve->id)
@@ -325,57 +382,6 @@ class PaiementController extends Controller
 
             if ($lignes->count() !== $montants->count()) {
                 abort(422, 'Un ou plusieurs frais sélectionnés sont invalides.');
-            }
-
-            /*
-             * Vérifier si ce même encaissement a déjà été enregistré.
-             * Cela évite les doubles paiements en cas de double clic
-             * ou de soumission répétée du formulaire.
-             */
-            $paiementsExistants = Paiement::where('ecole_id', $ecoleId)
-                ->where('eleve_id', $eleve->id)
-                ->where('statut', 'valide')
-                ->whereHas('details', function ($query) use ($idsFrais, $ecoleId) {
-                    $query->where('ecole_id', $ecoleId)
-                        ->whereIn('eleve_frais_id', $idsFrais);
-                })
-                ->with([
-                    'details' => function ($query) use ($ecoleId) {
-                        $query->where('ecole_id', $ecoleId);
-                    },
-                ])
-                ->lockForUpdate()
-                ->get();
-
-            foreach ($paiementsExistants as $paiementExistant) {
-                $detailsExistants = $paiementExistant->details
-                    ->keyBy('eleve_frais_id');
-
-                if ($detailsExistants->count() !== $montants->count()) {
-                    continue;
-                }
-
-                $memeEncaissement = true;
-
-                foreach ($montants as $fraisId => $montant) {
-                    $detailExistant = $detailsExistants->get($fraisId);
-
-                    if (
-                        ! $detailExistant
-                        || round((float) $detailExistant->montant_paye, 2)
-                            !== round((float) $montant, 2)
-                    ) {
-                        $memeEncaissement = false;
-                        break;
-                    }
-                }
-
-                if ($memeEncaissement) {
-                    return [
-                        'paiement' => $paiementExistant,
-                        'deja_enregistre' => true,
-                    ];
-                }
             }
 
             $montantTotal = 0;
@@ -406,6 +412,10 @@ class PaiementController extends Controller
 
             $montantTotal = round($montantTotal, 2);
 
+            if ($montantTotal > 9999999999.99) {
+                abort(422, 'Le montant total depasse la limite autorisee.');
+            }
+
             if ($montantTotal <= 0) {
                 abort(422, 'Le montant total du paiement doit être supérieur à zéro.');
             }
@@ -420,6 +430,8 @@ class PaiementController extends Controller
             $paiement = Paiement::create([
                 'ecole_id' => $ecoleId,
                 'numero_paiement' => $numeroPaiement,
+                'cle_idempotence' => $cleIdempotence,
+                'empreinte_encaissement' => $empreinte,
                 'eleve_id' => $eleve->id,
                 'user_id' => auth()->id(),
                 'date_paiement' => Carbon::parse($donnees['date_paiement']),
@@ -568,6 +580,11 @@ class PaiementController extends Controller
 
         DB::transaction(function () use ($paiement, $donnees, $ecoleId) {
 
+            Eleve::where('ecole_id', $ecoleId)
+                ->whereKey($paiement->eleve_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
             // Recharger et verrouiller le paiement dans son établissement.
             $paiement = Paiement::where('ecole_id', $ecoleId)
                 ->whereKey($paiement->id)
@@ -594,6 +611,7 @@ class PaiementController extends Controller
 
             // Verrouiller les frais appartenant au même établissement.
             $lignes = EleveFrais::where('ecole_id', $ecoleId)
+                ->where('eleve_id', $paiement->eleve_id)
                 ->whereIn('id', $idsFrais)
                 ->lockForUpdate()
                 ->get();

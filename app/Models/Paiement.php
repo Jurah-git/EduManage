@@ -12,6 +12,8 @@ class Paiement extends Model
 
     protected $fillable = [
         'numero_paiement',
+        'cle_idempotence',
+        'empreinte_encaissement',
         'eleve_id',
         'user_id',
         'date_paiement',

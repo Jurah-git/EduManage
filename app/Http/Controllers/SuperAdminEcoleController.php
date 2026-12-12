@@ -152,9 +152,9 @@ class SuperAdminEcoleController extends Controller
             'admin_password'  => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $slug = $validated['slug'] ?: Str::slug($validated['nom']);
+        $slug = ($validated['slug'] ?? null) ?: Str::slug($validated['nom']);
 
-        if (Ecole::where('slug', $slug)->exists()) {
+        if (Ecole::withTrashed()->where('slug', $slug)->exists()) {
             throw ValidationException::withMessages([
                 'slug' => 'Cet identifiant est déjà utilisé.',
             ]);
@@ -349,7 +349,7 @@ class SuperAdminEcoleController extends Controller
             ]);
         }
 
-        $contientCompteProtege = User::where('ecole_id', $ecole->id)
+        $contientCompteProtege = User::withTrashed()->where('ecole_id', $ecole->id)
             ->where(function ($query) {
                 $query->whereIn('id', [1, 11, 12, 15])
                     ->orWhereIn('email', [

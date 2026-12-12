@@ -1996,6 +1996,610 @@ html[data-app-theme="dark"] .topbar:not(.has-school-background) .username {
 
     </style>
 
+<style id="edumanage-desktop-responsive">
+
+/* =====================================================
+   EDUMANAGE - OPTIMISATION RESPONSIVE ORDINATEUR
+===================================================== */
+
+@media screen and (min-width: 1001px) {
+
+    :root {
+        --em-sidebar-width: 270px;
+        --em-sidebar-collapsed: 82px;
+        --em-content-padding: 24px;
+        --em-topbar-height: 76px;
+        --em-topbar-padding: 22px;
+    }
+
+    html body .sidebar {
+        width: var(--em-sidebar-width) !important;
+        height: 100vh;
+        height: 100dvh;
+        box-sizing: border-box;
+    }
+
+    html body .content {
+        margin-left: var(--em-sidebar-width) !important;
+        width: calc(100% - var(--em-sidebar-width));
+        max-width: calc(100% - var(--em-sidebar-width));
+        min-width: 0;
+        min-height: 100vh;
+        box-sizing: border-box;
+        transition: margin-left .28s ease,
+                    width .28s ease,
+                    max-width .28s ease;
+    }
+
+    /* Sidebar retractable */
+
+    html.sidebar-collapsed body .sidebar {
+        width: var(--em-sidebar-collapsed) !important;
+    }
+
+    html.sidebar-collapsed body .content {
+        margin-left: var(--em-sidebar-collapsed) !important;
+        width: calc(100% - var(--em-sidebar-collapsed));
+        max-width: calc(100% - var(--em-sidebar-collapsed));
+    }
+
+    /* Zone principale */
+
+    html body .content > .p-4 {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: var(--em-content-padding) !important;
+        box-sizing: border-box;
+    }
+
+    .content > .p-4 > .container-fluid {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .content > .p-4 > .container {
+        max-width: 100%;
+    }
+
+    .content .row > * {
+        min-width: 0;
+    }
+
+    /* Barre superieure */
+
+    html body .content > .topbar {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: var(--em-topbar-height) !important;
+        height: auto;
+        padding: 10px var(--em-topbar-padding) !important;
+        gap: 12px !important;
+        box-sizing: border-box;
+        flex-wrap: wrap;
+        align-items: center;
+        overflow: visible;
+    }
+
+    .topbar > div:first-child {
+        flex: 1 1 180px;
+        min-width: 0;
+    }
+
+    .topbar .topbar-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .topbar .topbar-context-text {
+        min-width: 0;
+    }
+
+    .topbar .topbar-context-text strong {
+        display: block;
+        font-size: 16px;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .topbar .topbar-context-text small {
+        font-size: 11px;
+    }
+
+    .topbar .username {
+        max-width: 135px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* Menu vertical */
+
+    .sidebar .sidebar-menu {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+    }
+
+    /* Tableaux et composants */
+
+    .content .table-responsive {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .content .card,
+    .content .card-body {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .content img,
+    .content canvas,
+    .content video {
+        max-width: 100%;
+    }
+
+    .content .form-control,
+    .content .form-select {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .content .modal-dialog {
+        max-width: calc(100vw - 32px);
+    }
+}
+
+/* =====================================================
+   GRANDS ECRANS
+===================================================== */
+
+@media screen and (min-width: 1600px) {
+
+    :root {
+        --em-sidebar-width: 270px;
+        --em-content-padding: 26px;
+        --em-topbar-height: 78px;
+    }
+}
+
+/* =====================================================
+   ECRANS INTERMEDIAIRES
+===================================================== */
+
+@media screen and (min-width: 1441px) and (max-width: 1599px) {
+
+    :root {
+        --em-sidebar-width: 250px;
+        --em-content-padding: 20px;
+        --em-topbar-height: 72px;
+    }
+}
+
+/* =====================================================
+   PC PORTABLE - 1366 x 768
+===================================================== */
+
+@media screen and (min-width: 1281px) and (max-width: 1440px) {
+
+    :root {
+        --em-sidebar-width: 230px;
+        --em-sidebar-collapsed: 72px;
+        --em-content-padding: 16px;
+        --em-topbar-height: 68px;
+        --em-topbar-padding: 16px;
+    }
+}
+
+/* =====================================================
+   PC - 1280 x 1024 ET ECRANS PLUS ETROITS
+===================================================== */
+
+@media screen and (min-width: 1001px) and (max-width: 1280px) {
+
+    :root {
+        --em-sidebar-width: 220px;
+        --em-sidebar-collapsed: 72px;
+        --em-content-padding: 14px;
+        --em-topbar-height: 68px;
+        --em-topbar-padding: 14px;
+    }
+
+    .topbar .username {
+        max-width: 105px;
+    }
+
+    .topbar .topbar-context-text strong {
+        font-size: 14px;
+    }
+
+    .topbar .topbar-context-text small {
+        font-size: 10px;
+    }
+}
+
+/* =====================================================
+   MENU COMPACT SUR LES ORDINATEURS
+===================================================== */
+
+@media screen and (min-width: 1001px) and (max-width: 1440px) {
+
+    .sidebar .sidebar-header {
+        padding: 13px 12px !important;
+        gap: 10px;
+    }
+
+    .sidebar .sidebar-title {
+        min-width: 0;
+    }
+
+    .sidebar .sidebar-title h3 {
+        font-size: 17px !important;
+        overflow-wrap: anywhere;
+    }
+
+    .sidebar .sidebar-menu {
+        padding: 10px 9px 15px !important;
+    }
+
+    .sidebar .sidebar-menu > a,
+    .sidebar .sidebar-menu > a.sidebar-link {
+        padding: 10px 9px !important;
+        font-size: 12px !important;
+        min-height: 38px;
+    }
+
+    .sidebar .menu-section-title {
+        font-size: 10px !important;
+        margin-top: 10px;
+        margin-bottom: 6px;
+    }
+
+    html.sidebar-collapsed body .sidebar-menu {
+        padding-left: 7px !important;
+        padding-right: 7px !important;
+    }
+
+    html.sidebar-collapsed body .sidebar-menu > a {
+        justify-content: center;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+
+/* =====================================================
+   ECRANS DE FAIBLE HAUTEUR
+===================================================== */
+
+@media screen and (min-width: 1001px) and (max-height: 800px) {
+
+    .sidebar .sidebar-header {
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    .sidebar .sidebar-collapse-wrapper {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+    }
+
+    .sidebar .sidebar-menu {
+        padding-top: 7px !important;
+    }
+
+    .sidebar .sidebar-menu > a,
+    .sidebar .sidebar-menu > a.sidebar-link {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        min-height: 36px;
+    }
+
+    .notification-panel {
+        max-height: min(490px, calc(100dvh - 110px));
+    }
+}
+
+/* Respect des preferences d'accessibilite */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sidebar,
+    .content {
+        transition: none !important;
+    }
+}
+
+</style>
+<style id="edumanage-sidebar-professional">
+
+/* SIDEBAR PREMIUM EDUMANAGE */
+
+html body .sidebar {
+    background: linear-gradient(
+        165deg,
+        #101e35 0%,
+        #0b172c 45%,
+        #071225 100%
+    ) !important;
+
+    border-right: 1px solid #26364e !important;
+    box-shadow: 5px 0 25px rgba(5, 15, 35, .12);
+    color: #e2eaf7 !important;
+}
+
+/* En-tete */
+
+html body .sidebar .sidebar-header {
+    min-height: 75px;
+    padding: 16px 14px !important;
+    gap: 12px;
+    background: rgba(255, 255, 255, .025);
+    border-bottom: 1px solid rgba(148, 163, 184, .13);
+    box-sizing: border-box;
+}
+
+.sidebar .sidebar-header img {
+    max-width: 43px;
+    max-height: 43px;
+    object-fit: contain;
+    border-radius: 11px;
+}
+
+.sidebar .sidebar-title {
+    min-width: 0;
+}
+
+html body .sidebar .sidebar-title h3 {
+    color: #ffffff !important;
+    font-size: 18px !important;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    margin-bottom: 4px;
+}
+
+.sidebar .sidebar-title p,
+.sidebar .sidebar-title small {
+    color: #9aacc7 !important;
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+/* Navigation */
+
+html body .sidebar .sidebar-menu {
+    padding: 12px 10px 18px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #304766 transparent;
+}
+
+.sidebar .sidebar-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar .sidebar-menu::-webkit-scrollbar-thumb {
+    background: #304766;
+    border-radius: 10px;
+}
+
+/* Titres des sections */
+
+html body .sidebar .menu-section-title {
+    color: #8da1bf !important;
+    font-size: 9px !important;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 8px 10px 5px;
+    margin-top: 12px;
+    margin-bottom: 5px;
+}
+
+/* Liens principaux */
+
+html body .sidebar .sidebar-menu > a,
+html body .sidebar .sidebar-menu > a.sidebar-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 40px;
+    padding: 10px 11px !important;
+    margin: 3px 0;
+    border: 1px solid transparent;
+    border-radius: 9px !important;
+    color: #c8d6ea !important;
+    background: transparent;
+    font-size: 12px !important;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition:
+        background .18s ease,
+        color .18s ease,
+        border-color .18s ease;
+}
+
+.sidebar .sidebar-menu > a > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+html body .sidebar .sidebar-menu > a > i {
+    color: #9db3d2 !important;
+    font-size: 17px;
+    width: 23px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+/* Survol */
+
+html body .sidebar .sidebar-menu > a:hover {
+    color: #ffffff !important;
+    background: rgba(93, 130, 185, .13) !important;
+    border-color: rgba(148, 163, 184, .08);
+}
+
+html body .sidebar .sidebar-menu > a:hover > i {
+    color: #f4ca68 !important;
+}
+
+/* Menu actif */
+
+html body .sidebar .sidebar-menu > a.active {
+    color: #ffffff !important;
+    background: linear-gradient(
+        100deg,
+        #243d60,
+        #192d49
+    ) !important;
+
+    border-color: rgba(234, 191, 88, .13);
+    box-shadow: inset 3px 0 0 #eabf58 !important;
+    font-weight: 700;
+}
+
+html body .sidebar .sidebar-menu > a.active > i {
+    color: #f4ca68 !important;
+}
+
+.sidebar .sidebar-menu .menu-arrow {
+    margin-left: auto;
+    font-size: 10px !important;
+    opacity: .65;
+}
+
+/* Sous-menus */
+
+html body .sidebar .submenu {
+    margin: 5px 0 8px 20px;
+    padding: 3px 0 3px 9px;
+    border-left: 1px solid #354a67;
+}
+
+html body .sidebar .submenu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    margin: 2px 0;
+    color: #aebfd7 !important;
+    font-size: 11.5px;
+    border-radius: 7px;
+    text-decoration: none;
+}
+
+html body .sidebar .submenu a:hover,
+html body .sidebar .submenu a.active {
+    color: #f4ca68 !important;
+    background: rgba(234, 191, 88, .08) !important;
+}
+
+/* Bouton de reduction */
+
+html body .sidebar .sidebar-collapse-wrapper {
+    padding: 8px 12px;
+}
+
+.sidebar .sidebar-collapse-wrapper button {
+    min-height: 32px;
+    border: 1px solid #304766 !important;
+    border-radius: 8px !important;
+    background: #172a46 !important;
+    color: #c8d6ea !important;
+}
+
+.sidebar .sidebar-collapse-wrapper button:hover {
+    color: #f4ca68 !important;
+    border-color: #b39450 !important;
+}
+
+/* Navigation clavier */
+
+.sidebar a:focus-visible,
+.sidebar button:focus-visible {
+    outline: 2px solid #f4ca68;
+    outline-offset: 2px;
+}
+
+/* Mode retracte */
+
+html.sidebar-collapsed body .sidebar .sidebar-header {
+    justify-content: center;
+    padding: 12px 5px !important;
+}
+
+html.sidebar-collapsed body .sidebar .sidebar-menu {
+    padding: 10px 7px !important;
+}
+
+html.sidebar-collapsed body .sidebar .sidebar-menu > a {
+    justify-content: center;
+    padding: 11px 0 !important;
+    gap: 0;
+    min-height: 43px;
+}
+
+html.sidebar-collapsed body .sidebar .sidebar-menu > a > i {
+    width: auto;
+    font-size: 19px;
+    margin: 0 !important;
+}
+
+html.sidebar-collapsed body .sidebar .sidebar-collapse-wrapper {
+    justify-content: center;
+    padding: 8px 5px;
+}
+
+/* Optimisation PC portable */
+
+@media screen and (min-width: 1001px) and (max-height: 800px) {
+
+    html body .sidebar .sidebar-header {
+        min-height: 65px;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    html body .sidebar .sidebar-menu {
+        padding-top: 6px !important;
+    }
+
+    html body .sidebar .sidebar-menu > a {
+        min-height: 35px;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        margin: 2px 0;
+    }
+
+    html body .sidebar .menu-section-title {
+        margin-top: 7px;
+        margin-bottom: 3px;
+        padding-top: 5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar a {
+        transition: none !important;
+    }
+}
+
+</style>
 </head>
 
 <body>

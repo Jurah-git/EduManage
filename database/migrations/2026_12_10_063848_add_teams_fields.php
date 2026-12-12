@@ -72,11 +72,10 @@ return new class extends Migration
                 });
             }
 
-            $indexExists = DB::table('information_schema.STATISTICS')
-                ->where('TABLE_SCHEMA', DB::getDatabaseName())
-                ->where('TABLE_NAME', $tableName)
-                ->where('INDEX_NAME', $definition['index'])
-                ->exists();
+            $indexExists = Schema::hasIndex(
+                $tableName,
+                $definition['index']
+            );
 
             if (! $indexExists) {
                 Schema::table($tableName, function (Blueprint $table) use ($team, $definition) {

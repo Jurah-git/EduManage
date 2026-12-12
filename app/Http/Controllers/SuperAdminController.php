@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ecole;
+use App\Models\User;
+use App\Models\AbonnementSaas;
 use Illuminate\Http\Request;
 
 class SuperAdminController extends Controller
 {
-    /**
-     * Vérifier l'accès Super Administrateur SaaS.
-     */
     private function verifierSuperAdmin(Request $request): void
     {
         $user = $request->user();
@@ -21,24 +20,92 @@ class SuperAdminController extends Controller
         );
     }
 
-    /**
-     * Tableau de bord global SaaS.
-     */
     public function index(Request $request)
     {
         $this->verifierSuperAdmin($request);
 
+        $today = today();
+        $limite = today()->addDays(30);
+
         $totalEcoles = Ecole::count();
 
-        $ecolesActives = Ecole::where('statut', 'active')->count();
+        $ecolesActives = Ecole::where('statut', 'active')
+            ->where(function ($query) use ($today) {
+                $query->whereNull('date_expiration')
+                    ->orWhereDate('date_expiration', '>=', $today);
+            })
+            ->count();
 
-        $ecolesSuspendues = Ecole::where('statut', 'suspendue')->count();
+        $ecolesSuspendues = Ecole::where('statut', 'suspendue')
+            ->count();
 
-        $totalUtilisateurs = Ecole::withCount('users')
-            ->get()
-            ->sum('users_count');
+        $abonnementsActifs = Ecole::where('statut', 'active')
+            ->whereDate('date_expiration', '>', $limite)
+            ->count();
+
+        $abonnementsExpires = Ecole::where('statut', 'active')
+            ->whereDate('date_expiration', '<', $today)
+            ->count();
+
+        $abonnementsBientotExpires = Ecole::where('statut', 'active')
+            ->whereDate('date_expiration', '>=', $today)
+            ->whereDate('date_expiration', '<=', $limite)
+            ->count();
+
+        $sansExpiration = Ecole::where('statut', 'active')
+            ->whereNull('date_expiration')
+            ->count();
+
+        $totalUtilisateurs = User::whereHas('ecole')->count();
+
+        $revenusTotal = AbonnementSaas::sum('montant');
+
+        $revenusMois = AbonnementSaas::where(
+                'created_at',
+                '>=',
+                now()->startOfMonth()
+            )
+            ->where('created_at', '<', now()->startOfMonth()->addMonth())
+            ->sum('montant');
+
+        $totalRenouvellements = AbonnementSaas::count();
+
+        $moisGraphique = [];
+        $revenusGraphique = [];
+
+        for ($i = 5; $i >= 0; $i--) {
+            $debut = now()->startOfMonth()->subMonths($i);
+            $fin = $debut->copy()->addMonth();
+
+            $moisGraphique[] = ucfirst(
+                $debut->locale('fr')->translatedFormat('M')
+            );
+
+            $revenusGraphique[] = (float) AbonnementSaas::where(
+                    'created_at',
+                    '>=',
+                    $debut
+                )
+                ->where('created_at', '<', $fin)
+                ->sum('montant');
+        }
 
         $etablissements = Ecole::withCount('users')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $echeances = Ecole::where('statut', 'active')
+            ->whereNotNull('date_expiration')
+            ->whereDate('date_expiration', '<=', $limite)
+            ->orderBy('date_expiration')
+            ->take(6)
+            ->get();
+
+        $renouvellements = AbonnementSaas::with([
+                'ecole' => fn ($query) => $query->withTrashed(),
+                'superAdmin',
+            ])
             ->latest()
             ->take(5)
             ->get();
@@ -49,7 +116,18 @@ class SuperAdminController extends Controller
             'ecolesActives' => $ecolesActives,
             'ecolesSuspendues' => $ecolesSuspendues,
             'totalUtilisateurs' => $totalUtilisateurs,
+            'abonnementsActifs' => $abonnementsActifs,
+            'abonnementsExpires' => $abonnementsExpires,
+            'abonnementsBientotExpires' => $abonnementsBientotExpires,
+            'sansExpiration' => $sansExpiration,
+            'revenusTotal' => $revenusTotal,
+            'revenusMois' => $revenusMois,
+            'totalRenouvellements' => $totalRenouvellements,
+            'moisGraphique' => $moisGraphique,
+            'revenusGraphique' => $revenusGraphique,
             'etablissements' => $etablissements,
+            'echeances' => $echeances,
+            'renouvellements' => $renouvellements,
         ]);
     }
 }

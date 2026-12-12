@@ -741,6 +741,830 @@
             }
         }
     </style>
+
+<style id="sa-professional-sidebar">
+
+    :root {
+        --sa-pro-width: 280px;
+        --sa-pro-compact: 80px;
+        --sa-pro-bg: #101725;
+        --sa-pro-surface: #1c2637;
+        --sa-pro-border: #293447;
+        --sa-pro-text: #e2e8f0;
+        --sa-pro-muted: #94a3b8;
+        --sa-pro-accent: #a91e3c;
+    }
+
+    /* SIDEBAR PRINCIPAL */
+
+    #saSidebar {
+        width: var(--sa-pro-width);
+        background: linear-gradient(170deg, #172131, #101725 60%);
+        color: var(--sa-pro-text);
+        border-right: 1px solid var(--sa-pro-border);
+        box-shadow: 8px 0 30px rgba(0, 0, 0, .08);
+        transition: width .25s ease, transform .25s ease;
+        overflow: hidden;
+    }
+
+    .sa-main {
+        margin-left: var(--sa-pro-width);
+        transition: margin-left .25s ease;
+        min-width: 0;
+    }
+
+    /* LOGO */
+
+    #saSidebar .sa-brand {
+        padding: 22px 17px;
+        border-bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    #saSidebar .sa-brand-content {
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .sa-pro-logo {
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        background: #ffffff;
+        border-radius: 13px;
+        padding: 4px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .2);
+    }
+
+    .sa-pro-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 9px;
+    }
+
+    .sa-pro-brand-text {
+        min-width: 0;
+    }
+
+    #saSidebar .sa-brand h2 {
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -.7px;
+        color: #ffffff !important;
+        white-space: nowrap;
+    }
+
+    #saSidebar .sa-brand h2 span {
+        color: #fb7185;
+    }
+
+    #saSidebar .sa-brand small {
+        color: #94a3b8 !important;
+        font-size: 8px;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* ESPACE DE TRAVAIL */
+
+    .sa-pro-workspace {
+        margin: 0 14px 12px;
+        padding: 13px 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--sa-pro-surface);
+        border: 1px solid var(--sa-pro-border);
+        border-radius: 13px;
+    }
+
+    .sa-pro-workspace-icon {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        display: grid;
+        place-items: center;
+        color: #fb7185;
+        background: rgba(251, 113, 133, .10);
+        border-radius: 10px;
+        font-size: 20px;
+    }
+
+    .sa-pro-workspace-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .sa-pro-workspace-text strong {
+        display: block;
+        color: #f8fafc !important;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sa-pro-workspace-text small {
+        display: block;
+        color: #94a3b8 !important;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .sa-pro-dot {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 7px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 0 4px rgba(74, 222, 128, .10);
+    }
+
+    /* NAVIGATION */
+
+    #saSidebar .sa-menu {
+        flex: 1;
+        min-height: 0;
+        padding: 4px 12px 16px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: #354155 transparent;
+    }
+
+    #saSidebar .sa-menu-label {
+        padding: 20px 11px 7px;
+        font-size: 9px;
+        letter-spacing: 1.15px;
+        color: #94a3b8 !important;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    #saSidebar .sa-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 45px;
+        padding: 11px 12px;
+        margin: 3px 0;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: #c4cfdf !important;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background .2s, color .2s, border-color .2s;
+    }
+
+    #saSidebar .sa-link > i:first-child {
+        width: 22px;
+        flex: 0 0 22px;
+        font-size: 18px;
+        color: #aab9cf;
+        text-align: center;
+    }
+
+    .sa-pro-link-text {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    #saSidebar a.sa-link:hover {
+        background: #253044;
+        color: #ffffff !important;
+        border-color: #354155;
+    }
+
+    #saSidebar a.sa-link:hover > i:first-child {
+        color: #ffffff;
+    }
+
+    #saSidebar .sa-link.active {
+        background: linear-gradient(110deg, #a91e3c, #881b34);
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, .10);
+        box-shadow: 0 5px 15px rgba(169, 30, 60, .22);
+    }
+
+    #saSidebar .sa-link.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 11px;
+        bottom: 11px;
+        width: 3px;
+        background: #fda4af;
+        border-radius: 0 5px 5px 0;
+    }
+
+    #saSidebar .sa-link.active > i:first-child {
+        color: #ffffff;
+    }
+
+    #saSidebar .sa-pro-arrow {
+        width: auto;
+        font-size: 10px;
+        color: #94a3b8;
+        margin-left: auto;
+    }
+
+    #saSidebar .sa-link.active .sa-pro-arrow {
+        color: #fecdd3;
+    }
+
+    #saSidebar .sa-link.disabled {
+        opacity: .65;
+        cursor: not-allowed;
+        background: transparent;
+    }
+
+    #saSidebar .sa-coming {
+        font-size: 8px;
+        color: #cbd5e1;
+        background: #293447;
+        padding: 4px 6px;
+        border-radius: 5px;
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    /* PROFIL ET PIED DU MENU */
+
+    #saSidebar .sa-sidebar-footer {
+        padding: 12px 14px;
+        border-top: 1px solid var(--sa-pro-border);
+    }
+
+    .sa-pro-theme {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 11px;
+        margin-bottom: 10px;
+        border: 0;
+        background: transparent;
+        border-radius: 9px;
+        color: #c4cfdf;
+        text-align: left;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .sa-pro-theme i {
+        font-size: 17px;
+    }
+
+    .sa-pro-theme:hover {
+        background: #253044;
+        color: #ffffff;
+    }
+
+    .sa-pro-profile {
+        padding: 12px;
+        border: 1px solid var(--sa-pro-border);
+        background: var(--sa-pro-surface);
+        border-radius: 13px;
+    }
+
+    #saSidebar .sa-user {
+        gap: 10px;
+        margin-bottom: 12px;
+        min-width: 0;
+    }
+
+    #saSidebar .sa-avatar {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #a91e3c, #713047);
+        color: #ffffff !important;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .sa-pro-user-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #saSidebar .sa-user strong {
+        color: #ffffff !important;
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #saSidebar .sa-user small {
+        color: #94a3b8 !important;
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    #saSidebar .sa-logout {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fda4af !important;
+        background: rgba(169, 30, 60, .10);
+        border: 1px solid rgba(251, 113, 133, .12);
+        padding: 9px 10px;
+        border-radius: 9px;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    #saSidebar .sa-logout:hover {
+        background: #a91e3c;
+        color: #ffffff !important;
+    }
+
+    #saSidebar .sa-logout i {
+        font-size: 16px;
+    }
+
+    .sa-pro-copyright {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 9px;
+        margin-top: 12px;
+    }
+
+    /* BOUTON DE REDUCTION */
+
+    .sa-pro-desktop-toggle {
+        width: 39px;
+        height: 39px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 39px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface-soft);
+        color: var(--text-strong);
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .sa-pro-desktop-toggle:hover {
+        color: var(--red);
+        border-color: var(--red);
+    }
+
+    #saSidebar a:focus-visible,
+    #saSidebar button:focus-visible,
+    .sa-pro-desktop-toggle:focus-visible {
+        outline: 2px solid #fb7185;
+        outline-offset: 3px;
+    }
+
+    .sa-pro-close,
+    .sa-pro-overlay {
+        display: none;
+    }
+
+    /* MODE COMPACT SUR ORDINATEUR */
+
+    @media (min-width: 901px) {
+
+        html[data-sa-compact="true"] #saSidebar {
+            width: var(--sa-pro-compact);
+        }
+
+        html[data-sa-compact="true"] .sa-main {
+            margin-left: var(--sa-pro-compact);
+        }
+
+        html[data-sa-compact="true"] .sa-pro-brand-text,
+        html[data-sa-compact="true"] .sa-pro-workspace-text,
+        html[data-sa-compact="true"] .sa-pro-dot,
+        html[data-sa-compact="true"] .sa-pro-link-text,
+        html[data-sa-compact="true"] .sa-pro-arrow,
+        html[data-sa-compact="true"] .sa-coming,
+        html[data-sa-compact="true"] .sa-pro-user-text,
+        html[data-sa-compact="true"] .sa-pro-copyright {
+            display: none !important;
+        }
+
+        html[data-sa-compact="true"] #saSidebar .sa-brand {
+            justify-content: center;
+            padding: 22px 8px;
+        }
+
+        html[data-sa-compact="true"] .sa-pro-workspace {
+            margin: 0 12px 10px;
+            padding: 9px;
+            justify-content: center;
+        }
+
+        html[data-sa-compact="true"] #saSidebar .sa-menu {
+            padding: 4px 10px 12px;
+        }
+
+        html[data-sa-compact="true"] #saSidebar .sa-menu-label {
+            font-size: 0;
+            padding: 0;
+            height: 1px;
+            margin: 14px 8px;
+            background: var(--sa-pro-border);
+        }
+
+        html[data-sa-compact="true"] #saSidebar .sa-link {
+            justify-content: center;
+            padding: 12px 0;
+            min-height: 46px;
+        }
+
+        html[data-sa-compact="true"] #saSidebar .sa-sidebar-footer {
+            padding: 12px 10px;
+        }
+
+        html[data-sa-compact="true"] .sa-pro-profile {
+            padding: 9px;
+        }
+
+        html[data-sa-compact="true"] #saSidebar .sa-user,
+        html[data-sa-compact="true"] #saSidebar .sa-logout,
+        html[data-sa-compact="true"] .sa-pro-theme {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+    }
+
+    /* RESPONSIVE MOBILE */
+
+    @media (max-width: 900px) {
+
+        #saSidebar {
+            width: min(280px, 88vw);
+            transform: translateX(-100%);
+            visibility: hidden;
+        }
+
+        #saSidebar.open {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .sa-main {
+            margin-left: 0;
+        }
+
+        .sa-pro-desktop-toggle {
+            display: none;
+        }
+
+        .sa-pro-close {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border: 0;
+            border-radius: 7px;
+            background: #293447;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .sa-pro-overlay.open {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 1090;
+            background: rgba(2, 6, 23, .65);
+            backdrop-filter: blur(3px);
+        }
+
+        body.sa-pro-menu-open {
+            overflow: hidden;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #saSidebar,
+        .sa-main,
+        #saSidebar .sa-link {
+            transition: none;
+        }
+    }
+
+</style>
+
+<style id="sa-topbar-professional">
+
+.sa-topbar-pro {
+    --sat-bg: #ffffff;
+    --sat-text: #172033;
+    --sat-muted: #64748b;
+    --sat-border: #e2e8f0;
+    --sat-soft: #f8fafc;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: 78px;
+    height: auto;
+    padding: 12px 26px;
+    background: var(--sat-bg) !important;
+    color: var(--sat-text);
+    border-bottom: 1px solid var(--sat-border);
+    box-shadow: 0 3px 15px rgba(15,23,42,.035);
+    overflow: visible;
+}
+
+html[data-theme="dark"] .sa-topbar-pro {
+    --sat-bg: #151e2d;
+    --sat-text: #f1f5f9;
+    --sat-muted: #a5b4c8;
+    --sat-border: #303d50;
+    --sat-soft: #202c3d;
+}
+
+.sa-topbar-pro .sa-topbar-left,
+.sa-topbar-pro .sa-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.sat-heading {
+    min-width: 0;
+}
+
+.sat-heading > strong {
+    display: block;
+    color: var(--sat-text);
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 4px;
+}
+
+.sat-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    color: var(--sat-muted);
+}
+
+.sat-breadcrumb a {
+    color: var(--sat-muted);
+    text-decoration: none;
+}
+
+.sat-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--sat-muted);
+    padding-right: 5px;
+}
+
+.sat-date > i {
+    font-size: 18px;
+}
+
+.sat-date small,
+.sat-date strong {
+    display: block;
+    white-space: nowrap;
+}
+
+.sat-date small {
+    font-size: 10px;
+}
+
+.sat-date strong {
+    font-size: 12px;
+    color: var(--sat-text);
+}
+
+.sa-topbar-pro .sat-action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: 1px solid var(--sat-border);
+    background: var(--sat-soft);
+    color: var(--sat-text);
+    border-radius: 12px;
+    font-size: 17px;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.sa-topbar-pro .sat-action:hover {
+    color: #e34b61;
+    border-color: #e34b61;
+}
+
+.sat-count {
+    position: absolute;
+    top: -6px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--sat-bg);
+    border-radius: 20px;
+    background: #dc3545;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.sat-separator {
+    height: 34px;
+    width: 1px;
+    background: var(--sat-border);
+}
+
+.sat-profile {
+    position: relative;
+}
+
+.sat-profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.sat-profile-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.sat-avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#d83c54,#8c1735);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.sat-profile-info {
+    max-width: 155px;
+}
+
+.sat-profile-info strong,
+.sat-profile-info small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sat-profile-info strong {
+    color: var(--sat-text);
+    font-size: 12px;
+}
+
+.sat-profile-info small {
+    color: var(--sat-muted);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.sat-chevron {
+    color: var(--sat-muted);
+    font-size: 11px;
+}
+
+.sat-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 17px);
+    width: 260px;
+    background: var(--sat-bg);
+    border: 1px solid var(--sat-border);
+    border-radius: 15px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.16);
+    padding: 7px;
+    z-index: 110;
+}
+
+.sat-dropdown-head {
+    padding: 13px;
+    border-bottom: 1px solid var(--sat-border);
+    margin-bottom: 5px;
+}
+
+.sat-dropdown-head strong,
+.sat-dropdown-head small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.sat-dropdown-head strong {
+    font-size: 13px;
+    color: var(--sat-text);
+}
+
+.sat-dropdown-head small {
+    color: var(--sat-muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.sat-dropdown a,
+.sat-dropdown button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--sat-text);
+    font-size: 12px;
+    text-align: left;
+    text-decoration: none;
+}
+
+.sat-dropdown a:hover,
+.sat-dropdown button:hover {
+    background: var(--sat-soft);
+}
+
+.sat-dropdown .sat-logout {
+    color: #e34b61;
+}
+
+@media(max-width: 1200px) {
+    .sat-date {
+        display: none;
+    }
+}
+
+@media(max-width: 900px) {
+    .sa-topbar-pro {
+        padding: 12px 16px;
+        min-height: 68px;
+    }
+
+    .sa-topbar-pro .sa-topbar-left,
+    .sa-topbar-pro .sa-topbar-right {
+        gap: 9px;
+    }
+
+    .sat-profile-info,
+    .sat-separator {
+        display: none;
+    }
+}
+
+@media(max-width: 576px) {
+    .sat-breadcrumb,
+    .sat-chevron {
+        display: none;
+    }
+
+    .sat-heading > strong {
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .sa-topbar-pro .sat-action,
+    .sat-avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+        border-radius: 9px;
+    }
+
+    .sa-topbar-pro {
+        padding: 10px;
+    }
+}
+
+</style>
 </head>
 
 <body>
@@ -752,139 +1576,356 @@
     <!-- SIDEBAR -->
     <aside class="sa-sidebar" id="saSidebar">
 
-        <div class="sa-brand">
-            <div class="sa-brand-content">
-                <div class="sa-logo">
-                    <i class="bi bi-command"></i>
-                </div>
+    {{-- IDENTITE VISUELLE --}}
+    <div class="sa-brand">
 
-                <div>
-                    <h2>EduManage</h2>
-                    <small>CONTROL CENTER</small>
-                </div>
-            </div>
-        </div>
-
-        <nav class="sa-menu">
-
-            <div class="sa-menu-label">Vue générale</div>
+        <div class="sa-brand-content">
 
             <a href="{{ route('super-admin.dashboard') }}"
-                class="sa-link {{ request()->routeIs('super-admin.dashboard') ? 'active' : '' }}">
-                <i class="bi bi-grid-fill"></i>
-                Tableau de bord SaaS
+               class="sa-pro-logo"
+               title="EduManage">
+
+                <img src="{{ asset('images/Logo Edumanage_apprentissage.jpeg') }}"
+                     alt="EduManage">
+
             </a>
 
-            <div class="sa-menu-label">Administration SaaS</div>
+            <div class="sa-pro-brand-text">
+                <h2>EduManage<span>.</span></h2>
+                <small>SAAS CONTROL CENTER</small>
+            </div>
 
-            <a href="{{ route('super-admin.ecoles.index') }}"
-                class="sa-link {{ request()->routeIs('super-admin.ecoles.*') ? 'active' : '' }}">
-                <i class="bi bi-buildings-fill"></i>
-                Établissements
-            </a>
-            <a href="{{ route('super-admin.corbeille.index') }}"
-                class="sa-link {{ request()->routeIs('super-admin.corbeille.*') ? 'active' : '' }}">
-                <i class="bi bi-trash3-fill"></i>
-                Corbeille et récupération
-            </a>
+        </div>
+
+        <button type="button"
+                class="sa-pro-close"
+                onclick="toggleSaSidebar()"
+                aria-label="Fermer le menu">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+    </div>
+
+    {{-- ESPACE SUPER ADMIN --}}
+    <div class="sa-pro-workspace">
+
+        <div class="sa-pro-workspace-icon">
+            <i class="bi bi-shield-check"></i>
+        </div>
+
+        <div class="sa-pro-workspace-text">
+            <strong>Super Administration</strong>
+            <small>Gestion globale SaaS</small>
+        </div>
+
+        <span class="sa-pro-dot"></span>
+
+    </div>
+
+    {{-- NAVIGATION --}}
+    <nav class="sa-menu" aria-label="Navigation Super Admin">
+
+        <div class="sa-menu-label">
+            Vue d'ensemble
+        </div>
+
+        <a href="{{ route('super-admin.dashboard') }}"
+           class="sa-link {{ request()->routeIs('super-admin.dashboard') ? 'active' : '' }}"
+           title="Tableau de bord"
+           @if(request()->routeIs('super-admin.dashboard')) aria-current="page" @endif>
+
+            <i class="bi bi-grid-1x2"></i>
+            <span class="sa-pro-link-text">Tableau de bord</span>
+            <i class="bi bi-chevron-right sa-pro-arrow"></i>
+
+        </a>
+
+        <div class="sa-menu-label">
+            Gestion de la plateforme
+        </div>
+
+        <a href="{{ route('super-admin.ecoles.index') }}"
+           class="sa-link {{ request()->routeIs('super-admin.ecoles.*') ? 'active' : '' }}"
+           title="Établissements"
+           @if(request()->routeIs('super-admin.ecoles.*')) aria-current="page" @endif>
+
+            <i class="bi bi-buildings"></i>
+            <span class="sa-pro-link-text">Établissements</span>
+            <i class="bi bi-chevron-right sa-pro-arrow"></i>
+
+        </a>
+
+        <a href="{{ route('super-admin.abonnements.index') }}"
+           class="sa-link {{ request()->routeIs('super-admin.abonnements.*') ? 'active' : '' }}"
+           title="Abonnements SaaS"
+           @if(request()->routeIs('super-admin.abonnements.*')) aria-current="page" @endif>
+
+            <i class="bi bi-calendar2-check"></i>
+            <span class="sa-pro-link-text">Abonnements SaaS</span>
+            <i class="bi bi-chevron-right sa-pro-arrow"></i>
+
+        </a>
+
+        <div class="sa-link disabled"
+             title="Administrateurs - À venir"
+             aria-disabled="true">
+
+            <i class="bi bi-people"></i>
+            <span class="sa-pro-link-text">Administrateurs</span>
+            <span class="sa-coming">À venir</span>
+
+        </div>
+
+        <div class="sa-link disabled"
+             title="Paiements SaaS - À venir"
+             aria-disabled="true">
+
+            <i class="bi bi-wallet2"></i>
+            <span class="sa-pro-link-text">Paiements SaaS</span>
+            <span class="sa-coming">À venir</span>
+
+        </div>
+
+        <div class="sa-menu-label">
+            Pilotage
+        </div>
+
+        <div class="sa-link disabled"
+             title="Statistiques - À venir"
+             aria-disabled="true">
+
+            <i class="bi bi-bar-chart-line"></i>
+            <span class="sa-pro-link-text">Statistiques</span>
+            <span class="sa-coming">À venir</span>
+
+        </div>
+
+        <div class="sa-menu-label">
+            Système et sécurité
+        </div>
+
+        <a href="{{ route('super-admin.corbeille.index') }}"
+           class="sa-link {{ request()->routeIs('super-admin.corbeille.*') ? 'active' : '' }}"
+           title="Corbeille et récupération"
+           @if(request()->routeIs('super-admin.corbeille.*')) aria-current="page" @endif>
+
+            <i class="bi bi-trash3"></i>
+            <span class="sa-pro-link-text">Corbeille et récupération</span>
+            <i class="bi bi-chevron-right sa-pro-arrow"></i>
+
+        </a>
+
+        <div class="sa-link disabled"
+             title="Paramètres SaaS - À venir"
+             aria-disabled="true">
+
+            <i class="bi bi-gear"></i>
+            <span class="sa-pro-link-text">Paramètres SaaS</span>
+            <span class="sa-coming">À venir</span>
+
+        </div>
+
+    </nav>
+
+    {{-- PIED DU SIDEBAR --}}
+    <div class="sa-sidebar-footer">
 
 
-            <a href="#" class="sa-link disabled" title="Module à développer">
-                <i class="bi bi-person-badge-fill"></i>
-                Administrateurs
-                <span class="sa-coming">À venir</span>
-            </a>
 
-            <a href="#" class="sa-link disabled" title="Module à développer">
-                <i class="bi bi-gem"></i>
-                Abonnements
-                <span class="sa-coming">À venir</span>
-            </a>
-
-            <a href="#" class="sa-link disabled" title="Module à développer">
-                <i class="bi bi-credit-card-fill"></i>
-                Paiements SaaS
-                <span class="sa-coming">À venir</span>
-            </a>
-
-            <div class="sa-menu-label">Pilotage</div>
-
-            <a href="#" class="sa-link disabled" title="Module à développer">
-                <i class="bi bi-graph-up-arrow"></i>
-                Statistiques
-                <span class="sa-coming">À venir</span>
-            </a>
-
-            <a href="#" class="sa-link disabled" title="Module à développer">
-                <i class="bi bi-sliders"></i>
-                Paramètres SaaS
-                <span class="sa-coming">À venir</span>
-            </a>
-
-        </nav>
-
-        <div class="sa-sidebar-footer">
+        <div class="sa-pro-profile">
 
             <div class="sa-user">
+
                 <div class="sa-avatar">
-                    <i class="bi bi-shield-lock-fill"></i>
+
+                    {{ collect(explode(' ', trim($superAdmin->name ?? 'Super Administrateur')))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                        ->implode('') }}
+
                 </div>
 
-                <div>
-                    <strong>{{ $superAdmin->name ?? 'Super Administrateur' }}</strong>
+                <div class="sa-pro-user-text">
+
+                    <strong title="{{ $superAdmin->name ?? 'Super Administrateur' }}">
+                        {{ $superAdmin->name ?? 'Super Administrateur' }}
+                    </strong>
+
                     <small>Super Administrateur SaaS</small>
+
                 </div>
+
             </div>
 
             <form method="POST" action="{{ route('logout') }}">
+
                 @csrf
 
-                <button type="submit" class="sa-logout">
-                    <i class="bi bi-box-arrow-left me-2"></i>
-                    Déconnexion
+                <button type="submit"
+                        class="sa-logout"
+                        title="Déconnexion">
+
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="sa-pro-link-text">Déconnexion</span>
+
                 </button>
+
             </form>
 
         </div>
 
-    </aside>
+        <div class="sa-pro-copyright">
+            EduManage &copy; {{ now()->year }}
+        </div>
+
+    </div>
+
+</aside>
+
+<div class="sa-pro-overlay"
+     id="saProOverlay"
+     onclick="closeSaProSidebar()"
+     aria-hidden="true"></div>
 
     <!-- MAIN -->
     <div class="sa-main">
 
         <!-- TOPBAR -->
-        <header class="sa-topbar">
+        <header class="sa-topbar sa-topbar-pro">
 
-            <div class="sa-topbar-left">
+    @php
+        $saTopUser = auth()->user();
 
-                <button class="sa-mobile-toggle" type="button" onclick="toggleSaSidebar()"
-                    aria-label="Ouvrir le menu">
-                    <i class="bi bi-list"></i>
-                </button>
+        $saInitials = collect(explode(' ', trim($saTopUser->name ?? 'Super Admin')))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
 
-                <div class="sa-topbar-title">
-                    <strong>@yield('page-heading', 'Control Center')</strong>
-                    <small>Centre de contrôle de la plateforme EduManage</small>
+        $saAlerts = \App\Models\Ecole::where('statut', 'active')
+            ->whereNotNull('date_expiration')
+            ->whereDate('date_expiration', '<=', today()->addDays(30))
+            ->count();
+    @endphp
+
+    <div class="sa-topbar-left">
+
+        <button type="button"
+            class="sa-pro-desktop-toggle"
+            id="saProDesktopToggle"
+            onclick="toggleSaCompact()"
+            aria-label="Réduire le menu"
+            aria-controls="saSidebar"
+            aria-expanded="true"
+            title="Réduire le menu">
+            <i class="bi bi-layout-sidebar-inset" id="saProToggleIcon"></i>
+        </button>
+
+        <button class="sa-mobile-toggle"
+            type="button"
+            onclick="toggleSaSidebar()"
+            aria-label="Ouvrir le menu">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <div class="sat-heading">
+            <div class="sat-breadcrumb">
+                <i class="bi bi-house-door"></i>
+                <a href="{{ route('super-admin.dashboard') }}">Control Center</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Administration</span>
+            </div>
+
+            <strong>@yield('page-heading', 'Control Center')</strong>
+        </div>
+
+    </div>
+
+    <div class="sa-topbar-right">
+
+        <div class="sat-date">
+            <i class="bi bi-calendar3"></i>
+            <div>
+                <small>{{ ucfirst(now()->locale('fr')->translatedFormat('l')) }}</small>
+                <strong>{{ now()->locale('fr')->translatedFormat('d M Y') }}</strong>
+            </div>
+        </div>
+
+        <button type="button"
+            class="sa-theme-toggle sat-action"
+            id="saThemeToggle"
+            onclick="toggleSaTheme()"
+            aria-label="Changer le thème"
+            title="Changer le thème">
+            <i class="bi bi-moon-stars-fill" id="saThemeIcon"></i>
+        </button>
+
+        <a href="{{ route('super-admin.abonnements.index') }}"
+            class="sat-action sat-notification"
+            aria-label="{{ $saAlerts }} alertes d'abonnement"
+            title="{{ $saAlerts }} abonnements expirés ou proches de leur échéance">
+
+            <i class="bi bi-bell"></i>
+
+            @if($saAlerts > 0)
+                <span class="sat-count">
+                    {{ $saAlerts > 99 ? '99+' : $saAlerts }}
+                </span>
+            @endif
+        </a>
+
+        <div class="sat-separator"></div>
+
+        <details class="sat-profile">
+
+            <summary class="sat-profile-trigger">
+
+                <div class="sat-avatar">
+                    {{ $saInitials }}
                 </div>
+
+                <div class="sat-profile-info">
+                    <strong>{{ $saTopUser->name }}</strong>
+                    <small>Super Administrateur</small>
+                </div>
+
+                <i class="bi bi-chevron-down sat-chevron"></i>
+
+            </summary>
+
+            <div class="sat-dropdown">
+
+                <div class="sat-dropdown-head">
+                    <strong>{{ $saTopUser->name }}</strong>
+                    <small>{{ $saTopUser->email }}</small>
+                </div>
+
+                <a href="{{ route('super-admin.dashboard') }}">
+                    <i class="bi bi-grid"></i>
+                    Tableau de bord
+                </a>
+
+                <a href="{{ route('super-admin.abonnements.index') }}">
+                    <i class="bi bi-calendar-check"></i>
+                    Abonnements SaaS
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="sat-logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Se déconnecter
+                    </button>
+                </form>
 
             </div>
 
-            <div class="sa-topbar-right">
+        </details>
 
-                {{-- BOUTON DE CHANGEMENT DE THÈME --}}
-                <button type="button" class="sa-theme-toggle" id="saThemeToggle" onclick="toggleSaTheme()"
-                    aria-label="Activer le mode sombre" title="Activer le mode sombre">
-                    <i class="bi bi-moon-stars-fill" id="saThemeIcon"></i>
-                </button>
+    </div>
 
-                <div class="sa-status">
-                    <span class="sa-status-dot"></span>
-                    PLATEFORME SAAS
-                </div>
-
-            </div>
-
-        </header>
+</header>
 
         <!-- PAGE CONTENT -->
         <main class="sa-content">
@@ -954,6 +1995,126 @@
             applySaTheme(savedTheme);
         });
     </script>
+
+
+<script id="sa-professional-script">
+
+    const saCompactKey = 'edumanage_superadmin_compact';
+
+    function applySaCompact(compact) {
+
+        document.documentElement.setAttribute(
+            'data-sa-compact',
+            compact ? 'true' : 'false'
+        );
+
+        const button = document.getElementById('saProDesktopToggle');
+        const icon = document.getElementById('saProToggleIcon');
+
+        if (button) {
+
+            const label = compact
+                ? 'Développer le menu'
+                : 'Réduire le menu';
+
+            button.title = label;
+            button.setAttribute('aria-label', label);
+            button.setAttribute('aria-expanded', String(!compact));
+        }
+
+        if (icon) {
+            icon.className = compact
+                ? 'bi bi-layout-sidebar'
+                : 'bi bi-layout-sidebar-inset';
+        }
+    }
+
+    function toggleSaCompact() {
+
+        const compact =
+            document.documentElement.getAttribute('data-sa-compact') === 'true';
+
+        applySaCompact(!compact);
+
+        try {
+            localStorage.setItem(saCompactKey, String(!compact));
+        } catch (e) {}
+    }
+
+    function setSaProMobile(open) {
+
+        const sidebar = document.getElementById('saSidebar');
+        const overlay = document.getElementById('saProOverlay');
+        const mobileButton = document.querySelector('.sa-mobile-toggle');
+
+        sidebar.classList.toggle('open', open);
+        overlay.classList.toggle('open', open);
+
+        document.body.classList.toggle('sa-pro-menu-open', open);
+
+        if (mobileButton) {
+            mobileButton.setAttribute('aria-expanded', String(open));
+        }
+    }
+
+    function closeSaProSidebar() {
+        setSaProMobile(false);
+    }
+
+    window.toggleSaSidebar = function () {
+
+        const sidebar = document.getElementById('saSidebar');
+
+        setSaProMobile(!sidebar.classList.contains('open'));
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        try {
+            applySaCompact(localStorage.getItem(saCompactKey) === 'true');
+        } catch (e) {
+            applySaCompact(false);
+        }
+
+        const mobileButton = document.querySelector('.sa-mobile-toggle');
+
+        if (mobileButton) {
+            mobileButton.setAttribute('aria-controls', 'saSidebar');
+            mobileButton.setAttribute('aria-expanded', 'false');
+        }
+
+        document.querySelectorAll('#saSidebar a.sa-link')
+            .forEach(function (link) {
+
+                link.addEventListener('click', function () {
+
+                    if (window.innerWidth <= 900) {
+                        closeSaProSidebar();
+                    }
+
+                });
+
+            });
+
+    });
+
+    document.addEventListener('keydown', function (event) {
+
+        if (event.key === 'Escape') {
+            closeSaProSidebar();
+        }
+
+    });
+
+    window.addEventListener('resize', function () {
+
+        if (window.innerWidth > 900) {
+            closeSaProSidebar();
+        }
+
+    });
+
+</script>
 
 </body>
 

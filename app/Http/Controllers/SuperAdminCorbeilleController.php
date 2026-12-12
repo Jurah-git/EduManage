@@ -234,7 +234,7 @@ class SuperAdminCorbeilleController extends Controller
                     ->delete();
             }
 
-            
+
             DB::table('sessions')
                 ->where('user_id', $compte->id)
                 ->delete();
@@ -301,6 +301,7 @@ if (! $compte->forceDelete()) {
             // Ordre : enfants avant parents.
 
             $tables = [
+                'abonnements_saas',
                 'annulations_paiements',
                 'details_paiements',
                 'recus',
@@ -335,57 +336,95 @@ if (! $compte->forceDelete()) {
 
             // Vérifier que le schéma correspond à celui attendu.
 
-            $tablesReelles = DB::table('information_schema.COLUMNS')
-                ->whereRaw('TABLE_SCHEMA = DATABASE()')
-                ->where('COLUMN_NAME', 'ecole_id')
-                ->pluck('TABLE_NAME')
-                ->all();
+            $schema = DB::connection()->getSchemaBuilder();
+
+            $database = DB::connection()->getDatabaseName();
+
+            $schemaName = DB::connection()->getDriverName() === 'sqlite'
+                ? 'main'
+                : $database;
+
+            $tablesReelles = [];
+
+            foreach ($schema->getTables($schemaName) as $tableInfo) {
+
+                $tableName = $tableInfo['name'];
+
+                if ($schema->hasColumn($tableName, 'ecole_id')) {
+                    $tablesReelles[] = $tableName;
+                }
+            }
 
             if (array_diff($tablesReelles, $tables)
                 || array_diff($tables, $tablesReelles)) {
 
                 throw \Illuminate\Validation\ValidationException::withMessages([
-                    'suppression' => "Le schéma de la base a changé. La suppression est bloquée par sécurité.",
+                    'suppression' => "Le schema de la base a change. Suppression bloquee par securite.",
                 ]);
             }
 
-            // Vérifier les références entre établissements.
+            // Verifier les references entre etablissements.
 
-            $relations = DB::table('information_schema.KEY_COLUMN_USAGE')
-                ->whereRaw('TABLE_SCHEMA = DATABASE()')
-                ->whereNotNull('REFERENCED_TABLE_NAME')
-                ->get();
+            foreach ($tables as $enfant) {
 
-            foreach ($relations as $relation) {
+                foreach ($schema->getForeignKeys($enfant) as $relation) {
 
-                $enfant = $relation->TABLE_NAME;
-                $parent = $relation->REFERENCED_TABLE_NAME;
+                    $parent = $relation['foreign_table'];
 
-                if (! in_array($enfant, $tables, true)
-                    || ! in_array($parent, $tables, true)) {
-                    continue;
-                }
+                    if (! in_array($parent, $tables, true)) {
+                        continue;
+                    }
 
-                $existe = DB::table($enfant . ' as enfant')
-                    ->join(
-                        $parent . ' as parent',
-                        'enfant.' . $relation->COLUMN_NAME,
-                        '=',
-                        'parent.' . $relation->REFERENCED_COLUMN_NAME
-                    )
-                    ->where('parent.ecole_id', $ecoleId)
-                    ->where(function ($query) use ($ecoleId) {
-                        $query->whereNull('enfant.ecole_id')
-                            ->orWhere('enfant.ecole_id', '!=', $ecoleId);
-                    })
-                    ->exists();
+                    $foreignSchema = $relation['foreign_schema'] ?? null;
 
-                if ($existe) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
-                        'suppression' => "Référence externe détectée dans {$enfant}. Suppression bloquée.",
-                    ]);
+                    if ($foreignSchema !== null
+                        && $foreignSchema !== $schemaName) {
+
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'suppression' => "Reference vers une base externe detectee.",
+                        ]);
+                    }
+
+                    $colonnes = $relation['columns'];
+                    $colonnesParent = $relation['foreign_columns'];
+
+                    if (count($colonnes) !== count($colonnesParent)
+                        || empty($colonnes)) {
+
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'suppression' => "Relation SQL non reconnue.",
+                        ]);
+                    }
+
+                    $existe = DB::table($enfant . ' as enfant')
+                        ->join($parent . ' as parent', function ($join) use (
+                            $colonnes,
+                            $colonnesParent
+                        ) {
+                            foreach ($colonnes as $index => $colonne) {
+                                $join->on(
+                                    'enfant.' . $colonne,
+                                    '=',
+                                    'parent.' . $colonnesParent[$index]
+                                );
+                            }
+                        })
+                        ->where('parent.ecole_id', $ecoleId)
+                        ->where(function ($query) use ($ecoleId) {
+                            $query->whereNull('enfant.ecole_id')
+                                ->orWhere('enfant.ecole_id', '!=', $ecoleId);
+                        })
+                        ->exists();
+
+                    if ($existe) {
+
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'suppression' => "Reference externe detectee dans {$enfant}.",
+                        ]);
+                    }
                 }
             }
+
 
             // Relations indirectes.
 
@@ -446,6 +485,53 @@ if (! $compte->forceDelete()) {
                     }
                 }
             }
+
+            $idsEcole = $utilisateurs->pluck('id')->all();
+
+            foreach (['model_has_roles', 'model_has_permissions'] as $pivot) {
+
+                $affectationExterne = DB::table($pivot)
+                    ->where('model_type', User::class)
+                    ->whereIn('model_id', $idsEcole)
+                    ->where(function ($query) use ($ecoleId) {
+                        $query->whereNull('team_id')
+                            ->orWhere('team_id', '!=', $ecoleId);
+                    })
+                    ->exists();
+
+                $utilisateurExterne = DB::table($pivot)
+                    ->where('team_id', $ecoleId)
+                    ->where(function ($query) use ($idsEcole) {
+                        $query->where('model_type', '!=', User::class)
+                            ->orWhereNotIn('model_id', $idsEcole);
+                    })
+                    ->exists();
+
+                if ($affectationExterne || $utilisateurExterne) {
+
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'suppression' => "Affectation externe detectee dans {$pivot}.",
+                    ]);
+                }
+            }
+
+            $roleIdsEcole = DB::table('roles')
+                ->where('team_id', $ecoleId)
+                ->pluck('id');
+
+            if (DB::table('model_has_roles')
+                ->whereIn('role_id', $roleIdsEcole)
+                ->where(function ($query) use ($ecoleId) {
+                    $query->whereNull('team_id')
+                        ->orWhere('team_id', '!=', $ecoleId);
+                })
+                ->exists()) {
+
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'suppression' => "Un role de cet etablissement est utilise dans un autre contexte.",
+                ]);
+            }
+
 
             // Sessions, notifications et réinitialisations.
 
