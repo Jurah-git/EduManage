@@ -16,6 +16,16 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+
+        \Illuminate\Support\Facades\Mail::extend(
+            'brevo',
+            function (array $config = []) {
+                return new \App\Mail\Transport\BrevoTransport(
+                    (string) config('services.brevo.key')
+                );
+            }
+        );
+
         View::composer('*', function ($view) {
             static $settingsBySchool = [];
 

@@ -138,4 +138,11 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Ecole::class);
     }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(
+            new \App\Notifications\EduManageResetPassword($token)
+        );
+    }
 }

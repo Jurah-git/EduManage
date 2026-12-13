@@ -41,4 +41,8 @@ return [
         'private_key' => env('VAPID_PRIVATE_KEY'),
     ],
 
+
+    'brevo' => [
+        'key' => env('BREVO_API_KEY'),
+    ],
 ];
