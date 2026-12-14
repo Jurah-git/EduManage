@@ -2,337 +2,7 @@
 
 @section('content')
 
-    <div class="situation-show-page">
-        <div class="container-fluid py-4">
-
-            {{-- EN-TÊTE --}}
-            <div class="situation-show-hero mb-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <div class="show-eyebrow">
-                            <i class="bi bi-wallet2"></i>
-                            GESTION FINANCIÈRE
-                        </div>
-
-                        <h2 class="fw-bold mb-2">Situation financière de l'élève</h2>
-
-                        <p class="mb-0">
-                            Détail des frais scolaires et historique des paiements.
-                        </p>
-                    </div>
-
-                    <a href="{{ route('frais.situations.index') }}" class="btn btn-light btn-back">
-                        <i class="bi bi-arrow-left me-1"></i>
-                        Retour à la liste
-                    </a>
-                </div>
-
-
-            </div>
-
-            {{-- INFORMATIONS DE L'ÉLÈVE --}}
-            <div class="student-profile-card mb-4">
-                <div class="student-profile-photo">
-                    @if ($eleve->photo)
-                        <img src="{{ $eleve->photo_url }}"
-                            alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
-                            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8';">
-                    @else
-                        <img src="https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8"
-                            alt="Avatar de {{ $eleve->nom }}">
-                    @endif
-                </div>
-
-                <div class="student-profile-info">
-                    <span class="profile-label">FICHE DE L'ÉLÈVE</span>
-
-                    <h3>{{ $eleve->nom }} {{ $eleve->prenom }}</h3>
-
-                    <div class="student-profile-details">
-                        <span>
-                            <i class="bi bi-card-text"></i>
-                            Matricule : <strong>{{ $eleve->matricule }}</strong>
-                        </span>
-
-                        <span>
-                            <i class="bi bi-mortarboard"></i>
-                            Classe : <strong>{{ $eleve->classe->nom ?? '-' }}</strong>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="profile-student-icon">
-                    <i class="bi bi-person-vcard"></i>
-                </div>
-            </div>
-
-            {{-- RÉSUMÉ FINANCIER --}}
-            <div class="row g-3 mb-4">
-
-                <div class="col-xl-4 col-md-6">
-                    <div class="show-stat-card stat-due">
-                        <div>
-                            <div class="show-stat-label">Total des frais dus</div>
-                            <div class="show-stat-value">
-                                {{ number_format($totalDu, 0, ',', ' ') }} Ar
-                            </div>
-                            <div class="show-stat-description">Montant total à régler</div>
-                        </div>
-                        <div class="show-stat-icon">
-                            <i class="bi bi-receipt"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-4 col-md-6">
-                    <div class="show-stat-card stat-paid">
-                        <div>
-                            <div class="show-stat-label">Total des paiements</div>
-                            <div class="show-stat-value">
-                                {{ number_format($totalPaye, 0, ',', ' ') }} Ar
-                            </div>
-                            <div class="show-stat-description">Montant déjà encaissé</div>
-                        </div>
-                        <div class="show-stat-icon">
-                            <i class="bi bi-cash-stack"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-4 col-md-6">
-                    <div class="show-stat-card stat-remaining">
-                        <div>
-                            <div class="show-stat-label">Reste à payer</div>
-                            <div class="show-stat-value">
-                                {{ number_format($resteTotal, 0, ',', ' ') }} Ar
-                            </div>
-                            <div class="show-stat-description">Solde restant à recouvrer</div>
-                        </div>
-                        <div class="show-stat-icon">
-                            <i class="bi bi-exclamation-circle"></i>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            {{-- DÉTAIL DES FRAIS --}}
-            <div class="show-panel">
-
-                <div class="show-panel-header">
-                    <div>
-                        <h5>
-                            <i class="bi bi-list-ul me-2"></i>
-                            Détail des frais scolaires
-                        </h5>
-                        <p class="mb-0">Consultez les frais, les échéances et les paiements associés.</p>
-                    </div>
-
-                    <span class="show-count">
-                        <i class="bi bi-receipt me-1"></i>
-                        {{ $frais->count() }} ligne(s)
-                    </span>
-                </div>
-
-                <div class="show-panel-body">
-
-                    <div class="show-table-scroll">
-                        <table class="table show-fees-table align-middle">
-
-                            <thead>
-                                <tr>
-                                    <th>Frais</th>
-                                    <th>Période</th>
-                                    <th>Échéance</th>
-                                    <th class="text-end">Montant dû</th>
-                                    <th class="text-end">Montant payé</th>
-                                    <th class="text-end">Reste</th>
-                                    <th>Situation</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @forelse ($frais as $ligne)
-                                    <tr class="fee-main-row">
-                                        <td>
-                                            <div class="fee-name">
-                                                {{ $ligne->tarifFrais->typeFrais->nom ?? $ligne->libelle }}
-                                            </div>
-
-                                            @if ($ligne->libelle && !$ligne->inscription_activite_id)
-                                                <small class="fee-description">
-                                                    {{ $ligne->libelle }}
-                                                </small>
-                                            @endif
-                                        </td>
-
-                                        <td>
-                                            <span class="period-label">
-                                                {{ $ligne->cle_periode ?? '-' }}
-                                            </span>
-                                        </td>
-
-                                        <td class="fee-date">
-                                            {{ $ligne->date_echeance ? $ligne->date_echeance->format('d/m/Y') : '-' }}
-                                        </td>
-
-                                        <td class="text-end fee-amount">
-                                            {{ number_format($ligne->montant_du, 0, ',', ' ') }} Ar
-                                        </td>
-
-                                        <td class="text-end fee-amount text-success">
-                                            {{ number_format($ligne->montant_paye, 0, ',', ' ') }} Ar
-                                        </td>
-
-                                        <td class="text-end fee-amount text-danger">
-                                            {{ number_format($ligne->reste_a_payer, 0, ',', ' ') }} Ar
-                                        </td>
-
-                                        <td>
-                                            @if ($ligne->statut_calcule === 'paye')
-                                                <span class="fee-status status-paid">
-                                                    <i class="bi bi-check-circle-fill"></i>
-                                                    Payé
-                                                </span>
-                                            @elseif ($ligne->statut_calcule === 'partiel')
-                                                <span class="fee-status status-partial">
-                                                    <i class="bi bi-clock-fill"></i>
-                                                    Partiel
-                                                </span>
-                                            @else
-                                                <span class="fee-status status-unpaid">
-                                                    <i class="bi bi-exclamation-circle-fill"></i>
-                                                    Impayé
-                                                </span>
-                                            @endif
-                                        </td>
-                                    </tr>
-
-                                    {{-- HISTORIQUE DES PAIEMENTS --}}
-                                    @if ($ligne->detailsPaiements->isNotEmpty())
-                                        <tr class="payment-history-row">
-                                            <td colspan="7">
-
-                                                <div class="payment-history-box">
-
-                                                    <div class="payment-history-title">
-                                                        <i class="bi bi-clock-history"></i>
-                                                        Historique des paiements
-                                                    </div>
-
-                                                    <div class="table-responsive">
-                                                        <table class="table table-sm payment-history-table mb-0">
-
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>N° paiement</th>
-                                                                    <th>Date</th>
-                                                                    <th>Mode</th>
-                                                                    <th>Caissier</th>
-                                                                    <th class="text-end">Montant</th>
-                                                                    <th>Statut</th>
-                                                                </tr>
-                                                            </thead>
-
-                                                            <tbody>
-                                                                @foreach ($ligne->detailsPaiements as $detail)
-                                                                    @php
-                                                                        $paiement = $detail->paiement;
-                                                                    @endphp
-
-                                                                    @if ($paiement)
-                                                                        <tr>
-                                                                            <td class="payment-number">
-                                                                                {{ $paiement->numero_paiement }}
-                                                                            </td>
-
-                                                                            <td>
-                                                                                {{ $paiement->date_paiement ? \Carbon\Carbon::parse($paiement->date_paiement)->format('d/m/Y') : '-' }}
-                                                                            </td>
-
-                                                                            <td>
-                                                                                {{ ucfirst($paiement->mode_paiement) }}
-                                                                            </td>
-
-                                                                            <td>
-                                                                                {{ $paiement->utilisateur->name ?? '-' }}
-                                                                            </td>
-
-                                                                            <td class="text-end fw-semibold">
-                                                                                {{ number_format($detail->montant_paye, 0, ',', ' ') }}
-                                                                                Ar
-                                                                            </td>
-
-                                                                            <td>
-                                                                                @if ($paiement->statut === 'valide')
-                                                                                    <span class="fee-status status-paid">
-                                                                                        Validé
-                                                                                    </span>
-                                                                                @else
-                                                                                    <span class="fee-status status-unpaid">
-                                                                                        Annulé
-                                                                                    </span>
-                                                                                @endif
-                                                                            </td>
-                                                                        </tr>
-
-                                                                        {{-- MOTIF D'ANNULATION --}}
-                                                                        @if ($paiement->statut === 'annule' && $paiement->annulation)
-                                                                            <tr class="cancellation-row">
-                                                                                <td colspan="6">
-                                                                                    <i
-                                                                                        class="bi bi-exclamation-triangle-fill me-1"></i>
-                                                                                    <strong>Motif d'annulation :</strong>
-                                                                                    {{ $paiement->annulation->motif ?? '-' }}
-                                                                                </td>
-                                                                            </tr>
-                                                                        @endif
-                                                                    @endif
-                                                                @endforeach
-                                                            </tbody>
-
-                                                        </table>
-                                                    </div>
-
-                                                </div>
-
-                                            </td>
-                                        </tr>
-                                    @endif
-
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="text-center py-5">
-                                            <div class="show-empty-state">
-                                                <i class="bi bi-inbox"></i>
-                                                <h6>Aucun frais généré</h6>
-                                                <p class="mb-0">
-                                                    Aucun frais n'a été généré pour cet élève.
-                                                </p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-
-                        </table>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- RETOUR --}}
-            <div class="d-flex justify-content-end mt-4">
-                <a href="{{ route('frais.situations.index') }}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-1"></i>
-                    Retour à la liste
-                </a>
-            </div>
-
-        </div>
-    </div>
-
-    <style>
+<style>
         /* =====================================================
            SITUATION FINANCIÈRE - THÈME PAR DÉFAUT
         ===================================================== */
@@ -960,6 +630,381 @@
                 max-height: 480px;
             }
         }
+
+        /* BOUTON EFFECTUER UN PAIEMENT */
+
+        .situation-show-page .btn-paiement {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 17px;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 9px;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff !important;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none !important;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .15);
+            transition: all .2s ease;
+        }
+
+        .situation-show-page .btn-paiement:hover {
+            background: #166534;
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .20);
+        }
+
     </style>
+
+
+    <div class="situation-show-page">
+        <div class="container-fluid py-4">
+
+            {{-- EN-TÊTE --}}
+            <div class="situation-show-hero mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="show-eyebrow">
+                            <i class="bi bi-wallet2"></i>
+                            GESTION FINANCIÈRE
+                        </div>
+
+                        <h2 class="fw-bold mb-2">Situation financière de l'élève</h2>
+
+                        <p class="mb-0">
+                            Détail des frais scolaires et historique des paiements.
+                        </p>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+
+                        @if (
+                            auth()->user()->aPermission('frais.encaisser')
+                            && $frais->isNotEmpty()
+                            && $resteTotal > 0
+                        )
+                            <a href="{{ route('frais.paiements.create', ['eleve_id' => $eleve->id]) }}"
+                                class="btn btn-paiement">
+                                <i class="bi bi-cash-coin me-1"></i>
+                                Effectuer un paiement
+                            </a>
+                        @endif
+
+                        <a href="{{ route('frais.situations.index') }}" class="btn btn-light btn-back">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Retour à la liste
+                        </a>
+
+                    </div>
+                </div>
+
+
+            </div>
+
+            {{-- INFORMATIONS DE L'ÉLÈVE --}}
+            <div class="student-profile-card mb-4">
+                <div class="student-profile-photo">
+                    @if ($eleve->photo)
+                        <img src="{{ $eleve->photo_url }}"
+                            alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
+                            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8';">
+                    @else
+                        <img src="https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8"
+                            alt="Avatar de {{ $eleve->nom }}">
+                    @endif
+                </div>
+
+                <div class="student-profile-info">
+                    <span class="profile-label">FICHE DE L'ÉLÈVE</span>
+
+                    <h3>{{ $eleve->nom }} {{ $eleve->prenom }}</h3>
+
+                    <div class="student-profile-details">
+                        <span>
+                            <i class="bi bi-card-text"></i>
+                            Matricule : <strong>{{ $eleve->matricule }}</strong>
+                        </span>
+
+                        <span>
+                            <i class="bi bi-mortarboard"></i>
+                            Classe : <strong>{{ $eleve->classe->nom ?? '-' }}</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="profile-student-icon">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+            </div>
+
+            {{-- RÉSUMÉ FINANCIER --}}
+            <div class="row g-3 mb-4">
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="show-stat-card stat-due">
+                        <div>
+                            <div class="show-stat-label">Total des frais dus</div>
+                            <div class="show-stat-value">
+                                {{ number_format($totalDu, 0, ',', ' ') }} Ar
+                            </div>
+                            <div class="show-stat-description">Montant total à régler</div>
+                        </div>
+                        <div class="show-stat-icon">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="show-stat-card stat-paid">
+                        <div>
+                            <div class="show-stat-label">Total des paiements</div>
+                            <div class="show-stat-value">
+                                {{ number_format($totalPaye, 0, ',', ' ') }} Ar
+                            </div>
+                            <div class="show-stat-description">Montant déjà encaissé</div>
+                        </div>
+                        <div class="show-stat-icon">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="show-stat-card stat-remaining">
+                        <div>
+                            <div class="show-stat-label">Reste à payer</div>
+                            <div class="show-stat-value">
+                                {{ number_format($resteTotal, 0, ',', ' ') }} Ar
+                            </div>
+                            <div class="show-stat-description">Solde restant à recouvrer</div>
+                        </div>
+                        <div class="show-stat-icon">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- DÉTAIL DES FRAIS --}}
+            <div class="show-panel">
+
+                <div class="show-panel-header">
+                    <div>
+                        <h5>
+                            <i class="bi bi-list-ul me-2"></i>
+                            Détail des frais scolaires
+                        </h5>
+                        <p class="mb-0">Consultez les frais, les échéances et les paiements associés.</p>
+                    </div>
+
+                    <span class="show-count">
+                        <i class="bi bi-receipt me-1"></i>
+                        {{ $frais->count() }} ligne(s)
+                    </span>
+                </div>
+
+                <div class="show-panel-body">
+
+                    <div class="show-table-scroll">
+                        <table class="table show-fees-table align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>Frais</th>
+                                    <th>Période</th>
+                                    <th>Échéance</th>
+                                    <th class="text-end">Montant dû</th>
+                                    <th class="text-end">Montant payé</th>
+                                    <th class="text-end">Reste</th>
+                                    <th>Situation</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @forelse ($frais as $ligne)
+                                    <tr class="fee-main-row">
+                                        <td>
+                                            <div class="fee-name">
+                                                {{ $ligne->tarifFrais->typeFrais->nom ?? $ligne->libelle }}
+                                            </div>
+
+                                            @if ($ligne->libelle && !$ligne->inscription_activite_id)
+                                                <small class="fee-description">
+                                                    {{ $ligne->libelle }}
+                                                </small>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            <span class="period-label">
+                                                {{ $ligne->cle_periode ?? '-' }}
+                                            </span>
+                                        </td>
+
+                                        <td class="fee-date">
+                                            {{ $ligne->date_echeance ? $ligne->date_echeance->format('d/m/Y') : '-' }}
+                                        </td>
+
+                                        <td class="text-end fee-amount">
+                                            {{ number_format($ligne->montant_du, 0, ',', ' ') }} Ar
+                                        </td>
+
+                                        <td class="text-end fee-amount text-success">
+                                            {{ number_format($ligne->montant_paye, 0, ',', ' ') }} Ar
+                                        </td>
+
+                                        <td class="text-end fee-amount text-danger">
+                                            {{ number_format($ligne->reste_a_payer, 0, ',', ' ') }} Ar
+                                        </td>
+
+                                        <td>
+                                            @if ($ligne->statut_calcule === 'paye')
+                                                <span class="fee-status status-paid">
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    Payé
+                                                </span>
+                                            @elseif ($ligne->statut_calcule === 'partiel')
+                                                <span class="fee-status status-partial">
+                                                    <i class="bi bi-clock-fill"></i>
+                                                    Partiel
+                                                </span>
+                                            @else
+                                                <span class="fee-status status-unpaid">
+                                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                                    Impayé
+                                                </span>
+                                            @endif
+                                        </td>
+                                    </tr>
+
+                                    {{-- HISTORIQUE DES PAIEMENTS --}}
+                                    @if ($ligne->detailsPaiements->isNotEmpty())
+                                        <tr class="payment-history-row">
+                                            <td colspan="7">
+
+                                                <div class="payment-history-box">
+
+                                                    <div class="payment-history-title">
+                                                        <i class="bi bi-clock-history"></i>
+                                                        Historique des paiements
+                                                    </div>
+
+                                                    <div class="table-responsive">
+                                                        <table class="table table-sm payment-history-table mb-0">
+
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>N° paiement</th>
+                                                                    <th>Date</th>
+                                                                    <th>Mode</th>
+                                                                    <th>Caissier</th>
+                                                                    <th class="text-end">Montant</th>
+                                                                    <th>Statut</th>
+                                                                </tr>
+                                                            </thead>
+
+                                                            <tbody>
+                                                                @foreach ($ligne->detailsPaiements as $detail)
+                                                                    @php
+                                                                        $paiement = $detail->paiement;
+                                                                    @endphp
+
+                                                                    @if ($paiement)
+                                                                        <tr>
+                                                                            <td class="payment-number">
+                                                                                {{ $paiement->numero_paiement }}
+                                                                            </td>
+
+                                                                            <td>
+                                                                                {{ $paiement->date_paiement ? \Carbon\Carbon::parse($paiement->date_paiement)->format('d/m/Y') : '-' }}
+                                                                            </td>
+
+                                                                            <td>
+                                                                                {{ ucfirst($paiement->mode_paiement) }}
+                                                                            </td>
+
+                                                                            <td>
+                                                                                {{ $paiement->utilisateur->name ?? '-' }}
+                                                                            </td>
+
+                                                                            <td class="text-end fw-semibold">
+                                                                                {{ number_format($detail->montant_paye, 0, ',', ' ') }}
+                                                                                Ar
+                                                                            </td>
+
+                                                                            <td>
+                                                                                @if ($paiement->statut === 'valide')
+                                                                                    <span class="fee-status status-paid">
+                                                                                        Validé
+                                                                                    </span>
+                                                                                @else
+                                                                                    <span class="fee-status status-unpaid">
+                                                                                        Annulé
+                                                                                    </span>
+                                                                                @endif
+                                                                            </td>
+                                                                        </tr>
+
+                                                                        {{-- MOTIF D'ANNULATION --}}
+                                                                        @if ($paiement->statut === 'annule' && $paiement->annulation)
+                                                                            <tr class="cancellation-row">
+                                                                                <td colspan="6">
+                                                                                    <i
+                                                                                        class="bi bi-exclamation-triangle-fill me-1"></i>
+                                                                                    <strong>Motif d'annulation :</strong>
+                                                                                    {{ $paiement->annulation->motif ?? '-' }}
+                                                                                </td>
+                                                                            </tr>
+                                                                        @endif
+                                                                    @endif
+                                                                @endforeach
+                                                            </tbody>
+
+                                                        </table>
+                                                    </div>
+
+                                                </div>
+
+                                            </td>
+                                        </tr>
+                                    @endif
+
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5">
+                                            <div class="show-empty-state">
+                                                <i class="bi bi-inbox"></i>
+                                                <h6>Aucun frais généré</h6>
+                                                <p class="mb-0">
+                                                    Aucun frais n'a été généré pour cet élève.
+                                                </p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+            {{-- RETOUR --}}
+            <div class="d-flex justify-content-end mt-4">
+                <a href="{{ route('frais.situations.index') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Retour à la liste
+                </a>
+            </div>
+
+        </div>
+    </div>
+
 
 @endsection

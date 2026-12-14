@@ -6,341 +6,10 @@
         $totalGeneralPaye = $totalGeneralPaye ?? 0;
         $totalGeneralReste = $totalGeneralReste ?? 0;
     @endphp
-
-    <div class="situations-page">
-        <div class="container-fluid py-4">
-
-            {{-- EN-TÊTE --}}
-            <div class="situations-hero mb-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <div class="situations-eyebrow">
-                            <i class="bi bi-wallet2"></i>
-                            GESTION FINANCIÈRE
-                        </div>
-
-                        <h2 class="fw-bold mb-2">Situations financières</h2>
-
-                        <p class="mb-0">
-                            Consultez les frais scolaires, les paiements et les soldes des élèves.
-                        </p>
-                    </div>
-
-                    <div class="situations-hero-icon">
-                        <i class="bi bi-wallet2"></i>
-                    </div>
-                </div>
-
-            </div>
-
-            {{-- MESSAGES --}}
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show shadow-sm">
-                    <i class="bi bi-check-circle-fill me-2"></i>
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show shadow-sm">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            {{-- INDICATEURS --}}
-            <div class="row g-3 mb-4">
-
-                <div class="col-xl-4 col-md-6">
-                    <div class="situation-stat-card stat-due">
-                        <div>
-                            <div class="stat-label">Total des frais dus</div>
-                            <div class="stat-value">
-                                {{ number_format($totalGeneralDu, 0, ',', ' ') }} Ar
-                            </div>
-                            <div class="stat-description">Montant total à régler</div>
-                        </div>
-                        <div class="stat-icon">
-                            <i class="bi bi-receipt"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-4 col-md-6">
-                    <div class="situation-stat-card stat-paid">
-                        <div>
-                            <div class="stat-label">Total des paiements</div>
-                            <div class="stat-value">
-                                {{ number_format($totalGeneralPaye, 0, ',', ' ') }} Ar
-                            </div>
-                            <div class="stat-description">Montant déjà encaissé</div>
-                        </div>
-                        <div class="stat-icon">
-                            <i class="bi bi-cash-stack"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-4 col-md-6">
-                    <div class="situation-stat-card stat-remaining">
-                        <div>
-                            <div class="stat-label">Reste total à payer</div>
-                            <div class="stat-value">
-                                {{ number_format($totalGeneralReste, 0, ',', ' ') }} Ar
-                            </div>
-                            <div class="stat-description">Solde restant à recouvrer</div>
-                        </div>
-                        <div class="stat-icon">
-                            <i class="bi bi-exclamation-circle"></i>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            {{-- LISTE DES ÉLÈVES --}}
-            <div class="situation-panel">
-
-                <div class="situation-panel-header">
-                    <div>
-                        <h5 class="mb-1">
-                            <i class="bi bi-people me-2"></i>
-                            Liste des situations financières
-                        </h5>
-                        <p class="mb-0">Suivi individuel des frais et des règlements</p>
-                    </div>
-
-                    <span class="situation-count">
-                        <i class="bi bi-person-check me-1"></i>
-                        {{ $eleves->total() }} élève(s)
-                    </span>
-                </div>
-
-                <div class="situation-panel-body">
-
-                    {{-- RECHERCHE ET FILTRES --}}
-                    <form method="GET" action="{{ route('frais.situations.index') }}" class="situation-filter-form mb-4">
-
-                        <div class="filter-heading">
-                            <i class="bi bi-funnel"></i>
-                            Recherche et filtres
-                        </div>
-
-                        <div class="row g-3">
-
-                            <div class="col-lg-3 col-md-6">
-                                <label class="form-label">Rechercher un élève</label>
-                                <div class="input-group">
-                                    <span class="input-group-text">
-                                        <i class="bi bi-search"></i>
-                                    </span>
-                                    <input type="text" name="recherche" class="form-control"
-                                        placeholder="Nom, prénom ou matricule..." value="{{ request('recherche') }}">
-                                </div>
-                            </div>
-
-                            <div class="col-lg-2 col-md-6">
-                                <label class="form-label">Classe</label>
-                                <select name="classe_id" class="form-select">
-                                    <option value="">Toutes les classes</option>
-                                    @foreach ($classes as $classe)
-                                        <option value="{{ $classe->id }}"
-                                            {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
-                                            {{ $classe->nom }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="col-lg-2 col-md-6">
-                                <label class="form-label">Année scolaire</label>
-                                <select name="annee" class="form-select">
-                                    <option value="">Toutes les années</option>
-                                    @foreach ($annees as $annee)
-                                        <option value="{{ $annee }}"
-                                            {{ request('annee') == $annee ? 'selected' : '' }}>
-                                            {{ $annee }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="col-lg-2 col-md-6">
-                                <label class="form-label">Situation</label>
-                                <select name="statut" class="form-select">
-                                    <option value="">Toutes</option>
-                                    <option value="impaye" {{ request('statut') == 'impaye' ? 'selected' : '' }}>
-                                        Impayé
-                                    </option>
-                                    <option value="partiel" {{ request('statut') == 'partiel' ? 'selected' : '' }}>
-                                        Partiel
-                                    </option>
-                                    <option value="paye" {{ request('statut') == 'paye' ? 'selected' : '' }}>
-                                        Payé
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div class="col-lg-3 col-md-6 d-flex align-items-end gap-2">
-                                <button type="submit" class="btn btn-primary flex-grow-1">
-                                    <i class="bi bi-search me-1"></i>
-                                    Filtrer
-                                </button>
-
-                                <a href="{{ route('frais.situations.index') }}"
-                                    class="btn btn-outline-secondary reset-filter" title="Réinitialiser les filtres">
-                                    <i class="bi bi-arrow-counterclockwise"></i>
-                                </a>
-                            </div>
-
-                        </div>
-                    </form>
-
-                    {{-- TABLEAU --}}
-                    <div class="table-responsive situation-table-scroll">
-                        <table class="table situation-table align-middle">
-
-                            <thead>
-                                <tr>
-                                    <th>Élève</th>
-                                    <th>Matricule</th>
-                                    <th>Classe</th>
-                                    <th class="text-end">Total dû</th>
-                                    <th class="text-end">Total payé</th>
-                                    <th class="text-end">Reste à payer</th>
-                                    <th>Situation</th>
-                                    <th class="text-center">Action</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @forelse ($eleves as $eleve)
-                                    @php
-                                        if ($eleve->total_du <= 0 && $eleve->total_paye <= 0) {
-                                            $statut = 'aucun';
-                                        } elseif ($eleve->reste_a_payer <= 0.009) {
-                                            $statut = 'paye';
-                                        } elseif ($eleve->total_paye > 0) {
-                                            $statut = 'partiel';
-                                        } else {
-                                            $statut = 'impaye';
-                                        }
-                                    @endphp
-
-                                    <tr>
-                                        <td>
-                                            <div class="student-name">
-                                                <div class="student-avatar">
-                                                    @if ($eleve->photo)
-                                                        <img src="{{ $eleve->photo_url }}"
-                                                            alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
-                                                            onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8';">
-                                                    @else
-                                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8"
-                                                            alt="Avatar de {{ $eleve->nom }}">
-                                                    @endif
-                                                </div>
-                                                <span>
-                                                    {{ $eleve->nom }} {{ $eleve->prenom }}
-                                                </span>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <span class="student-matricule">
-                                                {{ $eleve->matricule }}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <span class="class-label">
-                                                {{ $eleve->classe->nom ?? '-' }}
-                                            </span>
-                                        </td>
-
-                                        <td class="text-end amount-cell">
-                                            {{ number_format($eleve->total_du, 0, ',', ' ') }} Ar
-                                        </td>
-
-                                        <td class="text-end amount-cell amount-paid">
-                                            {{ number_format($eleve->total_paye, 0, ',', ' ') }} Ar
-                                        </td>
-
-                                        <td class="text-end amount-cell amount-remaining">
-                                            {{ number_format($eleve->reste_a_payer, 0, ',', ' ') }} Ar
-                                        </td>
-
-                                        <td>
-                                            @if ($statut === 'aucun')
-                                                <span class="status-badge status-none">
-                                                    <i class="bi bi-dash-circle"></i>
-                                                    Aucun frais
-                                                </span>
-                                            @elseif ($statut === 'paye')
-                                                <span class="status-badge status-paid">
-                                                    <i class="bi bi-check-circle-fill"></i>
-                                                    Payé
-                                                </span>
-                                            @elseif ($statut === 'partiel')
-                                                <span class="status-badge status-partial">
-                                                    <i class="bi bi-clock-fill"></i>
-                                                    Partiel
-                                                </span>
-                                            @else
-                                                <span class="status-badge status-unpaid">
-                                                    <i class="bi bi-exclamation-circle-fill"></i>
-                                                    Impayé
-                                                </span>
-                                            @endif
-                                        </td>
-
-                                        <td class="text-center">
-                                            <a href="{{ route('frais.situations.show', $eleve->id) }}"
-                                                class="btn btn-sm btn-outline-primary view-situation-btn"
-                                                title="Voir la situation financière">
-                                                <i class="bi bi-eye me-1"></i>
-                                                Voir
-                                            </a>
-                                        </td>
-                                    </tr>
-
-                                @empty
-                                    <tr>
-                                        <td colspan="8" class="text-center py-5">
-                                            <div class="empty-state">
-                                                <i class="bi bi-inbox"></i>
-                                                <h6>Aucun élève trouvé</h6>
-                                                <p class="mb-0">
-                                                    Aucun résultat ne correspond à votre recherche.
-                                                </p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-
-                        </table>
-                    </div>
-
-                    {{-- PAGINATION --}}
-                    @if ($eleves->hasPages())
-                        <div class="situation-pagination mt-4">
-                            {{ $eleves->withQueryString()->links() }}
-                        </div>
-                    @endif
-
-                </div>
-            </div>
-
-        </div>
-    </div>
-
     <style>
         /* =====================================================
-                   SITUATIONS FINANCIÈRES - THÈME PAR DÉFAUT
-                ===================================================== */
+                       SITUATIONS FINANCIÈRES - THÈME PAR DÉFAUT
+                    ===================================================== */
 
         .situations-page {
             --sf-bg: #f4f6fb;
@@ -751,8 +420,8 @@
         }
 
         /* =====================================================
-                   MODE SOMBRE
-                ===================================================== */
+                       MODE SOMBRE
+                    ===================================================== */
 
         html[data-app-theme="dark"] .situations-page {
             --sf-bg: #151c2b;
@@ -883,8 +552,8 @@
         }
 
         /* =====================================================
-                   THÈME ULTRA PRO
-                ===================================================== */
+                       THÈME ULTRA PRO
+                    ===================================================== */
 
         html[data-app-theme="ultra-pro"] .situations-page {
             --sf-bg: #151b2b;
@@ -907,8 +576,8 @@
         }
 
         /* =====================================================
-                   THÈME EMERALD
-                ===================================================== */
+                       THÈME EMERALD
+                    ===================================================== */
 
         html[data-app-theme="emerald"] .situations-page {
             --sf-bg: #eaf5f0;
@@ -926,8 +595,8 @@
         }
 
         /* =====================================================
-                   THÈME WARM
-                ===================================================== */
+                       THÈME WARM
+                    ===================================================== */
 
         html[data-app-theme="warm"] .situations-page {
             --sf-bg: #fbf3e9;
@@ -945,8 +614,8 @@
         }
 
         /* =====================================================
-                   RESPONSIVE
-                ===================================================== */
+                       RESPONSIVE
+                    ===================================================== */
 
         @media (max-width: 768px) {
             .situations-page .situations-hero {
@@ -1012,4 +681,333 @@
             background: var(--sf-bg);
         }
     </style>
+    <div class="situations-page">
+        <div class="container-fluid py-4">
+
+            {{-- EN-TÊTE --}}
+            <div class="situations-hero mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="situations-eyebrow">
+                            <i class="bi bi-wallet2"></i>
+                            GESTION FINANCIÈRE
+                        </div>
+
+                        <h2 class="fw-bold mb-2">Situations financières</h2>
+
+                        <p class="mb-0">
+                            Consultez les frais scolaires, les paiements et les soldes des élèves.
+                        </p>
+                    </div>
+
+                    <div class="situations-hero-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- MESSAGES --}}
+            @if (session('success'))
+                <div class="alert alert-success alert-dismissible fade show shadow-sm">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            {{-- INDICATEURS --}}
+            <div class="row g-3 mb-4">
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="situation-stat-card stat-due">
+                        <div>
+                            <div class="stat-label">Total des frais dus</div>
+                            <div class="stat-value">
+                                {{ number_format($totalGeneralDu, 0, ',', ' ') }} Ar
+                            </div>
+                            <div class="stat-description">Montant total à régler</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="situation-stat-card stat-paid">
+                        <div>
+                            <div class="stat-label">Total des paiements</div>
+                            <div class="stat-value">
+                                {{ number_format($totalGeneralPaye, 0, ',', ' ') }} Ar
+                            </div>
+                            <div class="stat-description">Montant déjà encaissé</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="situation-stat-card stat-remaining">
+                        <div>
+                            <div class="stat-label">Reste total à payer</div>
+                            <div class="stat-value">
+                                {{ number_format($totalGeneralReste, 0, ',', ' ') }} Ar
+                            </div>
+                            <div class="stat-description">Solde restant à recouvrer</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- LISTE DES ÉLÈVES --}}
+            <div class="situation-panel">
+
+                <div class="situation-panel-header">
+                    <div>
+                        <h5 class="mb-1">
+                            <i class="bi bi-people me-2"></i>
+                            Liste des situations financières
+                        </h5>
+                        <p class="mb-0">Suivi individuel des frais et des règlements</p>
+                    </div>
+
+                    <span class="situation-count">
+                        <i class="bi bi-person-check me-1"></i>
+                        {{ $eleves->total() }} élève(s)
+                    </span>
+                </div>
+
+                <div class="situation-panel-body">
+
+                    {{-- RECHERCHE ET FILTRES --}}
+                    <form method="GET" action="{{ route('frais.situations.index') }}" class="situation-filter-form mb-4">
+
+                        <div class="filter-heading">
+                            <i class="bi bi-funnel"></i>
+                            Recherche et filtres
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label">Rechercher un élève</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-search"></i>
+                                    </span>
+                                    <input type="text" name="recherche" class="form-control"
+                                        placeholder="Nom, prénom ou matricule..." value="{{ request('recherche') }}">
+                                </div>
+                            </div>
+
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label">Classe</label>
+                                <select name="classe_id" class="form-select">
+                                    <option value="">Toutes les classes</option>
+                                    @foreach ($classes as $classe)
+                                        <option value="{{ $classe->id }}"
+                                            {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
+                                            {{ $classe->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label">Année scolaire</label>
+                                <select name="annee" class="form-select">
+                                    <option value="">Toutes les années</option>
+                                    @foreach ($annees as $annee)
+                                        <option value="{{ $annee }}"
+                                            {{ request('annee') == $annee ? 'selected' : '' }}>
+                                            {{ $annee }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label">Situation</label>
+                                <select name="statut" class="form-select">
+                                    <option value="">Toutes</option>
+                                    <option value="impaye" {{ request('statut') == 'impaye' ? 'selected' : '' }}>
+                                        Impayé
+                                    </option>
+                                    <option value="partiel" {{ request('statut') == 'partiel' ? 'selected' : '' }}>
+                                        Partiel
+                                    </option>
+                                    <option value="paye" {{ request('statut') == 'paye' ? 'selected' : '' }}>
+                                        Payé
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 d-flex align-items-end gap-2">
+                                <button type="submit" class="btn btn-primary flex-grow-1">
+                                    <i class="bi bi-search me-1"></i>
+                                    Filtrer
+                                </button>
+
+                                <a href="{{ route('frais.situations.index') }}"
+                                    class="btn btn-outline-secondary reset-filter" title="Réinitialiser les filtres">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </a>
+                            </div>
+
+                        </div>
+                    </form>
+
+                    {{-- TABLEAU --}}
+                    <div class="table-responsive situation-table-scroll">
+                        <table class="table situation-table align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>Élève</th>
+                                    <th>Matricule</th>
+                                    <th>Classe</th>
+                                    <th class="text-end">Total dû</th>
+                                    <th class="text-end">Total payé</th>
+                                    <th class="text-end">Reste à payer</th>
+                                    <th>Situation</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @forelse ($eleves as $eleve)
+                                    @php
+                                        if ($eleve->total_du <= 0 && $eleve->total_paye <= 0) {
+                                            $statut = 'aucun';
+                                        } elseif ($eleve->reste_a_payer <= 0.009) {
+                                            $statut = 'paye';
+                                        } elseif ($eleve->total_paye > 0) {
+                                            $statut = 'partiel';
+                                        } else {
+                                            $statut = 'impaye';
+                                        }
+                                    @endphp
+
+                                    <tr>
+                                        <td>
+                                            <div class="student-name">
+                                                <div class="student-avatar">
+                                                    @if ($eleve->photo)
+                                                        <img src="{{ $eleve->photo_url }}"
+                                                            alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
+                                                            onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8';">
+                                                    @else
+                                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=e9edff&color=5267d8"
+                                                            alt="Avatar de {{ $eleve->nom }}">
+                                                    @endif
+                                                </div>
+                                                <span>
+                                                    {{ $eleve->nom }} {{ $eleve->prenom }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <span class="student-matricule">
+                                                {{ $eleve->matricule }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="class-label">
+                                                {{ $eleve->classe->nom ?? '-' }}
+                                            </span>
+                                        </td>
+
+                                        <td class="text-end amount-cell">
+                                            {{ number_format($eleve->total_du, 0, ',', ' ') }} Ar
+                                        </td>
+
+                                        <td class="text-end amount-cell amount-paid">
+                                            {{ number_format($eleve->total_paye, 0, ',', ' ') }} Ar
+                                        </td>
+
+                                        <td class="text-end amount-cell amount-remaining">
+                                            {{ number_format($eleve->reste_a_payer, 0, ',', ' ') }} Ar
+                                        </td>
+
+                                        <td>
+                                            @if ($statut === 'aucun')
+                                                <span class="status-badge status-none">
+                                                    <i class="bi bi-dash-circle"></i>
+                                                    Aucun frais
+                                                </span>
+                                            @elseif ($statut === 'paye')
+                                                <span class="status-badge status-paid">
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    Payé
+                                                </span>
+                                            @elseif ($statut === 'partiel')
+                                                <span class="status-badge status-partial">
+                                                    <i class="bi bi-clock-fill"></i>
+                                                    Partiel
+                                                </span>
+                                            @else
+                                                <span class="status-badge status-unpaid">
+                                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                                    Impayé
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        <td class="text-center">
+                                            <a href="{{ route('frais.situations.show', $eleve->id) }}"
+                                                class="btn btn-sm btn-outline-primary view-situation-btn"
+                                                title="Voir la situation financière">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Voir
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                @empty
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5">
+                                            <div class="empty-state">
+                                                <i class="bi bi-inbox"></i>
+                                                <h6>Aucun élève trouvé</h6>
+                                                <p class="mb-0">
+                                                    Aucun résultat ne correspond à votre recherche.
+                                                </p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    {{-- PAGINATION --}}
+                    @if ($eleves->hasPages())
+                        <div class="situation-pagination mt-4">
+                            {{ $eleves->withQueryString()->links() }}
+                        </div>
+                    @endif
+
+                </div>
+            </div>
+
+        </div>
+    </div>
 @endsection

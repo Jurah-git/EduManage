@@ -1,225 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container-fluid mt-4 student-show-page">
-
-        {{-- EN-TÊTE DE LA FICHE --}}
-        <div class="card border-0 shadow-lg student-card overflow-hidden">
-
-            <div class="student-header">
-                <div class="student-header-content">
-                    <div class="student-eyebrow">
-                        <i class="bi bi-mortarboard-fill"></i>
-                        DOSSIER SCOLAIRE
-                    </div>
-
-                    <h3 class="mb-1 fw-bold">
-                        Fiche Élève
-                    </h3>
-
-                    <p class="student-header-subtitle mb-0">
-                        Consultez les informations personnelles et scolaires de cet élève.
-                    </p>
-                </div>
-
-                <div class="student-badge">
-                    <i class="bi bi-person-vcard"></i>
-                    {{ $eleve->matricule }}
-                </div>
-            </div>
-
-            {{-- CONTENU --}}
-            <div class="card-body p-0">
-                <div class="row g-0">
-
-                    {{-- PROFIL ÉLÈVE --}}
-                    <div class="col-lg-4">
-                        <div class="photo-section">
-
-                            <div class="student-photo-wrapper">
-                                @if ($eleve->photo_url)
-                                    <img src="{{ $eleve->photo_url }}"
-                                        alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
-                                        class="student-profile-photo">
-                                @else
-                                    <img src="https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=0D8ABC&color=fff&size=300"
-                                        alt="Avatar de {{ $eleve->nom }} {{ $eleve->prenom }}"
-                                        class="student-profile-photo">
-                                @endif
-
-                                <span class="student-photo-status">
-                                    <i class="bi bi-check-lg"></i>
-                                </span>
-                            </div>
-
-                            <div class="student-profile-label">
-                                PROFIL DE L'ÉLÈVE
-                            </div>
-
-                            <h4 class="student-name">
-                                {{ $eleve->nom }}
-                                {{ $eleve->prenom }}
-                            </h4>
-
-                            <div class="student-class">
-                                <i class="bi bi-book-half"></i>
-                                {{ $eleve->classe->nom ?? '-' }}
-                            </div>
-
-                            <div class="student-profile-divider"></div>
-
-                            <div class="student-profile-detail">
-                                <span>Matricule</span>
-                                <strong>{{ $eleve->matricule }}</strong>
-                            </div>
-
-                            <div class="student-profile-detail">
-                                <span>Numéro de classe</span>
-                                <strong>N° {{ $eleve->numero_classe ?? '-' }}</strong>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    {{-- INFORMATIONS --}}
-                    <div class="col-lg-8">
-                        <div class="info-section">
-
-                            <div class="info-heading">
-                                <div>
-                                    <div class="info-heading-eyebrow">
-                                        INFORMATIONS GÉNÉRALES
-                                    </div>
-                                    <h4 class="info-section-title">
-                                        Détails de l'élève
-                                    </h4>
-                                </div>
-
-                                <div class="info-heading-icon">
-                                    <i class="bi bi-person-lines-fill"></i>
-                                </div>
-                            </div>
-
-                            <div class="row">
-
-                                {{-- MATRICULE --}}
-                                <div class="col-md-6 mb-4">
-                                    <div class="info-card">
-                                        <div class="info-icon blue">
-                                            <i class="bi bi-person-vcard"></i>
-                                        </div>
-                                        <div class="info-label">Matricule</div>
-                                        <div class="info-value">
-                                            {{ $eleve->matricule }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- SEXE --}}
-                                <div class="col-md-6 mb-4">
-                                    <div class="info-card">
-                                        <div class="info-icon purple">
-                                            <i class="bi bi-gender-ambiguous"></i>
-                                        </div>
-                                        <div class="info-label">Sexe</div>
-                                        <div class="info-value">
-                                            {{ $eleve->sexe ?? '-' }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- DATE DE NAISSANCE --}}
-                                <div class="col-md-6 mb-4">
-                                    <div class="info-card">
-                                        <div class="info-icon orange">
-                                            <i class="bi bi-calendar-heart"></i>
-                                        </div>
-                                        <div class="info-label">Date de naissance</div>
-                                        <div class="info-value">
-                                            {{ $eleve->date_naissance ? \Carbon\Carbon::parse($eleve->date_naissance)->format('d/m/Y') : '-' }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- CLASSE --}}
-                                <div class="col-md-6 mb-4">
-                                    <div class="info-card">
-                                        <div class="info-icon green">
-                                            <i class="bi bi-mortarboard"></i>
-                                        </div>
-                                        <div class="info-label">Classe</div>
-                                        <div class="info-value">
-                                            {{ $eleve->classe->nom ?? '-' }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- NUMÉRO DE CLASSE --}}
-                                <div class="col-md-6 mb-4">
-                                    <div class="info-card">
-                                        <div class="info-icon cyan">
-                                            <i class="bi bi-list-ol"></i>
-                                        </div>
-                                        <div class="info-label">Numéro de classe</div>
-                                        <div class="info-value">
-                                            N° {{ $eleve->numero_classe ?? '-' }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- DATE D'INSCRIPTION --}}
-                                <div class="col-md-6 mb-4">
-                                    <div class="info-card">
-                                        <div class="info-icon gold">
-                                            <i class="bi bi-calendar-check"></i>
-                                        </div>
-                                        <div class="info-label">Date d'inscription</div>
-                                        <div class="info-value">
-                                            {{ $eleve->created_at ? $eleve->created_at->format('d/m/Y') : '-' }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            {{-- ACTIONS --}}
-                            <div class="student-actions">
-
-                                <div class="student-actions-info">
-                                    <i class="bi bi-shield-check"></i>
-                                    <span>Dossier scolaire de l'élève</span>
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2">
-
-                                    @if (auth()->user()->aPermission('eleves.modifier'))
-                                        <a href="{{ route('eleves.edit', $eleve) }}" class="btn student-btn-edit">
-                                            <i class="bi bi-pencil-square"></i>
-                                            Modifier
-                                        </a>
-                                    @endif
-
-                                    <a href="{{ route('eleves.index') }}" class="btn student-btn-back">
-                                        <i class="bi bi-arrow-left"></i>
-                                        Retour à la liste
-                                    </a>
-
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
-    </div>
-
     <style>
         /* =====================================================
-                   FICHE ÉLÈVE - DESIGN PREMIUM
-                ===================================================== */
+                       FICHE ÉLÈVE - DESIGN PREMIUM
+                    ===================================================== */
 
         .student-show-page {
             --student-navy: #0f172a;
@@ -606,8 +391,8 @@
         }
 
         /* =====================================================
-                   RESPONSIVE
-                ===================================================== */
+                       RESPONSIVE
+                    ===================================================== */
 
         @media (max-width: 991px) {
             .photo-section {
@@ -678,8 +463,8 @@
         }
 
         /* =====================================================
-                   THÈME SOMBRE
-                ===================================================== */
+                       THÈME SOMBRE
+                    ===================================================== */
 
         html[data-app-theme="dark"] .student-show-page,
         html[data-app-theme="ultra-pro"] .student-show-page {
@@ -727,8 +512,8 @@
         }
 
         /* =====================================================
-                   THÈME ÉMERAUDE
-                ===================================================== */
+                       THÈME ÉMERAUDE
+                    ===================================================== */
 
         html[data-app-theme="emerald"] .student-header {
             background: linear-gradient(120deg, #064e3b, #065f46, #047857);
@@ -753,8 +538,8 @@
         }
 
         /* =====================================================
-                   THÈME CRÈME / PRESTIGE
-                ===================================================== */
+                       THÈME CRÈME / PRESTIGE
+                    ===================================================== */
 
         html[data-app-theme="warm"] .student-header {
             background: linear-gradient(120deg, #292018, #51402d, #78603c);
@@ -780,5 +565,251 @@
         html[data-app-theme="warm"] .info-card:hover {
             border-color: #d6bd91;
         }
+            .student-btn-inscrire {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 19px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff !important;
+            border: 0;
+            text-decoration: none;
+            box-shadow: 0 5px 12px rgba(22, 163, 74, .20);
+            transition: all .2s ease;
+        }
+
+        .student-btn-inscrire:hover {
+            background: #15803d;
+            color: #ffffff !important;
+            transform: translateY(-2px);
+        }
+
     </style>
+
+    <div class="container-fluid mt-4 student-show-page">
+
+        {{-- EN-TÊTE DE LA FICHE --}}
+        <div class="card border-0 shadow-lg student-card overflow-hidden">
+
+            <div class="student-header">
+                <div class="student-header-content">
+                    <div class="student-eyebrow">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        DOSSIER SCOLAIRE
+                    </div>
+
+                    <h3 class="mb-1 fw-bold">
+                        Fiche Élève
+                    </h3>
+
+                    <p class="student-header-subtitle mb-0">
+                        Consultez les informations personnelles et scolaires de cet élève.
+                    </p>
+                </div>
+
+                <div class="student-badge">
+                    <i class="bi bi-person-vcard"></i>
+                    {{ $eleve->matricule }}
+                </div>
+            </div>
+
+            {{-- CONTENU --}}
+            <div class="card-body p-0">
+                <div class="row g-0">
+
+                    {{-- PROFIL ÉLÈVE --}}
+                    <div class="col-lg-4">
+                        <div class="photo-section">
+
+                            <div class="student-photo-wrapper">
+                                @if ($eleve->photo_url)
+                                    <img src="{{ $eleve->photo_url }}"
+                                        alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}"
+                                        class="student-profile-photo">
+                                @else
+                                    <img src="https://ui-avatars.com/api/?name={{ urlencode($eleve->nom . ' ' . $eleve->prenom) }}&background=0D8ABC&color=fff&size=300"
+                                        alt="Avatar de {{ $eleve->nom }} {{ $eleve->prenom }}"
+                                        class="student-profile-photo">
+                                @endif
+
+                                <span class="student-photo-status">
+                                    <i class="bi bi-check-lg"></i>
+                                </span>
+                            </div>
+
+                            <div class="student-profile-label">
+                                PROFIL DE L'ÉLÈVE
+                            </div>
+
+                            <h4 class="student-name">
+                                {{ $eleve->nom }}
+                                {{ $eleve->prenom }}
+                            </h4>
+
+                            <div class="student-class">
+                                <i class="bi bi-book-half"></i>
+                                {{ $eleve->classe->nom ?? '-' }}
+                            </div>
+
+                            <div class="student-profile-divider"></div>
+
+                            <div class="student-profile-detail">
+                                <span>Matricule</span>
+                                <strong>{{ $eleve->matricule }}</strong>
+                            </div>
+
+                            <div class="student-profile-detail">
+                                <span>Numéro de classe</span>
+                                <strong>N° {{ $eleve->numero_classe ?? '-' }}</strong>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    {{-- INFORMATIONS --}}
+                    <div class="col-lg-8">
+                        <div class="info-section">
+
+                            <div class="info-heading">
+                                <div>
+                                    <div class="info-heading-eyebrow">
+                                        INFORMATIONS GÉNÉRALES
+                                    </div>
+                                    <h4 class="info-section-title">
+                                        Détails de l'élève
+                                    </h4>
+                                </div>
+
+                                <div class="info-heading-icon">
+                                    <i class="bi bi-person-lines-fill"></i>
+                                </div>
+                            </div>
+
+                            <div class="row">
+
+                                {{-- MATRICULE --}}
+                                <div class="col-md-6 mb-4">
+                                    <div class="info-card">
+                                        <div class="info-icon blue">
+                                            <i class="bi bi-person-vcard"></i>
+                                        </div>
+                                        <div class="info-label">Matricule</div>
+                                        <div class="info-value">
+                                            {{ $eleve->matricule }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- SEXE --}}
+                                <div class="col-md-6 mb-4">
+                                    <div class="info-card">
+                                        <div class="info-icon purple">
+                                            <i class="bi bi-gender-ambiguous"></i>
+                                        </div>
+                                        <div class="info-label">Sexe</div>
+                                        <div class="info-value">
+                                            {{ $eleve->sexe ?? '-' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- DATE DE NAISSANCE --}}
+                                <div class="col-md-6 mb-4">
+                                    <div class="info-card">
+                                        <div class="info-icon orange">
+                                            <i class="bi bi-calendar-heart"></i>
+                                        </div>
+                                        <div class="info-label">Date de naissance</div>
+                                        <div class="info-value">
+                                            {{ $eleve->date_naissance ? \Carbon\Carbon::parse($eleve->date_naissance)->format('d/m/Y') : '-' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- CLASSE --}}
+                                <div class="col-md-6 mb-4">
+                                    <div class="info-card">
+                                        <div class="info-icon green">
+                                            <i class="bi bi-mortarboard"></i>
+                                        </div>
+                                        <div class="info-label">Classe</div>
+                                        <div class="info-value">
+                                            {{ $eleve->classe->nom ?? '-' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- NUMÉRO DE CLASSE --}}
+                                <div class="col-md-6 mb-4">
+                                    <div class="info-card">
+                                        <div class="info-icon cyan">
+                                            <i class="bi bi-list-ol"></i>
+                                        </div>
+                                        <div class="info-label">Numéro de classe</div>
+                                        <div class="info-value">
+                                            N° {{ $eleve->numero_classe ?? '-' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- DATE D'INSCRIPTION --}}
+                                <div class="col-md-6 mb-4">
+                                    <div class="info-card">
+                                        <div class="info-icon gold">
+                                            <i class="bi bi-calendar-check"></i>
+                                        </div>
+                                        <div class="info-label">Date d'inscription</div>
+                                        <div class="info-value">
+                                            {{ $eleve->created_at ? $eleve->created_at->format('d/m/Y') : '-' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            {{-- ACTIONS --}}
+                            <div class="student-actions">
+
+                                <div class="student-actions-info">
+                                    <i class="bi bi-shield-check"></i>
+                                    <span>Dossier scolaire de l'élève</span>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    @if (auth()->user()->aPermission('inscriptions.creer'))
+    <a href="{{ route('inscriptions.create', ['eleve_id' => $eleve->id]) }}"
+        class="btn student-btn-inscrire">
+        <i class="bi bi-person-plus-fill"></i>
+        Inscrire
+    </a>
+@endif
+
+@if (auth()->user()->aPermission('eleves.modifier'))
+                                        <a href="{{ route('eleves.edit', $eleve) }}" class="btn student-btn-edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Modifier
+                                        </a>
+                                    @endif
+
+                                    <a href="{{ route('eleves.index') }}" class="btn student-btn-back">
+                                        <i class="bi bi-arrow-left"></i>
+                                        Retour à la liste
+                                    </a>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
 @endsection

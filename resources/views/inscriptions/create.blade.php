@@ -1389,7 +1389,7 @@
 
                         <div class="ins-create-card-body">
 
-                            <input type="hidden" name="eleve_id" id="eleve_id" value="{{ old('eleve_id') }}">
+                            <input type="hidden" name="eleve_id" id="eleve_id" value="{{ old('eleve_id', $eleves->firstWhere('id', request()->query('eleve_id'))?->id) }}">
 
                             <div id="eleveSelectionne" class="ins-selected-student">
 

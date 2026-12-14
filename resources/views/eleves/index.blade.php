@@ -10,457 +10,7 @@
              ->count();
      @endphp
 
-     <div class="eleves-index-page">
-
-         {{-- EN-TÊTE PRINCIPAL --}}
-         <section class="eleves-index-hero">
-             <div class="eleves-hero-decoration eleves-hero-decoration-one"></div>
-             <div class="eleves-hero-decoration eleves-hero-decoration-two"></div>
-
-             <div class="eleves-hero-content">
-                 <div class="eleves-hero-text">
-                     <div class="eleves-hero-eyebrow">
-                         <i class="bi bi-mortarboard-fill"></i>
-                         ESPACE SCOLARITÉ
-                     </div>
-
-                     <h1>Gestion des élèves</h1>
-
-                     <p>
-                         Consultez, recherchez et gérez les dossiers scolaires
-                         de tous les élèves de votre établissement.
-                     </p>
-                 </div>
-
-                 <div class="eleves-hero-actions">
-                     @if (auth()->user()->aPermission('eleves.creer'))
-                         <a href="{{ route('eleves.create') }}" class="eleves-btn-hero-primary">
-                             <i class="bi bi-plus-lg"></i>
-                             <span>Nouvel élève</span>
-                         </a>
-                     @endif
-                 </div>
-             </div>
-         </section>
-
-         {{-- MESSAGES --}}
-         @if (session('success'))
-             <div class="alert alert-success alert-dismissible fade show eleves-alert" role="alert">
-                 <i class="bi bi-check-circle-fill me-2"></i>
-                 {{ session('success') }}
-                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-             </div>
-         @endif
-
-         @if (session('error'))
-             <div class="alert alert-danger alert-dismissible fade show eleves-alert" role="alert">
-                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                 {{ session('error') }}
-                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-             </div>
-         @endif
-
-         {{-- CARTES D'INFORMATION --}}
-         <div class="eleves-overview-grid">
-
-             <div class="eleves-overview-card">
-                 <div class="eleves-overview-icon icon-blue">
-                     <i class="bi bi-people-fill"></i>
-                 </div>
-                 <div>
-                     <div class="eleves-overview-label">Élèves affichés</div>
-                     <div class="eleves-overview-value">
-                         {{ number_format($nombreElevesAffiches, 0, ',', ' ') }}
-                     </div>
-                     <div class="eleves-overview-description">Résultats de la page actuelle</div>
-                 </div>
-             </div>
-
-             <div class="eleves-overview-card">
-                 <div class="eleves-overview-icon icon-gold">
-                     <i class="bi bi-building"></i>
-                 </div>
-                 <div>
-                     <div class="eleves-overview-label">Classes disponibles</div>
-                     <div class="eleves-overview-value">
-                         {{ number_format($nombreClasses, 0, ',', ' ') }}
-                     </div>
-                     <div class="eleves-overview-description">Classes de l'établissement</div>
-                 </div>
-             </div>
-
-             <div class="eleves-overview-card">
-                 <div class="eleves-overview-icon icon-green">
-                     <i class="bi bi-funnel-fill"></i>
-                 </div>
-                 <div>
-                     <div class="eleves-overview-label">Filtres appliqués</div>
-                     <div class="eleves-overview-value">
-                         {{ $filtresActifs }}
-                     </div>
-                     <div class="eleves-overview-description">Critères de recherche actifs</div>
-                 </div>
-             </div>
-
-         </div>
-
-         {{-- FILTRES --}}
-         <section class="eleves-panel eleves-filter-panel">
-
-             <div class="eleves-panel-heading">
-                 <div class="eleves-heading-left">
-                     <div class="eleves-heading-icon">
-                         <i class="bi bi-sliders"></i>
-                     </div>
-                     <div>
-                         <h2>Recherche et filtres</h2>
-                         <p>Retrouvez rapidement un élève selon vos critères.</p>
-                     </div>
-                 </div>
-
-                 <span class="eleves-filter-label">
-                     <i class="bi bi-search me-1"></i>
-                     Filtrage
-                 </span>
-             </div>
-
-             <div class="eleves-panel-body">
-                 <form method="GET" action="{{ route('eleves.index') }}" class="eleves-filter-form">
-
-                     {{-- NOM --}}
-                     <div class="eleves-field">
-                         <label for="filter-nom">
-                             <i class="bi bi-person"></i>
-                             Nom
-                         </label>
-                         <input type="text" id="filter-nom" name="nom" class="form-control"
-                             value="{{ request('nom') }}" placeholder="Rechercher un nom">
-                     </div>
-
-                     {{-- PRÉNOM --}}
-                     <div class="eleves-field">
-                         <label for="filter-prenom">
-                             <i class="bi bi-person-badge"></i>
-                             Prénom
-                         </label>
-                         <input type="text" id="filter-prenom" name="prenom" class="form-control"
-                             value="{{ request('prenom') }}" placeholder="Rechercher un prénom">
-                     </div>
-
-                     {{-- CLASSE --}}
-                     <div class="eleves-field">
-                         <label for="filter-classe">
-                             <i class="bi bi-building"></i>
-                             Classe
-                         </label>
-                         <select id="filter-classe" name="classe_id" class="form-select">
-                             <option value="">Toutes les classes</option>
-
-                             @foreach ($classes as $classe)
-                                 <option value="{{ $classe->id }}"
-                                     {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
-                                     {{ $classe->nom }}
-                                 </option>
-                             @endforeach
-                         </select>
-                     </div>
-
-                     {{-- NUMÉRO --}}
-                     <div class="eleves-field">
-                         <label for="filter-numero">
-                             <i class="bi bi-hash"></i>
-                             N° de classe
-                         </label>
-                         <input type="number" id="filter-numero" name="numero_classe"
-                             value="{{ request('numero_classe') }}" class="form-control" placeholder="Ex : 12"
-                             min="1">
-                     </div>
-
-                     {{-- TRI --}}
-                     <div class="eleves-field">
-                         <label for="filter-sort">
-                             <i class="bi bi-sort-alpha-down"></i>
-                             Ordre de tri
-                         </label>
-                         <select id="filter-sort" name="sort" class="form-select">
-
-                             <option value="nom_asc" {{ request('sort', 'nom_asc') == 'nom_asc' ? 'selected' : '' }}>
-                                 Nom A → Z
-                             </option>
-
-                             <option value="nom_desc" {{ request('sort') == 'nom_desc' ? 'selected' : '' }}>
-                                 Nom Z → A
-                             </option>
-
-                             <option value="prenom_asc" {{ request('sort') == 'prenom_asc' ? 'selected' : '' }}>
-                                 Prénom A → Z
-                             </option>
-
-                             <option value="prenom_desc" {{ request('sort') == 'prenom_desc' ? 'selected' : '' }}>
-                                 Prénom Z → A
-                             </option>
-
-                             <option value="numero_asc" {{ request('sort') == 'numero_asc' ? 'selected' : '' }}>
-                                 Numéro croissant
-                             </option>
-
-                             <option value="numero_desc" {{ request('sort') == 'numero_desc' ? 'selected' : '' }}>
-                                 Numéro décroissant
-                             </option>
-
-                         </select>
-                     </div>
-
-                     {{-- ACTIONS --}}
-                     <div class="eleves-filter-actions">
-
-                         <button type="submit" class="eleves-btn-search">
-                             <i class="bi bi-search"></i>
-                             Rechercher
-                         </button>
-
-                         <a href="{{ route('eleves.index') }}" class="eleves-btn-reset"
-                             title="Réinitialiser les filtres">
-                             <i class="bi bi-arrow-counterclockwise"></i>
-                             <span>Réinitialiser</span>
-                         </a>
-
-                     </div>
-
-                 </form>
-             </div>
-         </section>
-
-         {{-- LISTE DES ÉLÈVES --}}
-         <section class="eleves-panel eleves-list-panel">
-
-             <div class="eleves-panel-heading eleves-list-heading">
-
-                 <div class="eleves-heading-left">
-                     <div class="eleves-heading-icon">
-                         <i class="bi bi-people-fill"></i>
-                     </div>
-
-                     <div>
-                         <h2>Répertoire des élèves</h2>
-                         <p>Liste des dossiers scolaires de l'établissement.</p>
-                     </div>
-                 </div>
-
-                 <div class="eleves-total-badge">
-                     <i class="bi bi-person-lines-fill"></i>
-                     {{ $nombreElevesAffiches }} résultat(s)
-                 </div>
-
-             </div>
-
-             {{-- TABLEAU --}}
-             <div class="eleves-table-container">
-                 <div class="table-responsive">
-
-                     <table class="table eleves-table align-middle mb-0">
-
-                         <thead>
-                             <tr>
-                                 <th class="eleves-col-photo">Photo</th>
-                                 <th>Nom</th>
-                                 <th>Prénom</th>
-                                 <th>Classe</th>
-                                 <th>Sexe</th>
-                                 <th>N°</th>
-                                 <th>Matricule</th>
-                                 <th class="text-end eleves-col-actions">Actions</th>
-                             </tr>
-                         </thead>
-
-                         <tbody>
-
-                             @forelse ($eleves as $eleve)
-                                 <tr>
-
-                                     {{-- PHOTO --}}
-                                     <td class="eleves-photo-cell">
-                                         @if ($eleve->photo_url)
-                                             <img src="{{ $eleve->photo_url }}" class="eleves-student-photo"
-                                                 alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}">
-                                         @else
-                                             <div class="eleves-photo-placeholder">
-                                                 <i class="bi bi-person-fill"></i>
-                                             </div>
-                                         @endif
-                                     </td>
-
-                                     {{-- NOM --}}
-                                     <td>
-                                         <div class="eleves-student-name">
-                                             {{ $eleve->nom }}
-                                         </div>
-                                     </td>
-
-                                     {{-- PRÉNOM --}}
-                                     <td>
-                                         <div class="eleves-student-firstname">
-                                             {{ $eleve->prenom }}
-                                         </div>
-                                     </td>
-
-                                     {{-- CLASSE --}}
-                                     <td>
-                                         <span class="eleves-class-badge">
-                                             <i class="bi bi-mortarboard me-1"></i>
-                                             {{ $eleve->classe->nom ?? 'Non assignée' }}
-                                         </span>
-                                     </td>
-
-                                     {{-- SEXE --}}
-                                     <td>
-                                         <span class="eleves-gender">
-
-                                             @if (strtolower($eleve->sexe ?? '') == 'masculin')
-                                                 <i class="bi bi-gender-male gender-male"></i>
-                                             @elseif (strtolower($eleve->sexe ?? '') == 'féminin' || strtolower($eleve->sexe ?? '') == 'feminin')
-                                                 <i class="bi bi-gender-female gender-female"></i>
-                                             @else
-                                                 <i class="bi bi-person"></i>
-                                             @endif
-
-                                             {{ $eleve->sexe ?? '-' }}
-
-                                         </span>
-                                     </td>
-
-                                     {{-- NUMÉRO --}}
-                                     <td>
-                                         @if ($eleve->numero_classe)
-                                             <span class="eleves-number-badge">
-                                                 N° {{ $eleve->numero_classe }}
-                                             </span>
-                                         @else
-                                             <span class="eleves-muted-value">—</span>
-                                         @endif
-                                     </td>
-
-                                     {{-- MATRICULE --}}
-                                     <td>
-                                         <span class="eleves-matricule">
-                                             {{ $eleve->matricule ?? '-' }}
-                                         </span>
-                                     </td>
-
-                                     {{-- ACTIONS --}}
-                                     <td class="text-end eleves-actions-cell">
-                                         <div class="eleves-action-group">
-
-                                             {{-- VOIR --}}
-                                             <a href="{{ route('eleves.show', $eleve) }}"
-                                                 class="eleves-action-btn action-view" title="Voir la fiche"
-                                                 aria-label="Voir la fiche">
-                                                 <i class="bi bi-eye"></i>
-                                             </a>
-
-                                             {{-- MODIFIER --}}
-                                             @if (auth()->user()->aPermission('eleves.modifier'))
-                                                 <a href="{{ route('eleves.edit', $eleve) }}"
-                                                     class="eleves-action-btn action-edit" title="Modifier l'élève"
-                                                     aria-label="Modifier l'élève">
-                                                     <i class="bi bi-pencil-square"></i>
-                                                 </a>
-                                             @endif
-
-                                             {{-- SUPPRIMER --}}
-                                             @if (auth()->user()->aPermission('eleves.supprimer'))
-                                                 <form action="{{ route('eleves.destroy', $eleve) }}" method="POST"
-                                                     onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet élève ? Cette action est irréversible.')">
-
-                                                     @csrf
-                                                     @method('DELETE')
-
-                                                     <button type="submit" class="eleves-action-btn action-delete"
-                                                         title="Supprimer l'élève" aria-label="Supprimer l'élève">
-                                                         <i class="bi bi-trash3"></i>
-                                                     </button>
-
-                                                 </form>
-                                             @endif
-
-                                         </div>
-                                     </td>
-
-                                 </tr>
-
-                             @empty
-
-                                 {{-- AUCUN RÉSULTAT --}}
-                                 <tr>
-                                     <td colspan="8" class="eleves-empty-cell">
-
-                                         <div class="eleves-empty-state">
-
-                                             <div class="eleves-empty-icon">
-                                                 <i class="bi bi-person-x"></i>
-                                             </div>
-
-                                             <h3>Aucun élève trouvé</h3>
-
-                                             <p>
-                                                 Aucun élève ne correspond à votre recherche.
-                                                 Modifiez vos filtres ou réinitialisez-les.
-                                             </p>
-
-                                             @if ($filtresActifs > 0)
-                                                 <a href="{{ route('eleves.index') }}" class="eleves-empty-link">
-                                                     <i class="bi bi-arrow-counterclockwise me-1"></i>
-                                                     Réinitialiser les filtres
-                                                 </a>
-                                             @endif
-
-                                         </div>
-
-                                     </td>
-                                 </tr>
-                             @endforelse
-
-                         </tbody>
-                     </table>
-
-                 </div>
-             </div>
-
-             {{-- PAGINATION --}}
-             <div class="eleves-pagination">
-
-                 <div class="eleves-pagination-info">
-                     <i class="bi bi-info-circle me-1"></i>
-
-                     Élèves affichés :
-                     <strong>{{ $nombreElevesAffiches }}</strong>
-
-                     @if ($filtresActifs > 0)
-                         <span class="eleves-pagination-filter">
-                             · {{ $filtresActifs }} filtre(s) actif(s)
-                         </span>
-                     @endif
-                 </div>
-
-                 @if (method_exists($eleves, 'links'))
-                     <div class="eleves-pagination-links">
-                         {{ $eleves->appends(request()->query())->links() }}
-                     </div>
-                 @endif
-
-             </div>
-
-         </section>
-
-         {{-- FOOTER --}}
-         <div class="eleves-page-footer">
-             <i class="bi bi-mortarboard me-1"></i>
-             EduManage · Gestion des dossiers scolaires
-         </div>
-
-     </div>
-
-     <style>
+<style>
          /* =========================================================
                    EDUMANAGE — GESTION DES ÉLÈVES
                    Design premium inspiré de la page Bibliothèque
@@ -1573,4 +1123,456 @@
              }
          }
      </style>
+
+     <div class="eleves-index-page">
+
+         {{-- EN-TÊTE PRINCIPAL --}}
+         <section class="eleves-index-hero">
+             <div class="eleves-hero-decoration eleves-hero-decoration-one"></div>
+             <div class="eleves-hero-decoration eleves-hero-decoration-two"></div>
+
+             <div class="eleves-hero-content">
+                 <div class="eleves-hero-text">
+                     <div class="eleves-hero-eyebrow">
+                         <i class="bi bi-mortarboard-fill"></i>
+                         ESPACE SCOLARITÉ
+                     </div>
+
+                     <h1>Gestion des élèves</h1>
+
+                     <p>
+                         Consultez, recherchez et gérez les dossiers scolaires
+                         de tous les élèves de votre établissement.
+                     </p>
+                 </div>
+
+                 <div class="eleves-hero-actions">
+                     @if (auth()->user()->aPermission('eleves.creer'))
+                         <a href="{{ route('eleves.create') }}" class="eleves-btn-hero-primary">
+                             <i class="bi bi-plus-lg"></i>
+                             <span>Nouvel élève</span>
+                         </a>
+                     @endif
+                 </div>
+             </div>
+         </section>
+
+         {{-- MESSAGES --}}
+         @if (session('success'))
+             <div class="alert alert-success alert-dismissible fade show eleves-alert" role="alert">
+                 <i class="bi bi-check-circle-fill me-2"></i>
+                 {{ session('success') }}
+                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+             </div>
+         @endif
+
+         @if (session('error'))
+             <div class="alert alert-danger alert-dismissible fade show eleves-alert" role="alert">
+                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                 {{ session('error') }}
+                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+             </div>
+         @endif
+
+         {{-- CARTES D'INFORMATION --}}
+         <div class="eleves-overview-grid">
+
+             <div class="eleves-overview-card">
+                 <div class="eleves-overview-icon icon-blue">
+                     <i class="bi bi-people-fill"></i>
+                 </div>
+                 <div>
+                     <div class="eleves-overview-label">Élèves affichés</div>
+                     <div class="eleves-overview-value">
+                         {{ number_format($nombreElevesAffiches, 0, ',', ' ') }}
+                     </div>
+                     <div class="eleves-overview-description">Résultats de la page actuelle</div>
+                 </div>
+             </div>
+
+             <div class="eleves-overview-card">
+                 <div class="eleves-overview-icon icon-gold">
+                     <i class="bi bi-building"></i>
+                 </div>
+                 <div>
+                     <div class="eleves-overview-label">Classes disponibles</div>
+                     <div class="eleves-overview-value">
+                         {{ number_format($nombreClasses, 0, ',', ' ') }}
+                     </div>
+                     <div class="eleves-overview-description">Classes de l'établissement</div>
+                 </div>
+             </div>
+
+             <div class="eleves-overview-card">
+                 <div class="eleves-overview-icon icon-green">
+                     <i class="bi bi-funnel-fill"></i>
+                 </div>
+                 <div>
+                     <div class="eleves-overview-label">Filtres appliqués</div>
+                     <div class="eleves-overview-value">
+                         {{ $filtresActifs }}
+                     </div>
+                     <div class="eleves-overview-description">Critères de recherche actifs</div>
+                 </div>
+             </div>
+
+         </div>
+
+         {{-- FILTRES --}}
+         <section class="eleves-panel eleves-filter-panel">
+
+             <div class="eleves-panel-heading">
+                 <div class="eleves-heading-left">
+                     <div class="eleves-heading-icon">
+                         <i class="bi bi-sliders"></i>
+                     </div>
+                     <div>
+                         <h2>Recherche et filtres</h2>
+                         <p>Retrouvez rapidement un élève selon vos critères.</p>
+                     </div>
+                 </div>
+
+                 <span class="eleves-filter-label">
+                     <i class="bi bi-search me-1"></i>
+                     Filtrage
+                 </span>
+             </div>
+
+             <div class="eleves-panel-body">
+                 <form method="GET" action="{{ route('eleves.index') }}" class="eleves-filter-form">
+
+                     {{-- NOM --}}
+                     <div class="eleves-field">
+                         <label for="filter-nom">
+                             <i class="bi bi-person"></i>
+                             Nom
+                         </label>
+                         <input type="text" id="filter-nom" name="nom" class="form-control"
+                             value="{{ request('nom') }}" placeholder="Rechercher un nom">
+                     </div>
+
+                     {{-- PRÉNOM --}}
+                     <div class="eleves-field">
+                         <label for="filter-prenom">
+                             <i class="bi bi-person-badge"></i>
+                             Prénom
+                         </label>
+                         <input type="text" id="filter-prenom" name="prenom" class="form-control"
+                             value="{{ request('prenom') }}" placeholder="Rechercher un prénom">
+                     </div>
+
+                     {{-- CLASSE --}}
+                     <div class="eleves-field">
+                         <label for="filter-classe">
+                             <i class="bi bi-building"></i>
+                             Classe
+                         </label>
+                         <select id="filter-classe" name="classe_id" class="form-select">
+                             <option value="">Toutes les classes</option>
+
+                             @foreach ($classes as $classe)
+                                 <option value="{{ $classe->id }}"
+                                     {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
+                                     {{ $classe->nom }}
+                                 </option>
+                             @endforeach
+                         </select>
+                     </div>
+
+                     {{-- NUMÉRO --}}
+                     <div class="eleves-field">
+                         <label for="filter-numero">
+                             <i class="bi bi-hash"></i>
+                             N° de classe
+                         </label>
+                         <input type="number" id="filter-numero" name="numero_classe"
+                             value="{{ request('numero_classe') }}" class="form-control" placeholder="Ex : 12"
+                             min="1">
+                     </div>
+
+                     {{-- TRI --}}
+                     <div class="eleves-field">
+                         <label for="filter-sort">
+                             <i class="bi bi-sort-alpha-down"></i>
+                             Ordre de tri
+                         </label>
+                         <select id="filter-sort" name="sort" class="form-select">
+
+                             <option value="nom_asc" {{ request('sort', 'nom_asc') == 'nom_asc' ? 'selected' : '' }}>
+                                 Nom A → Z
+                             </option>
+
+                             <option value="nom_desc" {{ request('sort') == 'nom_desc' ? 'selected' : '' }}>
+                                 Nom Z → A
+                             </option>
+
+                             <option value="prenom_asc" {{ request('sort') == 'prenom_asc' ? 'selected' : '' }}>
+                                 Prénom A → Z
+                             </option>
+
+                             <option value="prenom_desc" {{ request('sort') == 'prenom_desc' ? 'selected' : '' }}>
+                                 Prénom Z → A
+                             </option>
+
+                             <option value="numero_asc" {{ request('sort') == 'numero_asc' ? 'selected' : '' }}>
+                                 Numéro croissant
+                             </option>
+
+                             <option value="numero_desc" {{ request('sort') == 'numero_desc' ? 'selected' : '' }}>
+                                 Numéro décroissant
+                             </option>
+
+                         </select>
+                     </div>
+
+                     {{-- ACTIONS --}}
+                     <div class="eleves-filter-actions">
+
+                         <button type="submit" class="eleves-btn-search">
+                             <i class="bi bi-search"></i>
+                             Rechercher
+                         </button>
+
+                         <a href="{{ route('eleves.index') }}" class="eleves-btn-reset"
+                             title="Réinitialiser les filtres">
+                             <i class="bi bi-arrow-counterclockwise"></i>
+                             <span>Réinitialiser</span>
+                         </a>
+
+                     </div>
+
+                 </form>
+             </div>
+         </section>
+
+         {{-- LISTE DES ÉLÈVES --}}
+         <section class="eleves-panel eleves-list-panel">
+
+             <div class="eleves-panel-heading eleves-list-heading">
+
+                 <div class="eleves-heading-left">
+                     <div class="eleves-heading-icon">
+                         <i class="bi bi-people-fill"></i>
+                     </div>
+
+                     <div>
+                         <h2>Répertoire des élèves</h2>
+                         <p>Liste des dossiers scolaires de l'établissement.</p>
+                     </div>
+                 </div>
+
+                 <div class="eleves-total-badge">
+                     <i class="bi bi-person-lines-fill"></i>
+                     {{ $nombreElevesAffiches }} résultat(s)
+                 </div>
+
+             </div>
+
+             {{-- TABLEAU --}}
+             <div class="eleves-table-container">
+                 <div class="table-responsive">
+
+                     <table class="table eleves-table align-middle mb-0">
+
+                         <thead>
+                             <tr>
+                                 <th class="eleves-col-photo">Photo</th>
+                                 <th>Nom</th>
+                                 <th>Prénom</th>
+                                 <th>Classe</th>
+                                 <th>Sexe</th>
+                                 <th>N°</th>
+                                 <th>Matricule</th>
+                                 <th class="text-end eleves-col-actions">Actions</th>
+                             </tr>
+                         </thead>
+
+                         <tbody>
+
+                             @forelse ($eleves as $eleve)
+                                 <tr>
+
+                                     {{-- PHOTO --}}
+                                     <td class="eleves-photo-cell">
+                                         @if ($eleve->photo_url)
+                                             <img src="{{ $eleve->photo_url }}" class="eleves-student-photo"
+                                                 alt="Photo de {{ $eleve->nom }} {{ $eleve->prenom }}">
+                                         @else
+                                             <div class="eleves-photo-placeholder">
+                                                 <i class="bi bi-person-fill"></i>
+                                             </div>
+                                         @endif
+                                     </td>
+
+                                     {{-- NOM --}}
+                                     <td>
+                                         <div class="eleves-student-name">
+                                             {{ $eleve->nom }}
+                                         </div>
+                                     </td>
+
+                                     {{-- PRÉNOM --}}
+                                     <td>
+                                         <div class="eleves-student-firstname">
+                                             {{ $eleve->prenom }}
+                                         </div>
+                                     </td>
+
+                                     {{-- CLASSE --}}
+                                     <td>
+                                         <span class="eleves-class-badge">
+                                             <i class="bi bi-mortarboard me-1"></i>
+                                             {{ $eleve->classe->nom ?? 'Non assignée' }}
+                                         </span>
+                                     </td>
+
+                                     {{-- SEXE --}}
+                                     <td>
+                                         <span class="eleves-gender">
+
+                                             @if (strtolower($eleve->sexe ?? '') == 'masculin')
+                                                 <i class="bi bi-gender-male gender-male"></i>
+                                             @elseif (strtolower($eleve->sexe ?? '') == 'féminin' || strtolower($eleve->sexe ?? '') == 'feminin')
+                                                 <i class="bi bi-gender-female gender-female"></i>
+                                             @else
+                                                 <i class="bi bi-person"></i>
+                                             @endif
+
+                                             {{ $eleve->sexe ?? '-' }}
+
+                                         </span>
+                                     </td>
+
+                                     {{-- NUMÉRO --}}
+                                     <td>
+                                         @if ($eleve->numero_classe)
+                                             <span class="eleves-number-badge">
+                                                 N° {{ $eleve->numero_classe }}
+                                             </span>
+                                         @else
+                                             <span class="eleves-muted-value">—</span>
+                                         @endif
+                                     </td>
+
+                                     {{-- MATRICULE --}}
+                                     <td>
+                                         <span class="eleves-matricule">
+                                             {{ $eleve->matricule ?? '-' }}
+                                         </span>
+                                     </td>
+
+                                     {{-- ACTIONS --}}
+                                     <td class="text-end eleves-actions-cell">
+                                         <div class="eleves-action-group">
+
+                                             {{-- VOIR --}}
+                                             <a href="{{ route('eleves.show', $eleve) }}"
+                                                 class="eleves-action-btn action-view" title="Voir la fiche"
+                                                 aria-label="Voir la fiche">
+                                                 <i class="bi bi-eye"></i>
+                                             </a>
+
+                                             {{-- MODIFIER --}}
+                                             @if (auth()->user()->aPermission('eleves.modifier'))
+                                                 <a href="{{ route('eleves.edit', $eleve) }}"
+                                                     class="eleves-action-btn action-edit" title="Modifier l'élève"
+                                                     aria-label="Modifier l'élève">
+                                                     <i class="bi bi-pencil-square"></i>
+                                                 </a>
+                                             @endif
+
+                                             {{-- SUPPRIMER --}}
+                                             @if (auth()->user()->aPermission('eleves.supprimer'))
+                                                 <form action="{{ route('eleves.destroy', $eleve) }}" method="POST"
+                                                     onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet élève ? Cette action est irréversible.')">
+
+                                                     @csrf
+                                                     @method('DELETE')
+
+                                                     <button type="submit" class="eleves-action-btn action-delete"
+                                                         title="Supprimer l'élève" aria-label="Supprimer l'élève">
+                                                         <i class="bi bi-trash3"></i>
+                                                     </button>
+
+                                                 </form>
+                                             @endif
+
+                                         </div>
+                                     </td>
+
+                                 </tr>
+
+                             @empty
+
+                                 {{-- AUCUN RÉSULTAT --}}
+                                 <tr>
+                                     <td colspan="8" class="eleves-empty-cell">
+
+                                         <div class="eleves-empty-state">
+
+                                             <div class="eleves-empty-icon">
+                                                 <i class="bi bi-person-x"></i>
+                                             </div>
+
+                                             <h3>Aucun élève trouvé</h3>
+
+                                             <p>
+                                                 Aucun élève ne correspond à votre recherche.
+                                                 Modifiez vos filtres ou réinitialisez-les.
+                                             </p>
+
+                                             @if ($filtresActifs > 0)
+                                                 <a href="{{ route('eleves.index') }}" class="eleves-empty-link">
+                                                     <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                                     Réinitialiser les filtres
+                                                 </a>
+                                             @endif
+
+                                         </div>
+
+                                     </td>
+                                 </tr>
+                             @endforelse
+
+                         </tbody>
+                     </table>
+
+                 </div>
+             </div>
+
+             {{-- PAGINATION --}}
+             <div class="eleves-pagination">
+
+                 <div class="eleves-pagination-info">
+                     <i class="bi bi-info-circle me-1"></i>
+
+                     Élèves affichés :
+                     <strong>{{ $nombreElevesAffiches }}</strong>
+
+                     @if ($filtresActifs > 0)
+                         <span class="eleves-pagination-filter">
+                             · {{ $filtresActifs }} filtre(s) actif(s)
+                         </span>
+                     @endif
+                 </div>
+
+                 @if (method_exists($eleves, 'links'))
+                     <div class="eleves-pagination-links">
+                         {{ $eleves->appends(request()->query())->links() }}
+                     </div>
+                 @endif
+
+             </div>
+
+         </section>
+
+         {{-- FOOTER --}}
+         <div class="eleves-page-footer">
+             <i class="bi bi-mortarboard me-1"></i>
+             EduManage · Gestion des dossiers scolaires
+         </div>
+
+     </div>
+
+
  @endsection
