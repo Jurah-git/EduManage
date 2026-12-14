@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('content')
     @php
@@ -1356,6 +1356,92 @@
                 -webkit-print-color-adjust: exact;
             }
         }
+
+        /* DEBUT BANDEAU MULTI-THEMES */
+
+        .dashboard-page {
+            --welcome-bg: linear-gradient(120deg, #102e59, #174b91, #3265b5);
+            --welcome-text: #ffffff;
+            --welcome-muted: #d8e6ff;
+            --welcome-accent: #c9dcff;
+            --welcome-avatar-bg: #ffffff;
+            --welcome-avatar-text: #174b91;
+        }
+
+        html[data-app-theme="dark"] .dashboard-page {
+            --welcome-bg: linear-gradient(120deg, #0f172a, #1e293b, #334155);
+            --welcome-text: #f8fafc;
+            --welcome-muted: #cbd5e1;
+            --welcome-accent: #94a3b8;
+            --welcome-avatar-bg: #334155;
+            --welcome-avatar-text: #f8fafc;
+        }
+
+        html[data-app-theme="ultra-pro"] .dashboard-page {
+            --welcome-bg: linear-gradient(120deg, #111827, #29344d 65%, #725b32);
+            --welcome-text: #ffffff;
+            --welcome-muted: #f5e7ca;
+            --welcome-accent: #f5ce78;
+            --welcome-avatar-bg: #d6b46a;
+            --welcome-avatar-text: #111827;
+        }
+
+        html[data-app-theme="emerald"] .dashboard-page {
+            --welcome-bg: linear-gradient(120deg, #064e3b, #047857, #16865c);
+            --welcome-text: #ffffff;
+            --welcome-muted: #d1fae5;
+            --welcome-accent: #a7f3d0;
+            --welcome-avatar-bg: #d1fae5;
+            --welcome-avatar-text: #065f46;
+        }
+
+        html[data-app-theme="warm"] .dashboard-page {
+            --welcome-bg: linear-gradient(120deg, #74452f, #9a6135, #b87542);
+            --welcome-text: #ffffff;
+            --welcome-muted: #fff1df;
+            --welcome-accent: #fde6b8;
+            --welcome-avatar-bg: #fff1df;
+            --welcome-avatar-text: #74452f;
+        }
+
+        .dashboard-page .db-welcome {
+            background: var(--welcome-bg) !important;
+            color: var(--welcome-text) !important;
+            transition: background .3s ease, color .3s ease;
+        }
+
+        .dashboard-page .db-welcome h2,
+        .dashboard-page .db-welcome-name {
+            color: var(--welcome-text) !important;
+        }
+
+        .dashboard-page .db-welcome p {
+            color: var(--welcome-muted) !important;
+        }
+
+        .dashboard-page .db-welcome-label,
+        .dashboard-page .db-welcome-role {
+            color: var(--welcome-accent) !important;
+        }
+
+        .dashboard-page .db-welcome-profile {
+            background: rgba(255, 255, 255, .10) !important;
+            border: 1px solid rgba(255, 255, 255, .20) !important;
+            color: var(--welcome-text) !important;
+        }
+
+        .dashboard-page .db-welcome-avatar {
+            background: var(--welcome-avatar-bg) !important;
+            color: var(--welcome-avatar-text) !important;
+        }
+
+        .dashboard-page .db-welcome::before,
+        .dashboard-page .db-welcome::after {
+            border-color: rgba(255, 255, 255, .15);
+        }
+
+        /* FIN BANDEAU MULTI-THEMES */
+
     </style>
 
     <div class="dashboard-page">
@@ -1378,7 +1464,7 @@
                 </div>
             </header>
 
-            
+
 
             {{-- ACTIVITÉS PARASCOLAIRES --}}
             @if ($canParascolaires)
