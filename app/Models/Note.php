@@ -24,7 +24,7 @@ class Note extends Model
 
     public function eleve(): BelongsTo
     {
-        return $this->belongsTo(Eleve::class);
+        return $this->belongsTo(Eleve::class)->withTrashed();
     }
 
     public function matiere(): BelongsTo

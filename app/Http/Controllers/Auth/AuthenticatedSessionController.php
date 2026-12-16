@@ -40,6 +40,21 @@ class AuthenticatedSessionController extends Controller
 
         // Parent.
 
+        if (\App\Models\Eleve::onlyTrashed()
+            ->where('user_id', $user->id)
+            ->where('ecole_id', $user->ecole_id)
+            ->exists()) {
+
+            Auth::guard('web')->logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Votre dossier élève est archivé. Contactez votre établissement.',
+            ]);
+        }
+
         $ecole = $user->ecole;
 
         if (! $ecole || $ecole->statut !== 'active') {

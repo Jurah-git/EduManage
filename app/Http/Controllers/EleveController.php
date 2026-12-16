@@ -55,26 +55,20 @@ class EleveController extends Controller
         // PORTAIL PARENT : uniquement ses propres enfants.
         if ($this->estParent()) {
             $parent = $user->parentEleve()->first();
-
             if (! $parent || (int) $parent->ecole_id !== $ecoleId) {
                 abort(403, 'Aucun dossier parent associé à ce compte.');
             }
-
             $query = $parent->eleves()
                 ->where('eleves.ecole_id', $ecoleId)
                 ->with('classe');
-
             $this->appliquerFiltres($query, $request);
-
             $eleves = $query->get();
-
             $classes = Classe::where('ecole_id', $ecoleId)
                 ->whereIn(
                     'id',
                     $eleves->pluck('classe_id')->filter()->unique()
                 )
                 ->get();
-
             return view('eleves.index', compact('eleves', 'classes'));
         }
 
@@ -372,33 +366,31 @@ class EleveController extends Controller
         $this->verifierPermission('eleves.supprimer');
         $this->verifierEleve($eleve);
 
-        $imageStorage = app(ImageStorageService::class);
-
-        $ecoleId       = $this->ecoleId();
-        $classeId      = $eleve->classe_id;
-        $anciennePhoto = $eleve->photo;
+        $ecoleId = $this->ecoleId();
+        $classeId = $eleve->classe_id;
 
         DB::transaction(function () use ($eleve, $classeId, $ecoleId) {
 
             $eleve->delete();
 
-            $eleves = Eleve::where('ecole_id', $ecoleId)
-                ->where('classe_id', $classeId)
-                ->orderBy('numero_classe')
-                ->get();
+            if ($classeId !== null) {
+                $eleves = Eleve::where('ecole_id', $ecoleId)
+                    ->where('classe_id', $classeId)
+                    ->orderBy('numero_classe')
+                    ->get();
 
-            foreach ($eleves as $index => $e) {
-                $e->update([
-                    'numero_classe' => $index + 1,
-                ]);
+                foreach ($eleves as $index => $e) {
+                    $e->update([
+                        'numero_classe' => $index + 1,
+                    ]);
+                }
             }
         });
 
-        if ($anciennePhoto) {
-            $imageStorage->delete($anciennePhoto);
-        }
-
-        return back()->with('success', 'Élève supprimé');
+        return back()->with(
+            'success',
+            'Élève archivé avec succès. Son historique est conservé.'
+        );
     }
 
     /*

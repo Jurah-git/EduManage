@@ -159,7 +159,7 @@ class EleveFrais extends Model
 
     public function eleve(): BelongsTo
     {
-        return $this->belongsTo(Eleve::class, 'eleve_id');
+        return $this->belongsTo(Eleve::class, 'eleve_id')->withTrashed();
     }
 
     public function tarifFrais(): BelongsTo
