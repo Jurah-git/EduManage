@@ -1321,8 +1321,7 @@
                                 <div class="ab-identite-ecole">
 
                                     @if (!empty($logoEcole))
-                                        <img src="{{ $logoEcole }}" alt="Logo officiel de l'école" class="ab-logo-ecole"
-                                            crossorigin="anonymous">
+                                        <img src="{{ $logoEcole }}" alt="Logo officiel de l'école" class="ab-logo-ecole">
                                     @endif
 
                                     <div class="ab-identite-texte">

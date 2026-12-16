@@ -71,4 +71,55 @@ class ImageStorageService
             report($e);
         }
     }
+
+    /**
+     * Convertir une image stockee en Data URI.
+     */
+    public function dataUri(?string $path): ?string
+    {
+        if (empty($path)) {
+            return null;
+        }
+
+        try {
+            $isB2 = str_starts_with($path, 'b2:');
+
+            $disk = Storage::disk($isB2 ? 'b2' : 'public');
+            $file = $isB2 ? substr($path, 3) : $path;
+
+            if (!$disk->exists($file)) {
+                return null;
+            }
+
+            if ($disk->size($file) > 5 * 1024 * 1024) {
+                return null;
+            }
+
+            $data = $disk->get($file);
+
+            if (empty($data)) {
+                return null;
+            }
+
+            $info = @getimagesizefromstring($data);
+            $mime = $info['mime'] ?? null;
+
+            if (!in_array($mime, [
+                'image/png',
+                'image/jpeg',
+                'image/webp',
+                'image/gif'
+            ], true)) {
+                return null;
+            }
+
+            return 'data:' . $mime . ';base64,' .
+                base64_encode($data);
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
 }

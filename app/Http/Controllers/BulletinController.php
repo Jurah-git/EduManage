@@ -624,10 +624,16 @@ class BulletinController extends Controller
         $ecole = EcoleSetting::where('ecole_id', $ecoleId)
             ->first();
 
-        $logoEcole = null;
+        $logoEcole = app(\App\Services\ImageStorageService::class)
+            ->dataUri($ecole?->logo);
 
-        if ($ecole && ! empty($ecole->logo)) {
-            $logoEcole = $ecole->logo_url;
+        if (!$logoEcole) {
+            $defaultLogo = public_path('images/logo-edumanage.jpeg');
+
+            if (is_file($defaultLogo)) {
+                $logoEcole = 'data:image/jpeg;base64,' .
+                    base64_encode(file_get_contents($defaultLogo));
+            }
         }
 
         return view(
