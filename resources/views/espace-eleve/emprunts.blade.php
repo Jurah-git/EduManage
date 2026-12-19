@@ -138,10 +138,14 @@
                                                 <i class="bi bi-check-circle-fill"></i>
                                                 Retourné
                                             </span>
-                                        @elseif($emprunt->date_retour_prevue && \Carbon\Carbon::parse($emprunt->date_retour_prevue)->isPast())
+                                        @elseif($emprunt->estEnRetard())
                                             <span class="emprunts-status status-late">
                                                 <i class="bi bi-exclamation-circle-fill"></i>
                                                 En retard
+                                            </span>
+                                        @elseif($emprunt->date_retour_prevue && $emprunt->date_retour_prevue->isToday())
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-calendar-event me-1"></i> Retour aujourd'hui
                                             </span>
                                         @else
                                             <span class="emprunts-status status-current">

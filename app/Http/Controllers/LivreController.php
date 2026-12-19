@@ -34,7 +34,8 @@ class LivreController extends Controller
     private function verifierPermission(string $permission): void
     {
         abort_unless(
-            auth()->user()?->aPermission('bibliotheque.' . $permission),
+            auth()->user()?->aPermission('bibliotheque.' . str_replace('livres_', '', $permission))
+                || auth()->user()?->aPermission('bibliotheque.' . $permission),
             403,
             'Vous n’avez pas l’autorisation d’effectuer cette action.'
         );
@@ -114,7 +115,14 @@ class LivreController extends Controller
             ->orderBy('nom')
             ->get();
 
-        return view('livres.index', compact('livres', 'categories'));
+        $stock = Livre::where('ecole_id', $ecoleId);
+        $totalLivres = (clone $stock)->count();
+        $totalExemplaires = (clone $stock)->sum('quantite_totale');
+        $exemplairesDisponibles = (clone $stock)->sum('quantite_disponible');
+
+        return view('livres.index', compact(
+            'livres', 'categories', 'totalLivres', 'totalExemplaires', 'exemplairesDisponibles'
+        ));
     }
 
     /**
@@ -173,52 +181,16 @@ class LivreController extends Controller
             'description' => ['nullable', 'string'],
             'emplacement' => ['nullable', 'string', 'max:100'],
             'quantite_totale' => ['required', 'integer', 'min:0'],
-            'fichier_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
             'nombre_pages' => ['nullable', 'integer', 'min:1'],
-            'lecture_en_ligne' => ['nullable', 'boolean'],
         ]);
 
-        $fichier = $data['fichier_pdf'] ?? null;
-
-        unset($data['fichier_pdf']);
-
-        if ($request->boolean('lecture_en_ligne') && ! $fichier) {
-            throw ValidationException::withMessages([
-                'fichier_pdf' => 'Ajoutez un fichier PDF pour activer la lecture en ligne.',
-            ]);
-        }
-
-        $cheminPdf = null;
-
-        if ($fichier) {
-            $cheminPdf = $fichier->store(
-                'bibliotheque/pdf/' . $ecoleId,
-                'local'
-            );
-
-            if (! $cheminPdf) {
-                throw ValidationException::withMessages([
-                    'fichier_pdf' => 'Le fichier PDF n’a pas pu être enregistré.',
-                ]);
-            }
-        }
-
         $data['ecole_id'] = $ecoleId;
-        $data['fichier_pdf'] = $cheminPdf;
-        $data['lecture_en_ligne'] = $request->boolean('lecture_en_ligne');
+        $data['lecture_en_ligne'] = false;
         $data['isbn'] = $data['isbn'] ?: null;
         $data['quantite_disponible'] = $data['quantite_totale'];
         $data['actif'] = true;
 
-        try {
-            Livre::create($data);
-        } catch (\Throwable $e) {
-            if ($cheminPdf) {
-                Storage::disk('local')->delete($cheminPdf);
-            }
-
-            throw $e;
-        }
+        Livre::create($data);
 
         return redirect()
             ->route('livres.index')
@@ -320,89 +292,46 @@ class LivreController extends Controller
             'emplacement' => ['nullable', 'string', 'max:100'],
             'quantite_totale' => ['required', 'integer', 'min:0'],
             'actif' => ['nullable', 'boolean'],
-            'fichier_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
             'nombre_pages' => ['nullable', 'integer', 'min:1'],
-            'lecture_en_ligne' => ['nullable', 'boolean'],
         ]);
 
-        $fichier = $data['fichier_pdf'] ?? null;
-
-        unset($data['fichier_pdf']);
-
-        $lectureEnLigne = $request->boolean('lecture_en_ligne');
-
-        if ($lectureEnLigne && ! $fichier && ! $livre->fichier_pdf) {
-            throw ValidationException::withMessages([
-                'fichier_pdf' => 'Ajoutez un fichier PDF pour activer la lecture en ligne.',
-            ]);
-        }
-
-        $ancienPdf = $livre->fichier_pdf;
-        $nouveauPdf = null;
-
-        if ($fichier) {
-            $nouveauPdf = $fichier->store(
-                'bibliotheque/pdf/' . $ecoleId,
-                'local'
-            );
-
-            if (! $nouveauPdf) {
-                throw ValidationException::withMessages([
-                    'fichier_pdf' => 'Le nouveau fichier PDF n’a pas pu être enregistré.',
-                ]);
-            }
-        }
-
-        $data['fichier_pdf'] = $nouveauPdf ?: $ancienPdf;
-        $data['lecture_en_ligne'] = $lectureEnLigne;
+        // Les PDF préexistants ne sont ni modifiés ni supprimés.
+        $data['lecture_en_ligne'] = false;
         $data['isbn'] = $data['isbn'] ?: null;
 
-        try {
-            DB::transaction(function () use (
-                $livre,
-                &$data,
-                $ecoleId
-            ) {
-                $livreVerrouille = Livre::where('ecole_id', $ecoleId)
-                    ->whereKey($livre->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
+        DB::transaction(function () use (
+            $livre,
+            &$data,
+            $ecoleId
+        ) {
+            $livreVerrouille = Livre::where('ecole_id', $ecoleId)
+                ->whereKey($livre->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-                $empruntsEnCours = $livreVerrouille->emprunts()
-                    ->where('ecole_id', $ecoleId)
-                    ->where('statut', 'en_cours')
-                    ->count();
+            $empruntsEnCours = $livreVerrouille->emprunts()
+                ->where('ecole_id', $ecoleId)
+                ->where('statut', 'en_cours')
+                ->count();
 
-                if ($data['quantite_totale'] < $empruntsEnCours) {
-                    throw ValidationException::withMessages([
-                        'quantite_totale' =>
-                            'La quantité totale ne peut pas être inférieure au nombre de livres actuellement empruntés (' .
-                            $empruntsEnCours . ').',
-                    ]);
-                }
-
-                $data['quantite_disponible'] =
-                    $data['quantite_totale'] - $empruntsEnCours;
-
-                $data['actif'] = $data['actif'] ?? false;
-
-                // Ne jamais permettre de changer l'établissement.
-                unset($data['ecole_id']);
-
-                $livreVerrouille->update($data);
-            });
-        } catch (\Throwable $e) {
-            if ($nouveauPdf) {
-                Storage::disk('local')->delete($nouveauPdf);
+            if ($data['quantite_totale'] < $empruntsEnCours) {
+                throw ValidationException::withMessages([
+                    'quantite_totale' =>
+                        'La quantité totale ne peut pas être inférieure au nombre de livres actuellement empruntés (' .
+                        $empruntsEnCours . ').',
+                ]);
             }
 
-            throw $e;
-        }
+            $data['quantite_disponible'] =
+                $data['quantite_totale'] - $empruntsEnCours;
 
-        // Supprimer l'ancien PDF uniquement après la réussite de la mise à jour.
-        if ($nouveauPdf && $ancienPdf && $ancienPdf !== $nouveauPdf) {
-            Storage::disk('local')->delete($ancienPdf);
-        }
+            $data['actif'] = $data['actif'] ?? false;
+
+            // Ne jamais permettre de changer l'établissement.
+            unset($data['ecole_id']);
+
+            $livreVerrouille->update($data);
+        });
 
         return redirect()
             ->route('livres.index')

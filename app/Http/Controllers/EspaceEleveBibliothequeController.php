@@ -3,7 +3,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Livre;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class EspaceEleveBibliothequeController extends Controller
 {
@@ -105,65 +104,12 @@ class EspaceEleveBibliothequeController extends Controller
 
     public function lecteur(Request $request, Livre $livre)
     {
-        $eleve = $this->eleveConnecte($request);
-
-        $this->verifierLivre($livre, $eleve);
-
-        abort_unless(
-            $livre->actif &&
-            $livre->lecture_en_ligne &&
-            filled($livre->fichier_pdf),
-            404
-        );
-
-        $disk = Storage::disk('local');
-
-        abort_unless(
-            $disk->exists($livre->fichier_pdf),
-            404,
-            'Le document PDF est momentanément indisponible.'
-        );
-
-        return view('espace-eleve.lecteur', compact('livre'));
+        abort(404);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | AFFICHER LE PDF
-    |--------------------------------------------------------------------------
-    */
 
     public function lire(Request $request, Livre $livre)
     {
-        $eleve = $this->eleveConnecte($request);
-
-        $this->verifierLivre($livre, $eleve);
-
-        abort_unless(
-            $livre->actif &&
-            $livre->lecture_en_ligne &&
-            filled($livre->fichier_pdf),
-            404
-        );
-
-        $disk = Storage::disk('local');
-
-        abort_unless(
-            $disk->exists($livre->fichier_pdf),
-            404,
-            'Le document PDF est momentanément indisponible.'
-        );
-
-        $chemin = $disk->path($livre->fichier_pdf);
-
-        abort_unless(is_file($chemin), 404);
-
-        return response()->file($chemin, [
-            'Content-Type'           => 'application/pdf',
-            'Content-Disposition'    => 'inline; filename="document.pdf"',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control'          => 'private, no-store, no-cache, must-revalidate',
-        ]);
+        abort(404);
     }
 
     /*

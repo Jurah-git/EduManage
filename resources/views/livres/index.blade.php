@@ -15,7 +15,7 @@
                         ESPACE BIBLIOTHÈQUE
                     </div>
 
-                    <h1>Gestion des livres</h1>
+                    <h1>Bibliothèque</h1>
                     <p>
                         Gérez le catalogue, les ouvrages et les exemplaires
                         de votre bibliothèque scolaire.
@@ -23,15 +23,19 @@
                 </div>
 
                 <div class="livres-hero-actions">
+                    @if (auth()->user()->hasRole('Administrateur'))
                     <a href="{{ route('categories-livres.index') }}" class="livres-btn-hero-secondary">
                         <i class="bi bi-tags"></i>
                         <span>Catégories</span>
                     </a>
+                    @endif
 
+                    @if (auth()->user()->aPermission('bibliotheque.creer') || auth()->user()->aPermission('bibliotheque.livres_creer'))
                     <a href="{{ route('livres.create') }}" class="livres-btn-hero-primary">
                         <i class="bi bi-plus-lg"></i>
                         <span>Ajouter un livre</span>
                     </a>
+                    @endif
                 </div>
             </div>
         </section>
@@ -60,7 +64,7 @@
                     <i class="bi bi-collection"></i>
                 </div>
                 <div>
-                    <div class="livres-overview-label">Catalogue</div>
+                    <div class="livres-overview-label">{{ $totalLivres }} ouvrages</div>
                     <div class="livres-overview-description">Ensemble des ouvrages enregistrés</div>
                 </div>
             </div>
@@ -70,8 +74,8 @@
                     <i class="bi bi-funnel"></i>
                 </div>
                 <div>
-                    <div class="livres-overview-label">Recherche avancée</div>
-                    <div class="livres-overview-description">Retrouvez rapidement un ouvrage</div>
+                    <div class="livres-overview-label">{{ $totalExemplaires }} exemplaires</div>
+                    <div class="livres-overview-description">Stock total</div>
                 </div>
             </div>
 
@@ -80,7 +84,7 @@
                     <i class="bi bi-journal-check"></i>
                 </div>
                 <div>
-                    <div class="livres-overview-label">Disponibilité</div>
+                    <div class="livres-overview-label">{{ $exemplairesDisponibles }} disponibles</div>
                     <div class="livres-overview-description">Consultez les exemplaires disponibles</div>
                 </div>
             </div>
@@ -342,12 +346,15 @@
                                                 <i class="bi bi-eye"></i>
                                             </a>
 
+                                            @if (auth()->user()->aPermission('bibliotheque.modifier') || auth()->user()->aPermission('bibliotheque.livres_modifier'))
                                             <a href="{{ route('livres.edit', $livre) }}"
                                                 class="livres-action-btn action-edit" title="Modifier le livre"
                                                 aria-label="Modifier le livre">
                                                 <i class="bi bi-pencil-square"></i>
                                             </a>
+                                            @endif
 
+                                            @if (auth()->user()->aPermission('bibliotheque.supprimer') || auth()->user()->aPermission('bibliotheque.livres_supprimer'))
                                             <form method="POST" action="{{ route('livres.destroy', $livre) }}"
                                                 onsubmit="return confirm('Confirmer la suppression de ce livre ?')">
                                                 @csrf
@@ -358,6 +365,7 @@
                                                     <i class="bi bi-trash3"></i>
                                                 </button>
                                             </form>
+                                            @endif
 
                                         </div>
                                     </td>

@@ -16,7 +16,7 @@
                     </div>
 
                     <h1>Modifier un livre</h1>
-                    <p>Actualisez les informations bibliographiques, le stock et la version numérique.</p>
+                    <p>Actualisez les informations bibliographiques, le stock et la disponibilité.</p>
 
                     <div class="livres-edit-current-book">
                         <i class="bi bi-journal-bookmark"></i>
@@ -51,7 +51,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('livres.update', $livre) }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('livres.update', $livre) }}">
 
             @csrf
             @method('PUT')
@@ -267,97 +267,25 @@
                 </div>
             </section>
 
-            {{-- VERSION NUMÉRIQUE --}}
             <section class="livres-edit-panel">
-
                 <div class="livres-edit-panel-header">
                     <div class="livres-edit-heading-left">
-                        <div class="livres-edit-section-icon pdf-icon">
-                            <i class="bi bi-file-earmark-pdf"></i>
-                        </div>
-                        <div>
-                            <h2>Version numérique</h2>
-                            <p>Gérez le document PDF et les paramètres de lecture en ligne.</p>
-                        </div>
+                        <div class="livres-edit-section-icon"><i class="bi bi-book"></i></div>
+                        <div><h2>Disponibilité du livre</h2><p>Informations et visibilité dans le catalogue.</p></div>
                     </div>
-                    <span class="livres-edit-section-number">04</span>
                 </div>
-
                 <div class="livres-edit-panel-body">
-
-                    {{-- FICHIER EXISTANT --}}
-                    @if ($livre->fichier_pdf)
-                        <div class="livres-edit-pdf-current">
-                            <div class="livres-edit-pdf-icon">
-                                <i class="bi bi-file-earmark-pdf-fill"></i>
-                            </div>
-                            <div class="livres-edit-pdf-info">
-                                <strong>Un fichier PDF est enregistré</strong>
-                                <span>{{ basename($livre->fichier_pdf) }}</span>
-                                <small>Laissez le champ vide pour conserver le fichier actuel.</small>
-                            </div>
-                            <div class="livres-edit-pdf-check">
-                                <i class="bi bi-check-circle-fill"></i>
-                            </div>
-                        </div>
-                    @else
-                        <div class="livres-edit-pdf-missing">
-                            <i class="bi bi-exclamation-circle-fill"></i>
-                            <div>
-                                <strong>Aucun fichier PDF associé</strong>
-                                <p>Vous pouvez ajouter un document numérique à cet ouvrage.</p>
-                            </div>
-                        </div>
-                    @endif
-
-                    <div class="livres-edit-form-grid mt-4">
-
-                        <div class="livres-edit-field span-6">
-                            <label for="fichier_pdf">Remplacer ou ajouter le PDF</label>
-                            <div class="livres-edit-file-zone">
-                                <div class="livres-edit-file-icon">
-                                    <i class="bi bi-cloud-arrow-up"></i>
-                                </div>
-                                <div class="livres-edit-file-content">
-                                    <input type="file" id="fichier_pdf" name="fichier_pdf" class="form-control"
-                                        accept=".pdf,application/pdf">
-                                    <small>Format PDF uniquement, maximum 50 Mo.</small>
-                                </div>
-                            </div>
-                        </div>
-
+                    <div class="livres-edit-form-grid">
                         <div class="livres-edit-field span-6">
                             <label for="nombre_pages">Nombre de pages</label>
                             <div class="livres-edit-input-wrap">
                                 <i class="bi bi-file-text input-icon"></i>
                                 <input type="number" id="nombre_pages" name="nombre_pages" class="form-control"
-                                    value="{{ old('nombre_pages', $livre->nombre_pages) }}" min="1"
-                                    placeholder="Ex. 120">
+                                    value="{{ old('nombre_pages', $livre->nombre_pages) }}" min="1">
                             </div>
                         </div>
-
                     </div>
-
-                    <div class="livres-edit-divider"></div>
-
-                    {{-- PARAMÈTRES DE LECTURE --}}
-                    <div class="livres-edit-switch-list">
-
-                        <div class="livres-edit-switch-card">
-                            <div class="livres-edit-switch-icon">
-                                <i class="bi bi-tablet"></i>
-                            </div>
-                            <div class="livres-edit-switch-content">
-                                <strong>Lecture en ligne</strong>
-                                <p>Autoriser les élèves à consulter ce livre en ligne.</p>
-                            </div>
-                            <div class="form-check form-switch livres-edit-switch">
-                                <input type="hidden" name="lecture_en_ligne" value="0">
-                                <input class="form-check-input" type="checkbox" role="switch" name="lecture_en_ligne"
-                                    value="1" id="lecture_en_ligne" @checked(old('lecture_en_ligne', $livre->lecture_en_ligne))>
-                            </div>
-                        </div>
-
+                    <div class="livres-edit-switch-list mt-4">
                         <div class="livres-edit-switch-card">
                             <div class="livres-edit-switch-icon active-icon">
                                 <i class="bi bi-eye"></i>

@@ -17,7 +17,7 @@
                     </div>
 
                     <h1>Ajouter un livre</h1>
-                    <p>Enrichissez le catalogue avec un nouvel ouvrage physique ou numérique.</p>
+                    <p>Enrichissez le catalogue avec un nouvel ouvrage de la bibliothèque scolaire.</p>
                 </div>
             </div>
 
@@ -45,7 +45,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('livres.store') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('livres.store') }}">
             @csrf
 
             {{-- INTRODUCTION --}}
@@ -259,64 +259,17 @@
                 </div>
             </section>
 
-            {{-- VERSION NUMÉRIQUE --}}
+            {{-- INFORMATIONS COMPLÉMENTAIRES --}}
             <section class="livre-form-card">
                 <div class="livre-section-heading">
-                    <div class="livre-section-icon red">
-                        <i class="bi bi-file-earmark-pdf"></i>
-                    </div>
-                    <div>
-                        <h5>Version numérique</h5>
-                        <p>Ajoutez un document PDF pour la consultation en ligne</p>
-                    </div>
-                    <span class="livre-section-number">04</span>
+                    <div class="livre-section-icon"><i class="bi bi-book"></i></div>
+                    <div><h5>Nombre de pages</h5><p>Information facultative sur le livre physique.</p></div>
                 </div>
-
-                <div class="livre-pdf-panel">
-                    <div class="livre-pdf-heading">
-                        <div class="livre-pdf-icon">
-                            <i class="bi bi-file-earmark-pdf-fill"></i>
-                        </div>
-                        <div>
-                            <strong>Document PDF</strong>
-                            <p>Format PDF uniquement, maximum 50 Mo.</p>
-                        </div>
-                    </div>
-
-                    <div class="livre-form-grid">
-                        <div class="livre-field">
-                            <label for="fichier_pdf">Fichier du livre</label>
-                            <div class="livre-file-wrap">
-                                <input type="file" id="fichier_pdf" name="fichier_pdf" accept=".pdf,application/pdf">
-                            </div>
-                            <small class="livre-help">Sélectionnez le fichier PDF depuis votre ordinateur.</small>
-                        </div>
-
-                        <div class="livre-field">
-                            <label for="nombre_pages">Nombre de pages</label>
-                            <div class="livre-input-wrap">
-                                <i class="bi bi-file-text"></i>
-                                <input type="number" id="nombre_pages" name="nombre_pages"
-                                    value="{{ old('nombre_pages') }}" min="1" placeholder="Ex. 120">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="livre-reading-option">
-                        <div class="livre-reading-icon">
-                            <i class="bi bi-book-half"></i>
-                        </div>
-
-                        <div class="livre-reading-text">
-                            <strong>Autoriser la lecture en ligne</strong>
-                            <p>Permettre aux élèves de consulter le PDF depuis leur espace.</p>
-                        </div>
-
-                        <div class="form-check form-switch">
-                            <input type="hidden" name="lecture_en_ligne" value="0">
-                            <input class="form-check-input" type="checkbox" role="switch" name="lecture_en_ligne"
-                                value="1" id="lecture_en_ligne" @checked(old('lecture_en_ligne', false))>
-                        </div>
+                <div class="livre-field">
+                    <label for="nombre_pages">Nombre de pages</label>
+                    <div class="livre-input-wrap">
+                        <i class="bi bi-file-text"></i>
+                        <input type="number" id="nombre_pages" name="nombre_pages" value="{{ old('nombre_pages') }}" min="1">
                     </div>
                 </div>
             </section>

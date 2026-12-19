@@ -215,23 +215,17 @@
                                 <strong>{{ $livre->quantite_disponible }}</strong>
                             </div>
 
-                            @if ($livre->fichier_pdf && $livre->lecture_en_ligne)
-                                <div class="bibliotheque-book-action">
-                                    <a href="{{ route('eleve.bibliotheque.lecture', $livre) }}"
-                                        class="btn bibliotheque-read-btn" target="_blank" rel="noopener">
-                                        <i class="bi bi-book-half me-2"></i>
-                                        Lire le livre
-                                        <i class="bi bi-arrow-up-right ms-auto"></i>
-                                    </a>
-
-                                    @if ($livre->nombre_pages)
-                                        <small>
-                                            <i class="bi bi-file-earmark-text me-1"></i>
-                                            {{ $livre->nombre_pages }} pages
-                                        </small>
-                                    @endif
-                                </div>
-                            @endif
+                            <div class="mt-3">
+                                @if ($livre->quantite_disponible > 0)
+                                    <span class="badge bg-success">Disponible sur place</span>
+                                    <p class="small mt-2 mb-0">Présentez-vous à la bibliothèque pour emprunter cet ouvrage.</p>
+                                @else
+                                    <span class="badge bg-secondary">Indisponible actuellement</span>
+                                @endif
+                                @if ($livre->emplacement)
+                                    <p class="small mt-2 mb-0"><i class="bi bi-geo-alt"></i> {{ $livre->emplacement }}</p>
+                                @endif
+                            </div>
 
                         </div>
                     </div>

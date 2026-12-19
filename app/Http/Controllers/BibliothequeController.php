@@ -51,62 +51,37 @@ class BibliothequeController extends Controller
      */
     public function index()
     {
+        $this->ecoleId();
         $this->verifierPermission('voir');
 
-        $ecoleId = $this->ecoleId();
-
-        $totalLivres = Livre::where('ecole_id', $ecoleId)
-            ->count();
-
-        $totalExemplaires = Livre::where('ecole_id', $ecoleId)
-            ->sum('quantite_totale');
-
-        $exemplairesDisponibles = Livre::where('ecole_id', $ecoleId)
-            ->sum('quantite_disponible');
-
-        $empruntsEnCours = Emprunt::where('ecole_id', $ecoleId)
-            ->where('statut', 'en_cours')
-            ->count();
-
-        $empruntsEnRetard = Emprunt::where('ecole_id', $ecoleId)
-            ->where('statut', 'en_cours')
-            ->whereDate('date_retour_prevue', '<', today())
-            ->count();
-
-        $derniersEmprunts = Emprunt::where('ecole_id', $ecoleId)
-            ->with([
-                'livre' => function ($query) use ($ecoleId) {
-                    $query->where('ecole_id', $ecoleId);
-                },
-                'eleve' => function ($query) use ($ecoleId) {
-                    $query->where('ecole_id', $ecoleId);
-                },
-            ])
-            ->latest()
-            ->take(8)
-            ->get();
-
-        return view('biblio.index', compact(
-            'totalLivres',
-            'totalExemplaires',
-            'exemplairesDisponibles',
-            'empruntsEnCours',
-            'empruntsEnRetard',
-            'derniersEmprunts'
-        ));
+        return redirect()->route('livres.index');
     }
 
     /**
      * Liste des emprunts et données disponibles.
      */
-    public function emprunt()
+    public function emprunt(Request $request)
     {
         $this->verifierPermission('voir');
 
         $ecoleId = $this->ecoleId();
 
-        $emprunts = Emprunt::where('ecole_id', $ecoleId)
-            ->with([
+        $base = Emprunt::where('ecole_id', $ecoleId);
+        $enCours = (clone $base)->where('statut', 'en_cours')->count();
+        $aRendre = (clone $base)->where('statut', 'en_cours')->whereDate('date_retour_prevue', today())->count();
+        $enRetard = (clone $base)->where('statut', 'en_cours')->whereDate('date_retour_prevue', '<', today())->count();
+
+        $filtre = $request->query('statut');
+        $query = clone $base;
+        if ($filtre === 'retard') {
+            $query->where('statut', 'en_cours')->whereDate('date_retour_prevue', '<', today());
+        } elseif ($filtre === 'aujourdhui') {
+            $query->where('statut', 'en_cours')->whereDate('date_retour_prevue', today());
+        } elseif (in_array($filtre, ['en_cours', 'retourne'], true)) {
+            $query->where('statut', $filtre);
+        }
+
+        $emprunts = $query->with([
                 'livre' => function ($query) use ($ecoleId) {
                     $query->where('ecole_id', $ecoleId);
                 },
@@ -115,7 +90,7 @@ class BibliothequeController extends Controller
                 },
             ])
             ->latest()
-            ->paginate(15);
+            ->paginate(15)->withQueryString();
 
         $livres = Livre::where('ecole_id', $ecoleId)
             ->where('actif', true)
@@ -131,7 +106,7 @@ class BibliothequeController extends Controller
         return view('biblio.emprunt', compact(
             'emprunts',
             'livres',
-            'eleves'
+            'eleves', 'enCours', 'aRendre', 'enRetard'
         ));
     }
 

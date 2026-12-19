@@ -25,10 +25,12 @@
                         Retour au catalogue
                     </a>
 
+                    @if (auth()->user()->aPermission('bibliotheque.modifier') || auth()->user()->aPermission('bibliotheque.livres_modifier'))
                     <a href="{{ route('livres.edit', $livre) }}" class="livres-show-btn-edit">
                         <i class="bi bi-pencil-square"></i>
                         Modifier le livre
                     </a>
+                    @endif
                 </div>
             </div>
         </section>

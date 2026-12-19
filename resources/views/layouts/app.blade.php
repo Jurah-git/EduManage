@@ -2934,6 +2934,69 @@ body {
 }
 
 </style>
+
+<style id="edumanage-notification-mobile">
+
+@media (max-width: 1024px) {
+
+    html body .notification-panel {
+        position: fixed !important;
+        top: 25vh !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: auto !important;
+
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 480px !important;
+
+        margin-left: auto !important;
+        margin-right: auto !important;
+
+        transform: none !important;
+
+        max-height: 65vh !important;
+        max-height: 65dvh !important;
+
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+
+        border-radius: 16px !important;
+        z-index: 1050 !important;
+
+        box-shadow: 0 15px 45px rgba(0, 0, 0, .25);
+    }
+
+    .notification-panel .notification-header {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 14px !important;
+    }
+
+    .notification-panel .notification-list {
+        max-height: 45vh !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .notification-panel .notification-content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-panel .notification-item {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .notification-panel .notification-footer {
+        padding: 12px !important;
+    }
+}
+
+</style>
+
 </head>
 
 <body>
@@ -3377,21 +3440,31 @@ body {
                     </div>
                 @endif
 
-                @if (auth()->check() && auth()->user()->aPermission('bibliotheque.voir'))
+                @if (auth()->check() && (auth()->user()->aPermission('bibliotheque.voir') || auth()->user()->aPermission('bibliotheque.livres_voir')))
                     <a href="#" class="sidebar-link menu-toggle" data-target="livre">
                         <i class="bi bi-journal-bookmark"></i>
-                        <span>Livres et bibliothèque</span>
+                        <span>Bibliothèque</span>
                         <i class="bi bi-chevron-right menu-arrow"></i>
                     </a>
 
                     <div id="livre" class="submenu">
-                        @if (auth()->user()->aPermission('bibliotheque.creer'))
-                            <a href="{{ route('livres.create') }}">Ajouter un livre</a>
+
+                        @if (auth()->user()->aPermission('bibliotheque.voir') || auth()->user()->aPermission('bibliotheque.livres_voir'))
+                            <a href="{{ route('livres.index') }}"
+                                class="{{ request()->routeIs('livres.*', 'categories-livres.*', 'biblio.index') ? 'active' : '' }}">
+                                <i class="bi bi-book"></i>
+                                Catalogue des livres
+                            </a>
                         @endif
 
-                        <a href="{{ route('livres.index') }}">Liste des livres</a>
-                        <a href="{{ route('biblio.index') }}">Bibliothèque</a>
-                        <a href="{{ route('biblio.emprunt') }}">Emprunts</a>
+                        @if (auth()->user()->aPermission('bibliotheque.voir'))
+                            <a href="{{ route('biblio.emprunt') }}"
+                                class="{{ request()->routeIs('biblio.emprunt*') ? 'active' : '' }}">
+                                <i class="bi bi-arrow-left-right"></i>
+                                Emprunts
+                            </a>
+                        @endif
+
                     </div>
                 @endif
 

@@ -26,7 +26,7 @@
                 <div class="emprunts-hero-bottom">
                     <a href="{{ route('biblio.index') }}" class="emprunts-back">
                         <i class="bi bi-arrow-left me-2"></i>
-                        Tableau de bord bibliothèque
+                        Retour à la bibliothèque
                     </a>
                 </div>
             </div>
@@ -55,6 +55,15 @@
             </div>
         @endif
 
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a class="btn btn-outline-secondary" href="{{ route('biblio.emprunt') }}">Tous</a>
+            <a class="btn btn-outline-primary" href="{{ route('biblio.emprunt', ['statut' => 'en_cours']) }}">En cours : {{ $enCours }}</a>
+            <a class="btn btn-outline-warning" href="{{ route('biblio.emprunt', ['statut' => 'aujourdhui']) }}">Retour aujourd'hui : {{ $aRendre }}</a>
+            <a class="btn btn-outline-danger" href="{{ route('biblio.emprunt', ['statut' => 'retard']) }}">En retard : {{ $enRetard }}</a>
+            <a class="btn btn-outline-success" href="{{ route('biblio.emprunt', ['statut' => 'retourne']) }}">Retournés</a>
+        </div>
+
+        @if (auth()->user()->aPermission('bibliotheque.valider'))
         {{-- NOUVEL EMPRUNT --}}
         <div class="emprunts-card mb-4">
 
@@ -194,6 +203,8 @@
             </div>
         </div>
 
+        @endif
+
         {{-- HISTORIQUE --}}
         <div class="emprunts-card">
 
@@ -269,21 +280,28 @@
                                             <span class="emprunts-status-dot"></span>
                                             Retourné
                                         </span>
-                                    @elseif($emprunt->date_retour_prevue && \Carbon\Carbon::parse($emprunt->date_retour_prevue)->isPast())
+                                    @elseif($emprunt->estEnRetard())
                                         <span class="emprunts-status emprunts-status-late">
                                             <span class="emprunts-status-dot"></span>
                                             En retard
                                         </span>
                                     @else
-                                        <span class="emprunts-status emprunts-status-progress">
+                                        @if ($emprunt->date_retour_prevue && $emprunt->date_retour_prevue->isToday())
+    <span class="badge bg-warning text-dark">
+        <i class="bi bi-calendar-event me-1"></i>
+        Retour aujourd'hui
+    </span>
+@else
+    <span class="emprunts-status emprunts-status-progress">
                                             <span class="emprunts-status-dot"></span>
                                             En cours
                                         </span>
+@endif
                                     @endif
                                 </td>
 
                                 <td class="text-end pe-4">
-                                    @if ($emprunt->statut === 'en_cours')
+                                    @if ($emprunt->statut === 'en_cours' && auth()->user()->aPermission('bibliotheque.valider'))
                                         <form method="POST" action="{{ route('biblio.emprunt.retour', $emprunt) }}"
                                             onsubmit="return confirm('Confirmer le retour de ce livre ?')">
                                             @csrf
@@ -293,7 +311,7 @@
                                                 Enregistrer le retour
                                             </button>
                                         </form>
-                                    @else
+                                    @elseif ($emprunt->statut !== 'en_cours')
                                         <small class="emprunts-return-date">
                                             <i class="bi bi-check2-circle me-1"></i>
                                             {{ $emprunt->date_retour ? \Carbon\Carbon::parse($emprunt->date_retour)->format('d/m/Y') : 'Terminé' }}
