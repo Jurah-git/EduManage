@@ -132,6 +132,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- RESTAURATION IMMÉDIATE DU THÈME -->
@@ -2600,6 +2601,339 @@ html.sidebar-collapsed body .sidebar .sidebar-collapse-wrapper {
 }
 
 </style>
+<style id="edumanage-responsive-v1">
+
+/* ==========================================
+   EDUMANAGE - RESPONSIVE MOBILE ET TABLETTE
+========================================== */
+
+html,
+body {
+    max-width: 100%;
+}
+
+.content,
+.content-main,
+.content > .p-4 {
+    min-width: 0;
+}
+
+.edm-mobile-toggle,
+.edm-mobile-overlay,
+.edm-mobile-close {
+    display: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.content-main img,
+.content-main video {
+    max-width: 100%;
+}
+
+.table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* TABLETTES ET TELEPHONES */
+
+@media (max-width: 1024px) {
+
+    html body .sidebar,
+    html.sidebar-collapsed body .sidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px !important;
+        max-width: 85vw;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 1040 !important;
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform .25s ease,
+                    visibility .25s ease !important;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html.edm-mobile-open body .sidebar {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    html body .content,
+    html.sidebar-collapsed body .content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    html.edm-mobile-open body {
+        overflow: hidden;
+    }
+
+    .edm-mobile-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1035;
+        background: rgba(2, 8, 23, .65);
+        backdrop-filter: blur(3px);
+    }
+
+    html.edm-mobile-open .edm-mobile-overlay {
+        display: block;
+    }
+
+    .edm-mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #174b91;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    html[data-app-theme="dark"] .edm-mobile-toggle,
+    .topbar.has-school-background .edm-mobile-toggle {
+        background: #162036;
+        border-color: #334155;
+        color: #ffffff;
+    }
+
+    html[data-app-theme="emerald"] .edm-mobile-toggle {
+        background: #d1fae5;
+        border-color: #a7f3d0;
+        color: #047857;
+    }
+
+    html[data-app-theme="warm"] .edm-mobile-toggle {
+        background: #ffedd5;
+        border-color: #fed7aa;
+        color: #92400e;
+    }
+
+    .edm-mobile-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        right: 10px;
+        top: 18px;
+        width: 40px;
+        height: 40px;
+        border: 1px solid #475569;
+        border-radius: 10px;
+        background: #172a46;
+        color: #ffffff;
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    html body .sidebar .sidebar-collapse-wrapper {
+        display: none !important;
+    }
+
+    html body .sidebar .sidebar-header {
+        position: relative;
+        padding-right: 58px !important;
+    }
+
+    .sidebar-menu {
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    html body .sidebar .sidebar-menu > a,
+    html body .sidebar .submenu a {
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    html body .topbar {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        align-items: center !important;
+        justify-content: space-between;
+        gap: 10px !important;
+        min-height: 68px !important;
+        padding: 12px !important;
+        padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    .edm-mobile-context {
+        flex: 1 1 150px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    html body .topbar-right {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: 100%;
+        min-width: 0;
+        flex-wrap: wrap !important;
+        justify-content: flex-end;
+        gap: 8px !important;
+    }
+
+    .topbar-context-text {
+        min-width: 0;
+    }
+
+    .topbar-context-text strong {
+        font-size: 14px !important;
+    }
+
+    .topbar-context-text small,
+    .school-meta {
+        font-size: 11px !important;
+        overflow-wrap: anywhere;
+    }
+
+    html body .content > .p-4 {
+        padding: 16px !important;
+    }
+
+    .content-main {
+        background-attachment: scroll !important;
+    }
+
+    .topbar .theme-btn,
+    .topbar .notification-bell,
+    .topbar .logout-btn {
+        min-height: 44px !important;
+        min-width: 44px;
+    }
+
+    .notification-panel {
+        max-width: calc(100vw - 24px) !important;
+        max-height: 70vh;
+        max-height: 70dvh;
+        overflow-y: auto;
+    }
+
+    .modal-dialog {
+        max-width: calc(100% - 24px);
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* TELEPHONES */
+
+@media (max-width: 767.98px) {
+
+    html body .content > .p-4 {
+        padding: 10px !important;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    html body .topbar-right {
+        flex: 1 1 100% !important;
+        justify-content: flex-end;
+    }
+
+    .topbar-context-label {
+        font-size: 9px !important;
+        letter-spacing: .7px !important;
+    }
+
+    .topbar .theme-btn {
+        padding: 0 10px !important;
+    }
+
+    .topbar .theme-btn > span,
+    #installPwaButton > span {
+        display: none !important;
+    }
+
+    .topbar .theme-btn i {
+        font-size: 17px !important;
+    }
+
+    .topbar .user-box {
+        min-width: 0;
+        max-width: 100%;
+        padding: 5px 8px !important;
+    }
+
+    .topbar .avatar {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    .topbar .username {
+        font-size: 11px !important;
+        overflow-wrap: anywhere;
+    }
+
+    .topbar .logout-btn {
+        padding: 8px !important;
+        font-size: 11px !important;
+    }
+
+    .notification-panel {
+        position: absolute !important;
+        top: calc(100% + 10px) !important;
+        right: 0;
+        width: 340px;
+        max-width: calc(100vw - 24px) !important;
+    }
+
+    .notification-list {
+        max-height: 45vh;
+        max-height: 45dvh;
+    }
+
+    .theme-menu {
+        max-width: calc(100vw - 24px);
+    }
+
+    /* Eviter le zoom automatique de Safari iPhone */
+
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    .modal-dialog {
+        margin-top: 12px;
+        margin-bottom: 12px;
+    }
+
+    .modal-body {
+        min-width: 0;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body .sidebar,
+    .edm-mobile-overlay {
+        transition: none !important;
+    }
+}
+
+</style>
 </head>
 
 <body>
@@ -4349,6 +4683,203 @@ html.sidebar-collapsed body .sidebar .sidebar-collapse-wrapper {
 
 
 
+<script id="edumanage-responsive-js-v1">
+(function () {
+    function initResponsiveLayout() {
+
+        const root = document.documentElement;
+        const body = document.body;
+        const sidebar = document.querySelector('.sidebar');
+        const topbar = document.querySelector('.topbar');
+        const mobile = window.matchMedia('(max-width: 1024px)');
+
+        if (!sidebar || !topbar) return;
+        if (document.getElementById('edmMobileToggle')) return;
+
+        sidebar.id = sidebar.id || 'edmSidebar';
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.id = 'edmMobileToggle';
+        toggle.className = 'edm-mobile-toggle';
+        toggle.innerHTML = '<i class="bi bi-list"></i>';
+        toggle.setAttribute('aria-label', 'Ouvrir le menu');
+        toggle.setAttribute('aria-controls', sidebar.id);
+        toggle.setAttribute('aria-expanded', 'false');
+
+        const context = topbar.firstElementChild;
+
+        if (context) {
+            context.classList.add('edm-mobile-context');
+        }
+
+        topbar.prepend(toggle);
+
+        const overlay = document.createElement('div');
+        overlay.className = 'edm-mobile-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        body.appendChild(overlay);
+
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'edm-mobile-close';
+        closeButton.innerHTML = '<i class="bi bi-x-lg"></i>';
+        closeButton.setAttribute('aria-label', 'Fermer le menu');
+
+        const header = sidebar.querySelector('.sidebar-header');
+
+        if (header) {
+            header.appendChild(closeButton);
+        }
+
+        function removeCollapsedState() {
+            root.classList.remove('sidebar-collapsed');
+            body.classList.remove('sidebar-collapsed');
+        }
+
+        function setOpen(open, restoreFocus = false) {
+
+            open = Boolean(open && mobile.matches);
+
+            root.classList.toggle('edm-mobile-open', open);
+
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.setAttribute(
+                'aria-label',
+                open ? 'Fermer le menu' : 'Ouvrir le menu'
+            );
+
+            if (mobile.matches) {
+                removeCollapsedState();
+
+                if (open) {
+                    sidebar.removeAttribute('inert');
+                    sidebar.removeAttribute('aria-hidden');
+                    closeButton.focus();
+                } else {
+                    if (restoreFocus) toggle.focus();
+                    sidebar.setAttribute('inert', '');
+                    sidebar.setAttribute('aria-hidden', 'true');
+                }
+            } else {
+                sidebar.removeAttribute('inert');
+                sidebar.removeAttribute('aria-hidden');
+            }
+        }
+
+        function syncLayout() {
+
+            if (mobile.matches) {
+                removeCollapsedState();
+                setOpen(false);
+            } else {
+                setOpen(false);
+
+                let collapsed = false;
+
+                try {
+                    collapsed = localStorage.getItem(
+                        'edumanage_sidebar_collapsed'
+                    ) === 'true';
+                } catch (e) {}
+
+                root.classList.toggle('sidebar-collapsed', collapsed);
+                body.classList.toggle('sidebar-collapsed', collapsed);
+            }
+        }
+
+        toggle.addEventListener('click', function () {
+            setOpen(!root.classList.contains('edm-mobile-open'));
+        });
+
+        closeButton.addEventListener('click', function () {
+            setOpen(false, true);
+        });
+
+        overlay.addEventListener('click', function () {
+            setOpen(false, true);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (!root.classList.contains('edm-mobile-open')) return;
+
+            if (event.key === 'Escape') {
+                setOpen(false, true);
+            }
+
+            if (event.key === 'Tab') {
+                const elements = Array.from(
+                    sidebar.querySelectorAll(
+                        'a[href], button:not([disabled]), [tabindex="0"]'
+                    )
+                ).filter(el => el.getClientRects().length > 0);
+
+                if (!elements.length) return;
+
+                const first = elements[0];
+                const last = elements[elements.length - 1];
+
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        sidebar.addEventListener('click', function (event) {
+            const link = event.target.closest('a[href]');
+
+            if (!link || link.classList.contains('menu-toggle')) return;
+
+            const href = link.getAttribute('href') || '';
+
+            if (href && href !== '#' && !href.startsWith('javascript:')) {
+                setOpen(false, true);
+            }
+        });
+
+        if (mobile.addEventListener) {
+            mobile.addEventListener('change', syncLayout);
+        } else {
+            mobile.addListener(syncLayout);
+        }
+
+        const observer = new MutationObserver(function () {
+            if (mobile.matches) {
+                if (
+                    root.classList.contains('sidebar-collapsed') ||
+                    body.classList.contains('sidebar-collapsed')
+                ) {
+                    removeCollapsedState();
+                }
+            }
+        });
+
+        observer.observe(root, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+
+        observer.observe(body, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+
+        window.addEventListener('pageshow', syncLayout);
+
+        syncLayout();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initResponsiveLayout);
+    } else {
+        initResponsiveLayout();
+    }
+})();
+</script>
 </body>
 
 </html>
