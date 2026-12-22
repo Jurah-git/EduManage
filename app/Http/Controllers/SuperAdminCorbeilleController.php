@@ -301,6 +301,8 @@ if (! $compte->forceDelete()) {
             // Ordre : enfants avant parents.
 
             $tables = [
+                'presence_lignes',
+                'presence_seances',
                 'abonnements_saas',
                 'annulations_paiements',
                 'details_paiements',

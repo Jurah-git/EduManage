@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Faire confiance au proxy HTTPS de Render
         $middleware->trustProxies(at: '*');
 
+        // Contrôle des comptes démo sur toutes les routes web, même hors du groupe ecole.
+        $middleware->web(append: [\App\Http\Middleware\VerifierCompteDemo::class]);
+
         // Alias des middlewares personnalisés
         $middleware->alias([
             'super.admin' => \App\Http\Middleware\SuperAdminOnly::class,

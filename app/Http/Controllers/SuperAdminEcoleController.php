@@ -96,7 +96,7 @@ class SuperAdminEcoleController extends Controller
     {
         $this->verifierAcces($request);
 
-        $ecoles = Ecole::query()
+        $ecoles = Ecole::clients()
             ->withCount('users')
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->search;
@@ -217,6 +217,9 @@ class SuperAdminEcoleController extends Controller
         $this->verifierAcces($request);
 
         $etablissement = Ecole::findOrFail($id);
+        if ($etablissement->isDemo()) {
+            return redirect()->route('super-admin.demo.index');
+        }
 
         $administrateur = $this->administrateur($etablissement);
 
@@ -238,6 +241,8 @@ class SuperAdminEcoleController extends Controller
         $this->verifierAcces($request);
 
         $ecole = Ecole::findOrFail($id);
+
+        abort_if($ecole->isDemo(), 403, 'Gérez cet essai dans Comptes démo.');
 
         // Toujours retrouver le compte principal existant.
         $administrateur = $this->administrateur($ecole);

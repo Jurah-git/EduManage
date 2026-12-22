@@ -27,6 +27,10 @@ class Ecole extends Model
     protected $casts = [
         'date_expiration' => 'date',
         'deleted_at' => 'datetime',
+        'demo_started_at' => 'datetime',
+        'demo_expires_at' => 'datetime',
+        'demo_seen_at' => 'datetime',
+        'demo_converted_at' => 'datetime',
     ];
 
     public function users(): HasMany
@@ -44,8 +48,24 @@ class Ecole extends Model
         return $this->hasMany(AbonnementSaas::class);
     }
 
+    public function isDemo(): bool
+    {
+        return $this->demo_started_at !== null && $this->demo_converted_at === null;
+    }
+
+    public function scopeClients($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('demo_started_at')->orWhereNotNull('demo_converted_at');
+        });
+    }
+
     public function abonnementExpire(): bool
     {
+        if ($this->isDemo()) {
+            return $this->demo_expires_at === null || $this->demo_expires_at->lte(now());
+        }
+
         return $this->date_expiration !== null
             && $this->date_expiration->lt(today());
     }

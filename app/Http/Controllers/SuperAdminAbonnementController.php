@@ -30,29 +30,29 @@ class SuperAdminAbonnementController extends Controller
         $today = today()->toDateString();
         $limite = today()->addDays(30)->toDateString();
 
-        $totalEcoles = Ecole::count();
+        $totalEcoles = Ecole::clients()->count();
 
-        $totalActifs = Ecole::where('statut', 'active')
+        $totalActifs = Ecole::clients()->where('statut', 'active')
             ->whereDate('date_expiration', '>', $limite)
             ->count();
 
-        $totalExpirations = Ecole::where('statut', 'active')
+        $totalExpirations = Ecole::clients()->where('statut', 'active')
             ->whereDate('date_expiration', '>=', $today)
             ->whereDate('date_expiration', '<=', $limite)
             ->count();
 
-        $totalExpires = Ecole::where('statut', 'active')
+        $totalExpires = Ecole::clients()->where('statut', 'active')
             ->whereDate('date_expiration', '<', $today)
             ->count();
 
-        $totalSuspendus = Ecole::where('statut', '!=', 'active')
+        $totalSuspendus = Ecole::clients()->where('statut', '!=', 'active')
             ->count();
 
-        $totalSansExpiration = Ecole::where('statut', 'active')
+        $totalSansExpiration = Ecole::clients()->where('statut', 'active')
             ->whereNull('date_expiration')
             ->count();
 
-        $query = Ecole::query()->withCount('abonnements');
+        $query = Ecole::clients()->withCount('abonnements');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -132,7 +132,7 @@ class SuperAdminAbonnementController extends Controller
             $request, $id, $data
         ) {
 
-            $ecole = Ecole::lockForUpdate()->findOrFail($id);
+            $ecole = Ecole::clients()->lockForUpdate()->findOrFail($id);
 
             $ancienneExpiration = $ecole->date_expiration
                 ?->format('Y-m-d');

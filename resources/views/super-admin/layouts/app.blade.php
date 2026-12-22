@@ -1666,6 +1666,21 @@ html[data-theme="dark"] .sa-topbar-pro {
 
         </a>
 
+        @php
+    $demoUnread = \App\Services\DemoService::unreadCount();
+@endphp
+        <a href="{{ route('super-admin.demo.index') }}"
+           class="sa-link {{ request()->routeIs('super-admin.demo.*') ? 'active' : '' }}"
+           title="Comptes démo">
+            <i class="bi bi-rocket-takeoff"></i>
+            <span class="sa-pro-link-text">Comptes démo</span>
+            @if($demoUnread)
+                <span class="badge rounded-pill bg-danger">{{ $demoUnread > 99 ? '99+' : $demoUnread }}</span>
+            @else
+                <i class="bi bi-chevron-right sa-pro-arrow"></i>
+            @endif
+        </a>
+
         <div class="sa-link disabled"
              title="Administrateurs - À venir"
              aria-disabled="true">
@@ -1803,7 +1818,7 @@ html[data-theme="dark"] .sa-topbar-pro {
             ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
             ->implode('');
 
-        $saAlerts = \App\Models\Ecole::where('statut', 'active')
+        $saAlerts = \App\Models\Ecole::clients()->where('statut', 'active')
             ->whereNotNull('date_expiration')
             ->whereDate('date_expiration', '<=', today()->addDays(30))
             ->count();
@@ -1875,6 +1890,15 @@ html[data-theme="dark"] .sa-topbar-pro {
             @endif
         </a>
 
+        <a href="{{ route('super-admin.demo.index') }}"
+            class="sat-action sat-notification"
+            aria-label="{{ $demoUnread }} nouveaux comptes démo"
+            title="Comptes démo : {{ $demoUnread }} nouveaux">
+            <i class="bi bi-rocket-takeoff"></i>
+            @if($demoUnread > 0)
+                <span class="sat-count">{{ $demoUnread > 99 ? '99+' : $demoUnread }}</span>
+            @endif
+        </a>
         <div class="sat-separator"></div>
 
         <details class="sat-profile">

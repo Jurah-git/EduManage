@@ -52,6 +52,10 @@ class VerifierEcole
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
+                if ($ecole?->isDemo()) {
+                    return redirect()->route('demo.expired');
+                }
+
                 return redirect()->route('login')->withErrors([
                     'email' => 'Votre établissement est inactif ou indisponible.',
                 ]);
@@ -65,7 +69,7 @@ class VerifierEcole
                 $request->session()->regenerateToken();
 
                 return redirect()
-                    ->route('abonnement.expire');
+                    ->route($ecole->isDemo() ? 'demo.expired' : 'abonnement.expire');
             }
 
             return $next($request);

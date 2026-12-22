@@ -117,10 +117,13 @@ class RoleController extends Controller
             'supprimer' => 'Supprimer',
         ],
         'presences' => [
-            'voir' => 'Consulter',
-            'creer' => 'Enregistrer les présences',
-            'modifier' => 'Modifier',
-            'valider' => 'Valider',
+            'voir' => 'Consulter les fiches',
+            'imprimer' => 'Préparer et imprimer les fiches papier',
+            'creer' => 'Enregistrer les présences après le cours',
+            'modifier' => 'Corriger les présences enregistrées',
+            'supprimer' => 'Annuler une fiche',
+            'rapports' => 'Consulter les rapports de présence',
+            'valider' => 'Valider (ancienne permission)',
         ],
         'inscriptions' => [
             'voir' => 'Consulter',

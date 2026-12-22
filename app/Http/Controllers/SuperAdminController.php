@@ -27,36 +27,36 @@ class SuperAdminController extends Controller
         $today = today();
         $limite = today()->addDays(30);
 
-        $totalEcoles = Ecole::count();
+        $totalEcoles = Ecole::clients()->count();
 
-        $ecolesActives = Ecole::where('statut', 'active')
+        $ecolesActives = Ecole::clients()->where('statut', 'active')
             ->where(function ($query) use ($today) {
                 $query->whereNull('date_expiration')
                     ->orWhereDate('date_expiration', '>=', $today);
             })
             ->count();
 
-        $ecolesSuspendues = Ecole::where('statut', 'suspendue')
+        $ecolesSuspendues = Ecole::clients()->where('statut', 'suspendue')
             ->count();
 
-        $abonnementsActifs = Ecole::where('statut', 'active')
+        $abonnementsActifs = Ecole::clients()->where('statut', 'active')
             ->whereDate('date_expiration', '>', $limite)
             ->count();
 
-        $abonnementsExpires = Ecole::where('statut', 'active')
+        $abonnementsExpires = Ecole::clients()->where('statut', 'active')
             ->whereDate('date_expiration', '<', $today)
             ->count();
 
-        $abonnementsBientotExpires = Ecole::where('statut', 'active')
+        $abonnementsBientotExpires = Ecole::clients()->where('statut', 'active')
             ->whereDate('date_expiration', '>=', $today)
             ->whereDate('date_expiration', '<=', $limite)
             ->count();
 
-        $sansExpiration = Ecole::where('statut', 'active')
+        $sansExpiration = Ecole::clients()->where('statut', 'active')
             ->whereNull('date_expiration')
             ->count();
 
-        $totalUtilisateurs = User::whereHas('ecole')->count();
+        $totalUtilisateurs = User::whereHas('ecole', fn ($q) => $q->clients())->count();
 
         $revenusTotal = AbonnementSaas::sum('montant');
 
@@ -90,12 +90,12 @@ class SuperAdminController extends Controller
                 ->sum('montant');
         }
 
-        $etablissements = Ecole::withCount('users')
+        $etablissements = Ecole::clients()->withCount('users')
             ->latest()
             ->take(5)
             ->get();
 
-        $echeances = Ecole::where('statut', 'active')
+        $echeances = Ecole::clients()->where('statut', 'active')
             ->whereNotNull('date_expiration')
             ->whereDate('date_expiration', '<=', $limite)
             ->orderBy('date_expiration')

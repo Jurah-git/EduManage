@@ -690,13 +690,15 @@
                 </button>
             </form>
 
-            @if (Route::has('register'))
-                <div class="register-separator">ou</div>
-
-                <p class="register-text">
-                    Vous n'avez pas de compte ?
-                </p>
-            @endif
+            <div class="register-separator">ou</div>
+            <div style="text-align:center">
+                <p class="register-text">Vous souhaitez découvrir EduManage ?</p>
+                <a href="{{ route('demo.request') }}"
+                    style="display:flex;justify-content:center;align-items:center;gap:9px;padding:13px 12px;border:1px solid #14804a;border-radius:10px;color:#126a3c;font-weight:700;text-decoration:none;margin-top:10px">
+                    <i class="fa-solid fa-rocket"></i> Créer un compte démo gratuit
+                </a>
+                <p style="font-size:12px;color:#52647b;margin-top:8px">Sans carte bancaire, sans engagement.</p>
+            </div>
 
             <footer class="footer-text">
                 &copy; {{ date('Y') }} EduManage —

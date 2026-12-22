@@ -72,6 +72,18 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'ecole', 'non.eleve'])->group(function () {
 
+    Route::prefix('presences')->name('presences.')->controller(\App\Http\Controllers\PresenceController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/preparer', 'preparer')->name('preparer');
+        Route::get('/rapports', 'rapports')->name('rapports');
+        Route::get('/{seance}/imprimer', 'imprimer')->whereNumber('seance')->name('imprimer');
+        Route::get('/{seance}/saisie', 'saisie')->whereNumber('seance')->name('saisie');
+        Route::post('/{seance}/saisie', 'enregistrer')->whereNumber('seance')->name('enregistrer');
+        Route::patch('/{seance}/annuler', 'annuler')->whereNumber('seance')->name('annuler');
+        Route::get('/{seance}', 'show')->whereNumber('seance')->name('show');
+    });
+
+
 /*
 |--------------------------------------------------------------------------
 | IDENTITÉ DE L'ÉCOLE
@@ -983,6 +995,13 @@ Route::middleware(['auth', 'super.admin'])
 
         Route::get('/', [SuperAdminController::class, 'index'])
             ->name('dashboard');
+
+        // Administration des comptes de démonstration.
+        Route::get('/demo', [\App\Http\Controllers\SuperAdminDemoController::class, 'index'])->name('demo.index');
+        Route::patch('/demo/parametres', [\App\Http\Controllers\SuperAdminDemoController::class, 'settings'])->name('demo.settings');
+        Route::patch('/demo/notifications', [\App\Http\Controllers\SuperAdminDemoController::class, 'read'])->name('demo.read');
+        Route::patch('/demo/{id}', [\App\Http\Controllers\SuperAdminDemoController::class, 'update'])
+            ->whereNumber('id')->name('demo.update');
 
         Route::get('/corbeille', [\App\Http\Controllers\SuperAdminCorbeilleController::class, 'index'])
             ->name('corbeille.index');

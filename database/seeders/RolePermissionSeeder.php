@@ -23,7 +23,7 @@ class RolePermissionSeeder extends Seeder
             'cahier_texte' => ['voir', 'creer', 'modifier', 'supprimer', 'valider'],
             'bibliotheque' => ['voir', 'creer', 'modifier', 'supprimer'],
             'parents'      => ['voir', 'creer', 'modifier', 'supprimer'],
-            'presences'    => ['voir', 'creer', 'modifier', 'valider'],
+            'presences'    => ['voir', 'imprimer', 'creer', 'modifier', 'supprimer', 'rapports', 'valider'],
             'inscriptions' => ['voir', 'creer', 'modifier', 'valider'],
             'paiements'    => ['voir', 'creer', 'modifier', 'supprimer', 'valider'],
             'utilisateurs' => ['voir', 'creer', 'modifier', 'supprimer'],

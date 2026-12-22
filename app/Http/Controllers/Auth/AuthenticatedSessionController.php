@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
         $registrar->setPermissionsTeamId(0);
 
         try {
-            $isSuperAdmin = $user->hasRole('Super Administrateur SaaS');
+            $isSuperAdmin = $user->ecole_id === null && $user->hasRole('Super Administrateur SaaS');
         } finally {
             $registrar->setPermissionsTeamId(null);
         }
@@ -64,6 +64,10 @@ class AuthenticatedSessionController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            if ($ecole?->isDemo()) {
+                return redirect()->route('demo.expired');
+            }
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Votre établissement est inactif ou indisponible.',
             ]);
@@ -76,7 +80,7 @@ class AuthenticatedSessionController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('abonnement.expire');
+            return redirect()->route($ecole->isDemo() ? 'demo.expired' : 'abonnement.expire');
         }
 
 if ($user->parentEleve) {

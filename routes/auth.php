@@ -11,7 +11,18 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
+Route::view('/demo/expire', 'demo.expired')->name('demo.expired');
+
 Route::middleware('guest')->group(function () {
+    Route::get('/demo', [\App\Http\Controllers\Auth\DemoController::class, 'create'])->name('demo.request');
+    Route::post('/demo', [\App\Http\Controllers\Auth\DemoController::class, 'store'])
+        ->middleware('throttle:3,10')->name('demo.store');
+    Route::get('/demo/activation/{token}', [\App\Http\Controllers\Auth\DemoController::class, 'confirm'])
+        ->where('token', '[a-f0-9]{64}')->middleware('throttle:20,1')->name('demo.confirm');
+    Route::post('/demo/activation/{token}', [\App\Http\Controllers\Auth\DemoController::class, 'activate'])
+        ->where('token', '[a-f0-9]{64}')->middleware('throttle:5,10')->name('demo.activate');
+
+
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 

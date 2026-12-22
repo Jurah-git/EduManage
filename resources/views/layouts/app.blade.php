@@ -3299,6 +3299,27 @@ body {
                     </div>
                 @endif
 
+                @if (!auth()->user()->parentEleve && !auth()->user()->eleve && !auth()->user()->hasRole('Parent')
+                    && !auth()->user()->ecole?->isDemo()
+                    && (auth()->user()->aPermission('presences.voir')
+                        || auth()->user()->aPermission('presences.imprimer')
+                        || auth()->user()->aPermission('presences.creer')
+                        || auth()->user()->aPermission('presences.modifier')
+                        || auth()->user()->aPermission('presences.supprimer')
+                        || auth()->user()->aPermission('presences.rapports')))
+                    <a href="#" class="sidebar-link menu-toggle" data-target="presences-menu">
+                        <i class="bi bi-clipboard-check"></i>
+                        <span>Présences</span>
+                        <i class="bi bi-chevron-right menu-arrow"></i>
+                    </a>
+                    <div id="presences-menu" class="submenu">
+                        <a href="{{ route('presences.index') }}" class="{{ request()->routeIs('presences.index', 'presences.imprimer', 'presences.saisie', 'presences.show') ? 'active' : '' }}">Fiches et saisie</a>
+                        @if (auth()->user()->aPermission('presences.rapports'))
+                            <a href="{{ route('presences.rapports') }}" class="{{ request()->routeIs('presences.rapports') ? 'active' : '' }}">Rapports des présences</a>
+                        @endif
+                    </div>
+                @endif
+
                 @if (auth()->user()->aPermission('notes.voir') || auth()->user()->aPermission('bulletins.voir'))
                     <a href="#" class="sidebar-link menu-toggle" data-target="bulletin">
                         <i class="bi bi-journal-check"></i>
@@ -3849,6 +3870,7 @@ body {
 
         <!-- CONTENT -->
         <div class="p-4">
+            @include('demo.banner')
             @yield('content')
         </div>
 

@@ -4,6 +4,15 @@
 @section('page-heading', 'Tableau de bord SaaS')
 
 @section('content')
+    @php
+    $newDemoCount = \App\Services\DemoService::unreadCount();
+@endphp
+    @if($newDemoCount)
+        <a href="{{ route('super-admin.demo.index') }}" class="alert alert-info d-block mb-3 text-decoration-none" role="status">
+            <i class="bi bi-rocket-takeoff me-1"></i>
+            {{ $newDemoCount }} nouveau(x) compte(s) démo — consulter les essais gratuits
+        </a>
+    @endif
 
 @php
     $money = fn ($value) => number_format((float) $value, 0, ',', ' ') . ' Ar';
